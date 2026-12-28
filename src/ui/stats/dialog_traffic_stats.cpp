@@ -1,4 +1,5 @@
 #include "include/ui/stats/dialog_traffic_stats.h"
+#include <QScreen>
 
 #include "include/ui/stats/TrafficChartWidget.h"
 
@@ -42,6 +43,7 @@ namespace {
 
 DialogTrafficStats::DialogTrafficStats(QWidget* parent) : QDialog(parent), ui(new Ui::DialogTrafficStats) {
     ui->setupUi(this);
+    resize(size().boundedTo(screen()->availableGeometry().size() - QSize(24, 48)));
 
     // Box-layout stretch factors don't round-trip through uic, so they live here, not in the .ui.
     ui->verticalLayout->setStretch(1, 2); // chart

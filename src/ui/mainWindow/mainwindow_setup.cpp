@@ -1,3 +1,4 @@
+#include "include/ui/app/dialog_update.h"
 #include "include/ui/mainwindow.h"
 #include "include/ui/mainWindow/DesktopShell.h"
 
@@ -405,9 +406,11 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
         m_autoSelectorDialog->raise();
         m_autoSelectorDialog->activateWindow();
     });
-    // No OwnBox release feed yet. Never install an upstream binary over this fork.
-    ui->actionCheck_For_Update->setEnabled(false);
-    ui->actionCheck_For_Update->setVisible(false);
+    connect(ui->actionCheck_For_Update, &QAction::triggered, this, [this] {
+        DialogUpdate::check(this, Configs::dataManager->settingsRepo->allow_beta_update, [this] {
+            on_menu_exit_triggered();
+        });
+    });
     connect(ui->actionAbout, &QAction::triggered, this, [=, this] {
         USE_DIALOG(DialogAbout)
     });

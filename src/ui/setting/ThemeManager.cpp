@@ -1,3 +1,4 @@
+#include "include/ui/setting/DesktopDialogs.h"
 #include <QStyle>
 #include <QApplication>
 #include <QFile>
@@ -523,9 +524,11 @@ void ThemeManager::ApplyTheme(const QString &theme, bool force) {
         tokens.onRunningMark = contrastRatio(light, colors.link) >= contrastRatio(dark, colors.link) ? light : dark;
     }
     resolveRowText(tokens, qApp->palette(), lowerTheme == "qdarkstyle");
-    QString sheet = themeSheet + overlayStyleSheet(tokens);
+    QString sheet = themeSheet;
     if (windows11Tabs) sheet += windows11TabStyleSheet(qApp->palette(), tokens);
     if (macosPane) sheet += macPaneStyleSheet(tokens);
+    sheet += desktopDialogSheet(tokens.surface.lightness() < 128);
+    sheet += overlayStyleSheet(tokens);
     qApp->setStyleSheet(sheet);
 
     // Every setStyle() above - setStyleSheet() runs one itself whenever it installs or drops the

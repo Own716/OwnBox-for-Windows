@@ -1,3 +1,4 @@
+#include "include/ui/app/OwnBoxRelease.h"
 #include <QApplication>
 #include "NkrVersion.h"
 #include <QTemporaryDir>
@@ -20,6 +21,7 @@
 #include "include/ui/app/GuiStartup.h"
 #include "include/engine/app/Bootstrap.h"
 #include "include/engine/EngineHost.h"
+#include "include/engine/services/ProfileService.h"
 #include "include/database/GroupsRepo.h"
 #include "include/database/ProfilesRepo.h"
 #include "include/ui/setting/ThemeManager.hpp"
@@ -29,6 +31,9 @@ static void require(bool ok, const QString &note) {
     fprintf(stderr, "%s  %s\n",ok ? "PASS" : "FAIL",qPrintable(note));
     if (!ok) std::_Exit(2);
 }
+
+#include "mobile_test.hpp"
+#include "routing_test.hpp"
 
 static void fixture() {
     using namespace Configs;
@@ -78,10 +83,61 @@ static void fixture() {
     }
 }
 
+static void exerciseMoves() {
+    using namespace Configs;
+    auto &groups = dataManager->groupsRepo;
+    auto &profiles = dataManager->profilesRepo;
+    const auto ids = groups->GetGroupsTabOrder();
+    require(ids.size() >= 3, "move fixture has three groups");
+    const auto members = [&](int gid) { return groups->GetGroup(gid)->profiles; };
+    const int a = ids[0], b = ids[1], c = ids[2];
+    const auto originalA = members(a), originalB = members(b), originalC = members(c);
+    const int x = originalA.first(), y = originalB.first();
+    int moved = 0;
+    for (int i = 0; i < 50; ++i) {
+        require(!Engine::ProfileService::MoveToGroup({x}, b, &moved) && moved == 1 &&
+                !members(a).contains(x) && members(b).count(x) == 1 && profiles->GetProfile(x)->gid == b,
+                "single move updates both lists and profile");
+        require(!Engine::ProfileService::MoveToGroup({x}, a, &moved) && moved == 1 &&
+                members(a).count(x) == 1 && !members(b).contains(x) && profiles->GetProfile(x)->gid == a,
+                "reverse move restores source membership");
+    }
+    require(!Engine::ProfileService::MoveToGroup({x, y, x, originalC.first()}, c, &moved) && moved == 2 &&
+            members(c).size() == originalC.size()+2 && members(c).count(x) == 1 && members(c).count(y) == 1 &&
+            !members(a).contains(x) && !members(b).contains(y) && profiles->GetProfile(x)->gid == c &&
+            profiles->GetProfile(y)->gid == c, "batch move from two sources deduplicates without losing profiles");
+    const auto after = members(c);
+    require(!Engine::ProfileService::MoveToGroup({x, y}, c, &moved) && moved == 0 && members(c) == after,
+            "moving to the same group is a no-op");
+    require(Engine::ProfileService::MoveToGroup({x}, -999, &moved).has_value() && !moved && members(c) == after,
+            "invalid target preserves source");
+}
+
 int main(int argc,char**argv){
     QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
     QApplication a(argc,argv);
     QApplication::setQuitOnLastWindowClosed(false);
+    {
+        using namespace OwnBoxRelease;
+        const auto name = QStringLiteral("OwnBox-1.0.10-Windows-x64-preview.zip");
+        QJsonObject file{{"name", name}, {"browser_download_url", repo + "/download/v1.0.10/" + name},
+                         {"size", 100}, {"digest", "sha256:" + QString(64, 'a')}};
+        QJsonObject next{{"tag_name", "v1.0.10"}, {"prerelease", true}, {"draft", false}, {"assets", QJsonArray{file}}};
+        QJsonObject stable{{"tag_name", "v1.0.9"}, {"prerelease", false}, {"draft", false}};
+        QJsonObject draft = stable;
+        draft["tag_name"] = "v3.0.0";
+        draft["draft"] = true;
+        const QJsonArray feed{draft, next, stable};
+        require(newest(feed, false).version == QVersionNumber(1, 0, 9), "stable channel excludes preview and draft");
+        require(newest(feed, true).sha256.size() == 64, "newest preview with matching package and digest");
+        file["browser_download_url"] = "https://example.invalid/" + name;
+        next["assets"] = QJsonArray{file};
+        require(newest({next}, true).download.isEmpty(), "foreign package cannot be installed");
+        file["browser_download_url"] = repo + "/download/v1.0.10/" + name;
+        file["digest"] = "";
+        next["assets"] = QJsonArray{file};
+        require(newest({next}, true).download.isEmpty(), "reject metadata without digest");
+    }
     const QString output = QDir::current().absoluteFilePath(qEnvironmentVariable("CAPTURE_DIR","captures"));
     QDir().mkpath(output);
     QTemporaryDir tmp;
@@ -134,6 +190,18 @@ int main(int argc,char**argv){
     }
     require(!version.isEmpty() && hasPreviewVersion, "sidebar preview version " + version);
     require(view->model()==quick->model() && view->selectionModel()==quick->selectionModel(),"one shared model and selection");
+    if(qEnvironmentVariableIsSet("ROUTE_TEST") || qEnvironmentVariableIsSet("MOBILE_TEST") || qEnvironmentVariableIsSet("CRUD_TEST") || qEnvironmentVariableIsSet("MOVE_TEST")) {
+        {
+            MobileTest::Capture capture(w,output);
+            if (qEnvironmentVariableIsSet("ROUTE_TEST")) routingUiTest(w,output);
+            if (qEnvironmentVariableIsSet("CRUD_TEST")) exerciseRoutes(w,output);
+            if (qEnvironmentVariableIsSet("MOBILE_TEST")) MobileTest::run(w,output);
+            if (qEnvironmentVariableIsSet("MOVE_TEST")) exerciseMoves();
+        }
+        QDir::setCurrent(output);
+        tmp.remove();
+        std::_Exit(0);
+    }
     bool video=qEnvironmentVariableIsSet("VIDEO");
     QTimer record;
     QPointF cursor(865,320);

@@ -1,3 +1,4 @@
+#include "include/ui/utils/FitDialog.h"
 #include "include/ui/setting/dialog_basic_settings.h"
 
 #include "include/ui/widget/json/JsonEditorDialog.h"
@@ -258,7 +259,6 @@ DialogBasicSettings::DialogBasicSettings(QWidget *parent)
     ui->test_timeout->setText(Int2String(snapshot_.speed_test_timeout_ms));
     ui->simple_down_url->setText(snapshot_.simple_dl_url);
     ui->allow_beta->setChecked(snapshot_.allow_beta_update);
-    ui->allow_beta->hide(); // No OwnBox application update feed in the preview.
     ui->disable_mixed_inbound->setChecked(snapshot_.disable_mixed_inbound);
     S_LOAD_BOOL(inbound_auth)
     S_LOAD_STRING(inbound_user)
@@ -474,11 +474,16 @@ DialogBasicSettings::DialogBasicSettings(QWidget *parent)
 
     // The .ui geometry underruns real font metrics/translations and Qt then overlaps the rows (#1671).
     QSize want = sizeHint();
-    if (const QScreen *scr = parent ? parent->screen() : screen()) {
-        const QRect avail = scr->availableGeometry();
-        want = want.boundedTo(QSize(avail.width() - 24, avail.height() - 72));
+    const auto room = DesktopLayout::available(this);
+    if (minimumSizeHint().boundedTo(room) != minimumSizeHint()) {
+        auto *scroll = new QScrollArea(this);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setWidgetResizable(true);
+        delete ui->gridLayout->replaceWidget(ui->tabWidget, scroll);
+        scroll->setWidget(ui->tabWidget);
+        want.rwidth() += scroll->verticalScrollBar()->sizeHint().width();
     }
-    resize(want);
+    resize(want.boundedTo(room));
 }
 
 DialogBasicSettings::~DialogBasicSettings() {

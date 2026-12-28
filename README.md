@@ -2,9 +2,9 @@
   <img src="res/public/OwnBox.png" width="86" alt="OwnBox">
   <h1>OwnBox for Windows</h1>
   <p>在一个窗口里选择节点、更新订阅、调整分流规则和查看连接状态。</p>
-  <p><strong>1.0.0 预览版 · Windows x64</strong></p>
+  <p><strong>1.0.1 预览版 · Windows x64</strong></p>
   <p>
-    <a href="https://github.com/Own716/OwnBox-for-Windows/releases/tag/v1.0.0">下载预览版</a> ·
+    <a href="https://github.com/Own716/OwnBox-for-Windows/releases/tag/v1.0.1">下载预览版</a> ·
     <a href="docs/ui/dark.png">深色模式</a> ·
     <a href="docs/ui/subscriptions.png">订阅管理</a> ·
     <a href="docs/verification.md">构建与测试</a> ·
@@ -29,7 +29,8 @@
 | --- | --- |
 | 按名称、协议或测试结果找节点 | [节点管理](docs/ui/profiles.png) → [筛选](docs/ui/filter.png) |
 | 查看流量余量、到期时间，单独更新订阅 | [订阅管理](docs/ui/subscriptions.png) → 更新订阅 |
-| 选择分流方案、管理路由规则 | 侧栏 → 路由策略 |
+| 选择分流方案、管理路由规则 | 侧栏 → [路由策略](docs/ui/routing.png) |
+| 迁移手机备份 | 导入配置 → [从 OwnBox 手机端导入](docs/ui/import.png) |
 | 排查连接情况、查看内存与 CPU 占用 | [运行监控](docs/ui/monitor.png) → 运行时统计 |
 | 切换日间和夜间主题 | 右上角的月亮或太阳 · [浅色](docs/ui/home.png) / [深色](docs/ui/dark.png) |
 
@@ -38,11 +39,17 @@
   <a href="docs/ui/monitor.png"><img src="docs/ui/monitor.png" alt="运行监控" width="49%"></a>
 </p>
 
+## 从手机迁移
+
+在手机的「工具 → 备份」勾选需要的内容，导出版本 1 的 JSON 文件或只含一个备份 JSON 的 ZIP。将文件安全传到电脑，再打开「导入配置 → 从 OwnBox 手机端导入」。确认前可以查看数量、跳过的项目和原因。确认后仅追加兼容数据。已有节点、分组和活动路由不会被替换。请检查新方案中的规则和 DNS 后再启用，可信订阅可手动刷新。
+
+这是一次性迁移。应用分流、系统权限、专属运行参数和部分节点类型无法直接转换，实际范围以导入预览为准。备份可能含订阅链接或凭据，请勿公开。
+
 ## 预览版说明
 
-[1.0.0 预览版](https://github.com/Own716/OwnBox-for-Windows/releases/tag/v1.0.0) 提供 Windows x64 便携包和对应源码，适合试用和反馈。程序尚未签名，系统代理、TUN 和联网转发仍需在实际环境验证。详见[构建与测试](docs/verification.md)。截图采自 Linux 上运行的 Qt 桌面窗口，节点、延迟与流量均为示例数据。
+[1.0.1 预览版](https://github.com/Own716/OwnBox-for-Windows/releases/tag/v1.0.1) 提供 Windows x64 便携包和对应源码，适合试用和反馈。程序尚未签名，系统代理、TUN 和联网转发仍需在实际环境验证。详见[构建与测试](docs/verification.md)。截图采自 Linux 上运行的 Qt 桌面窗口，节点、延迟与流量均为示例数据。
 
-使用预览包时，请完整解压至独立目录后运行 `OwnBox.exe`，保留同目录的 `OwnBoxCore.exe`、动态库和规则文件。已有同名应用时，请先备份配置。应用自更新暂时关闭，订阅和规则集仍可从各自的入口更新。
+使用预览包时，请完整解压至独立目录后运行 `OwnBox.exe`，保留同目录的 `OwnBoxCore.exe`、动态库和规则文件。已有同名应用时，请先备份配置。可通过「更多选项 → 检查更新」查询新版本。要接收预览版，请在「偏好设置 → 常规」勾选「允许更新到预览版」。订阅和规则集仍从各自的入口更新。
 
 ## 开发与许可
 

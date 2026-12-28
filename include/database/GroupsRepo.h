@@ -24,6 +24,7 @@ namespace Configs {
     };
 
     class GroupsRepo {
+        friend class MobileBackup;
     private:
         Database& db;
         mutable std::mutex mutex;
@@ -37,6 +38,7 @@ namespace Configs {
         std::shared_ptr<Group> groupFromJson(const QJsonObject& json) const;
         
         void saveToDatabase(const Group* group, int id) const;
+        void saveToDatabaseInTx(const Group* group, int id) const;
         
         std::shared_ptr<Group> loadFromDatabase(int id) const;
         

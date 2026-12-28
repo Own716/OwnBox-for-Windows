@@ -237,7 +237,9 @@ namespace Engine::ProfileService {
         }
         if (moving.isEmpty()) return std::nullopt;
         // A refresh rewrites its group's listing from a snapshot, which would bring a moved profile back or delete it.
-        for (const int gid : QList<int>(sources) << targetGid) {
+        // QList::operator<< returns a reference, which dangles on a temporary in C++20.
+        const auto affectedGroups = sources + QList<int>{targetGid};
+        for (const int gid : affectedGroups) {
             if (Subscription::updater()->IsBusy(gid)) return ServiceError{409, QStringLiteral("busy"), QStringLiteral("The group's subscription is updating")};
         }
 

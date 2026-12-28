@@ -68,7 +68,7 @@ DialogEditOtp::DialogEditOtp(QWidget *parent, std::shared_ptr<Configs::OtpProfil
 
     updateTypeFields();
     updatePreview();
-    form->markAll();
+    if (!profile->name.isEmpty() || !profile->secret.isEmpty()) form->markAll();
 }
 
 DialogEditOtp::~DialogEditOtp() {

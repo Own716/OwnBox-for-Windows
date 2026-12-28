@@ -48,6 +48,9 @@
 #include <QLineEdit>
 #include <QPointer>
 #include <QScopeGuard>
+#include <QScreen>
+#include <QScrollArea>
+#include <QVBoxLayout>
 #include <QSet>
 
 namespace {
@@ -165,9 +168,39 @@ void rebuildTabOrder(const QList<QWidget *> &tabOrder) {
 }
 }
 
+namespace {
+// Use the actual form size instead of QScrollArea's cached size hint. Changing
+// protocols or expanding advanced options can change both dimensions.
+class ProfileFormArea final : public QScrollArea {
+public:
+    using QScrollArea::QScrollArea;
+    QSize sizeHint() const override {
+        if (!widget()) return QScrollArea::sizeHint();
+        const auto limit = screen()->availableGeometry().size() - QSize(24, 48);
+        auto wanted = widget()->sizeHint().expandedTo(widget()->minimumSizeHint());
+        if (wanted.height() > limit.height()) wanted.rwidth() += style()->pixelMetric(QStyle::PM_ScrollBarExtent);
+        return wanted.boundedTo(limit);
+    }
+protected:
+    bool eventFilter(QObject *object, QEvent *event) override {
+        if (object == widget() && event->type() == QEvent::LayoutRequest) updateGeometry();
+        return QScrollArea::eventFilter(object, event);
+    }
+};
+}
+
 DialogEditProfile::DialogEditProfile(const QString &_type, int profileOrGroupId, QWidget *parent)
     : QDialog(parent), ui(new Ui::DialogEditProfile) {
     ui->setupUi(this);
+    auto *body = new QWidget;
+    body->setLayout(ui->dialog_layout);
+    auto *area = new ProfileFormArea(this);
+    area->setFrameShape(QFrame::NoFrame);
+    area->setWidgetResizable(true);
+    area->setWidget(body);
+    auto *wrapper = new QVBoxLayout(this);
+    wrapper->setContentsMargins(0, 0, 0, 0);
+    wrapper->addWidget(area);
     form = new Validation::Form(this);
     form->attachStatus(ui->buttonBox);
 
@@ -417,7 +450,8 @@ void DialogEditProfile::relayout() {
 }
 
 void DialogEditProfile::fitToContent() {
-    adjustSize();
+    ui->dialog_layout->activate();
+    resize(layout()->itemAt(0)->widget()->sizeHint());
     adjustPosition(mainwindow);
 }
 

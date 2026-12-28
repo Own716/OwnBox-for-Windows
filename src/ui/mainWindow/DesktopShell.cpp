@@ -1,3 +1,4 @@
+#include "include/ui/setting/DesktopColors.h"
 #include "include/ui/mainWindow/DesktopShell.h"
 #include "include/ui/mainwindow.h"
 #include "include/ui/app/GuiStartup.h"
@@ -10,6 +11,11 @@
 #include "include/engine/EditLocks.h"
 #include "include/engine/services/SettingsService.h"
 #include "NkrVersion.h"
+#include "include/database/MobileBackup.h"
+#include <QFileDialog>
+#include <QPlainTextEdit>
+#include <QProgressDialog>
+#include <QThread>
 
 #include <QAbstractButton>
 #include <QApplication>
@@ -364,6 +370,10 @@ DesktopShell::DesktopShell(MainWindow *window, Ui::MainWindow *widgets)
         if(page==Subscriptions) ui->menu_add_subscription->trigger();
         else ui->menu_profiles_space->popup(add->mapToGlobal(QPoint(0,add->height()+4)));
     });
+    auto *mobile = ui->menu_profiles_space->addAction(text("Import from OwnBox mobile", "从 OwnBox 手机端导入"));
+    mobile->setObjectName("importOwnBoxAndroid");
+    ui->menuTools->addAction(mobile);
+    connect(mobile, &QAction::triggered, this, &DesktopShell::importMobile);
     body->addLayout(top);
     progress=new DataView;
     progress->setFixedHeight(56);
@@ -799,17 +809,106 @@ void DesktopShell::rebuildSubscriptions() {
     }
 }
 
+void DesktopShell::importMobile() {
+    const auto title = text("Import from OwnBox mobile", "从 OwnBox 手机端导入");
+    const auto busy = [&] {
+        if (!Engine::IsBeingEdited(Engine::EditTarget::Routes) &&
+            !Engine::IsBeingEdited(Engine::EditTarget::Group) &&
+            !Engine::IsBeingEdited(Engine::EditTarget::Settings)) return false;
+        QMessageBox::information(this, title, text("Close open group, routing and settings editors first.",
+                                                   "请先关闭分组、路由和设置编辑窗口。"));
+        return true;
+    };
+    if (busy()) return;
+    const auto path = QFileDialog::getOpenFileName(this, title, {}, text("OwnBox backup (*.json *.zip)", "OwnBox 备份 (*.json *.zip)"));
+    if (path.isEmpty()) return;
+    Configs::MobileBackup backup(GuiStartup::TranslationLocale().startsWith("zh"));
+    auto run = [&](const QString &message, auto work) {
+        QProgressDialog progress(message, {}, 0, 0, this);
+        progress.setWindowTitle(title);
+        progress.setWindowModality(Qt::ApplicationModal);
+        progress.setCancelButton(nullptr);
+        progress.setMinimumDuration(300);
+        progress.setValue(0);
+        QEventLoop loop;
+        bool succeeded = false;
+        auto thread = std::unique_ptr<QThread>(QThread::create([&] {
+            try { succeeded = work(); } catch (...) { succeeded = false; }
+        }));
+        connect(thread.get(), &QThread::finished, &loop, &QEventLoop::quit, Qt::QueuedConnection);
+        thread->start();
+        loop.exec(QEventLoop::ExcludeUserInputEvents);
+        thread->wait();
+        progress.reset();
+        if (!succeeded) {
+            QMessageBox error(QMessageBox::Warning, title, backup.error().isEmpty()
+                ? text("Could not read or save this backup. Check the file and available space (32 MB maximum).",
+                       "无法读取或保存备份，请检查文件和可用空间。备份上限为 32 MB。")
+                : backup.error(), QMessageBox::Ok, this);
+            error.setTextFormat(Qt::PlainText);
+            error.exec();
+        }
+        return succeeded;
+    };
+    if (!run(text("Reading backup…", "正在读取备份…"), [&] {
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly) || file.size() > Configs::MobileBackup::MaxBytes) return false;
+        const auto data = file.read(Configs::MobileBackup::MaxBytes + 1);
+        return file.error() == QFile::NoError && backup.read(data);
+    })) return;
+
+    QDialog preview(this);
+    preview.setObjectName("mobilePreview");
+    preview.setWindowTitle(title);
+    preview.resize(584, 580);
+    auto *layout = new QVBoxLayout(&preview);
+    layout->setContentsMargins(22, 20, 22, 18);
+    layout->setSpacing(12);
+    layout->addWidget(label(text("Import preview", "导入预览"), "heading"));
+    layout->addWidget(label(backup.summary(), "accent"));
+    auto *panel = card("mobileContents");
+    auto *box = new QVBoxLayout(panel);
+    auto *details = new QPlainTextEdit(backup.details());
+    details->setObjectName("mobileDetails");
+    details->setReadOnly(true);
+    details->setFrameShape(QFrame::NoFrame);
+    details->setTabChangesFocus(true);
+    box->addWidget(details);
+    layout->addWidget(panel, 1);
+    auto *note = label(text("Adds new items only. Existing groups and the active route are preserved.",
+                            "仅追加新内容，保留已有分组和当前路由。"), "caption");
+    note->setWordWrap(true);
+    layout->addWidget(note);
+    auto *row = new QHBoxLayout;
+    if (backup.hasWarnings()) row->addWidget(label(text("Compatible items only", "仅导入兼容项"), "status"));
+    row->addStretch();
+    auto *cancel = button(text("Cancel", "取消"), "mobileCancel", "light");
+    auto *ok = button(text("Append", "确认追加"), "mobileConfirm", "primary");
+    cancel->setDefault(true);
+    cancel->setFocus();
+    row->addWidget(cancel);
+    row->addWidget(ok);
+    layout->addLayout(row);
+    connect(cancel, &QPushButton::clicked, &preview, &QDialog::reject);
+    connect(ok, &QPushButton::clicked, &preview, &QDialog::accept);
+    if (preview.exec() != QDialog::Accepted || busy()) return;
+    if (!run(text("Importing…", "正在导入…"), [&] { return backup.commit(); })) return;
+    host->refresh_groups();
+    syncGroups();
+    QMessageBox::information(this, title, text("Imported successfully\n", "已导入\n") + backup.summary());
+}
+
+
 void DesktopShell::applyColors() {
     dark=themeManager()->tokens.surface.lightness()<128;
-    const QString fg=dark?"#ecf2fd":"#182641", soft=dark?"#a4b4ce":"#62718c",
-        bg=dark?"#101724":"#f4f7fc", panel=dark?"#192335":"#ffffff",
-        border=dark?"#2a394f":"#e4eaf3", band=dark?"#202f46":"#f5f8fc",
-        accent=dark?"#91b8ff":"#245fd6", active=dark?"#233e67":"#eaf2ff",
-        hover=dark?"#283a55":"#f1f5fb";
+    const DesktopColors colors{dark};
+    const QString accent=colors.accent(), soft=colors.secondary();
     QString sheet=QStringLiteral(R"QSS(
 #desktop, #deskPages, #deskOverview, #deskSubscriptions, #deskSubscriptions > QWidget > QWidget, #subBody {
     background: @bg; border:none;
 }
+#mobilePreview {background:@bg;}
+#mobileDetails {color:@fg; background:@panel; font-size:14px; border:0; padding:5px;}
 #deskRail {background:@panel; border:none; border-right:1px solid @edge;}
 #railRule {background:@edge; border:none;}
 QFrame[tile="true"] {background:@panel;border:1px solid @edge;border-radius:17px;}
@@ -870,23 +969,23 @@ QWidget#centralwidget {border:1px solid @edge;border-radius:16px;background:@pan
 #centralwidget #profilesTableView QHeaderView::section {padding:7px 3px; color:@soft; font-size:13px; background:@band;}
 #centralwidget #profilesTableView QLineEdit {border:1px solid @edge; padding:2px 4px; background:@panel;color:@fg; border-radius:4px;}
 #centralwidget #profilesTableView QLineEdit:focus {border-color:@accent;}
-#centralwidget QTabWidget::pane {border:1px solid @edge;border-radius:8px;background:@panel;}
-#centralwidget QTabBar::tab {color:@soft;background:transparent;border:none;border-bottom:2px solid transparent;padding:9px 14px;}
-#centralwidget QTabBar::tab:selected {color:@accent;font-weight:600;border-bottom:2px solid @accent;}
-#centralwidget QTabBar::tab:hover {background:@hover;}
+#centralwidget QTabWidget::pane {border:none; background:@panel;}
+#centralwidget QTabBar::tab {color:@soft;background:transparent;border:none;border-radius:8px;margin:4px 2px;padding:7px 13px;}
+#centralwidget QTabBar::tab:selected {color:@accent;font-weight:600;background:@active;}
+#centralwidget QTabBar::tab:hover:!selected {background:@hover;}
 #centralwidget QTableView, #centralwidget QTreeView, #masterLogBrowser {
     background:@panel;alternate-background-color:@band;color:@fg;gridline-color:@edge;border:none;
 }
 #centralwidget QHeaderView::section {border:0;background:@band;color:@soft;padding:5px;}
+#centralwidget QTableView::item:selected, #centralwidget QTreeView::item:selected {background:@active;color:@accent;}
+#centralwidget QTableView::item:hover:!selected, #centralwidget QTreeView::item:hover:!selected {background:@hover;}
 #centralwidget QSplitter::handle {background:@bg;height:6px;}
 #centralwidget QToolButton {border:1px solid transparent;background:transparent;border-radius:8px;color:@fg;}
 #centralwidget QToolButton:hover {background:@hover;border:1px solid @edge;}
 #centralwidget QToolButton:checked {background:@active;}
 #centralwidget QCheckBox,#centralwidget QLabel {color:@fg;background:transparent;}
 )QSS");
-    sheet.replace("@panel",panel).replace("@bg",bg).replace("@edge",border).replace("@soft",soft)
-         .replace("@fg",fg).replace("@accent",accent).replace("@active",active).replace("@hover",hover).replace("@band",band);
-    setStyleSheet(sheet);
+    setStyleSheet(colors.apply(sheet));
     theme->setProperty("glyph",dark?"sun":"moon");
     theme->setToolTip(dark?text("Use light theme","切换至浅色"):text("Use dark theme","切换至深色"));
     theme->setAccessibleName(theme->toolTip());

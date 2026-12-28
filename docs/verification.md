@@ -1,23 +1,22 @@
 # OwnBox for Windows · 构建与验证
 
-2026-12-28，OwnBox 1.0.0 预览版。此版本从上游标签 [1.4.7](https://github.com/throneproj/Throne/releases/tag/1.4.7) 分支开发，仓库保留该标签及其祖先提交。新窗口、图标、应用身份和构建入口均在源码中。
+2026 年 12 月 28 日，1.0.1 预览版。源码基于本仓库的 `v1.0.0`。界面从桌面程序的 Qt 窗口采集，使用临时数据库、示例节点和独立回环服务。Windows x64 程序经过交叉编译和文件检查，尚未在原生 Windows 桌面运行。
 
-## 验证范围
+## 本次验证
 
-| 检查项目 | 结果和证据 |
+| 项目 | 结果 |
 | --- | --- |
-| 主窗口与数据 | Qt 6.8.2 在 Linux 上通过 offscreen 平台运行真实主窗口。临时 SQLite 数据库含 3 个模拟订阅和 1 个本地分组，合计 26 个示例节点。[中文测试日志](test-results/zh.log) |
-| 选择与筛选 | 概览和节点页共享模型与选中状态。点击第二张订阅卡片显示 12 行，切回首组有 7 行，按名称筛选“日本”剩 2 行，清空后恢复 7 行。 |
-| 导航与外观 | 检查主题设置的写入和恢复，重复切换监控和节点页，检查缩小至 800×600 后的侧栏和还原后的标签。[英文记录](test-results/en-final.log) |
-| 首次使用 | 没有可用节点时连接按钮禁用。从空白页打开订阅对话框，取消后未多出分组。[空库记录](test-results/first.log) |
-| 身份与版本 | 主窗口侧栏和[关于窗口](ui/about.png)均显示 1.0.0。界面测试目录没有 Linux 内核，所以截图中独立内核的版本显示“未知”。另附[早期 Linux 内核自检输出](test-results/nativectrl.log)。 |
-| 翻译检查 | 中文及俄文目录无缺项或旧项。波斯语、阿拉伯语仍有未译文案。新增的导航提供中文与英文，其余语言采用英文回退。[工具输出](test-results/i18n.log) |
-| Windows 构建 | MinGW-w64 GCC 14.2、Qt 6.8.2、Go 1.27.5、protoc 36.2，目标 Windows x64。核对文件属性和图标，检查随包 DLL 的静态导入与导出。[检查结果](test-results/pe-check.log) |
-| 原版对照 | [原版](ui/upstream.png)和[新版](ui/home.png)采用相同示例数据。早期界面录屏来自 Qt 窗口逐帧采集，版本号沿用当时的上游基线。[采集记录](test-results/video.log) |
+| 桌面布局 | [中文](test-results/zh.log)、[英文](test-results/en-final.log)各 76 项断言，[空库](test-results/first.log) 16 项。检查浅色、深色、窄侧栏、切换分组、筛选和监控。 |
+| 小屏窗口 | 在 1093 × 614 逻辑像素的模拟桌面打开 33 种节点编辑器并取消，全部返回主窗口。长表单可滚动。 |
+| 路由设置 | [路由页面](ui/routing.png)连续打开 50 次，绘制时的控件指针与状态均匹配。验证新增、克隆、编辑、保存、切换、删除、导入和重新打开。 |
+| 分组与订阅 | 检查节点跨组移动、批量移动、无效目标和顺序保持。用本地 HTTP 服务分别检查单个更新、全部更新和取消。 |
+| 手机备份 | [预览](ui/import.png)后可取消或追加。测试合成 JSON 和 ZIP，核对新分组、节点、路由及 DNS。注入写入错误后验证回滚。另测 1,000 个节点的导入与回读。 |
+| 连接与规则 | 从导入数据生成的本机代理测试完成 10 次请求。另用两套源码对应的内核依赖各验证 16 种回环场景，每套均有 75 次成功、5 次按预期拒绝。 |
+| 程序更新 | 检查版本号排序、预览通道、包来源与摘要校验。临时目录测试覆盖有效包、损坏包、无效文件名和写入失败回退。 |
+| 便携包 | [程序文件](test-results/pe-check.log)均为 x64，主程序产品和文件版本为 1.0.1。检查 22 个程序及动态库，包内 10,866 个导入引用未发现缺失。 |
+| 本地化 | [翻译目录](test-results/i18n.log)检查结果含源代码扫描提示。中文和俄文目录无缺项或旧项，其他语言仍可能回退至英文。 |
 
-中文、英文和空配置三次测试分别通过 72、72 和 12 项断言，其中包括重复操作。测试进程使用独立入口，运行 OwnBox 窗口、模型和本地数据层。受测试环境的本地套接字限制，未启动常驻代理服务。视频中的延迟、速度、出口 IP、流量与订阅日期由测试程序填入。正式入口不引用这些样例。源代码中的 1.4.7 标识上游基线。
-
-本地界面测试不覆盖 Windows 的托盘、管理员权限、服务、系统代理、TUN、真实订阅更新与联网转发。静态依赖检查不涵盖运行时动态加载的系统功能。这个压缩包是未签名的开发预览版。测试环境的 Qt 字体、标题栏和 Windows 上的实际显示会有差异。
+这些断言包含重复操作。点击记录用于确认界面响应，不能替代业务验证。尚未完成所有按钮的端到端测试，尤其是原生托盘、系统代理、虚拟网卡、服务、管理员权限、文件关联、系统热键、真实手机备份、网盘、外部线路和带重启的完整升级。预览包未签名。
 
 ## 重现界面测试
 
@@ -26,26 +25,44 @@
 ```bash
 mkdir -p build-ui
 curl -fLsS https://raw.githubusercontent.com/throneproj/routeprofiles/rule-set/srslist.h -o build-ui/srslist.h
-cmake -S . -B build-ui -G Ninja -DCMAKE_BUILD_TYPE=Release -DINPUT_VERSION=1.0.0 -DOWNBOX_UI_TEST=ON
+cmake -S . -B build-ui -G Ninja -DCMAKE_BUILD_TYPE=Release -DINPUT_VERSION=1.0.1 -DOWNBOX_UI_TEST=ON
 cmake --build build-ui --parallel 4
 export QT_QPA_PLATFORM=offscreen
 QT_SCALE_FACTOR=2 CAPTURE_DIR=shots/zh build-ui/OwnBox
 EMPTY_CASE=1 CAPTURE_DIR=shots/empty build-ui/OwnBox
 EN_CASE=1 CAPTURE_DIR=shots/en build-ui/OwnBox
+ROUTE_TEST=1 ROUTE_REPEAT=50 CRUD_TEST=1 CAPTURE_DIR=shots/routes build-ui/OwnBox
+MOVE_TEST=1 CAPTURE_DIR=shots/move build-ui/OwnBox
 VIDEO=1 CAPTURE_DIR=shots/video build-ui/OwnBox
 python3 -I script/check_translations.py
 ```
 
 测试默认以 1200×800 逻辑像素启动，录制时每 50 毫秒请求一次窗口抓取。需要测试“关于”窗口读取核心版本时，将同平台编译的 OwnBoxCore 及对应动态库放在测试程序旁。没有内核时版本行显示未知。
 
+### 迁移与更新的隔离测试
+
+先准备 JDK 和 Kryo 5.2.1。用测试程序生成示例数据，无需手机账户或网盘授权。生产构建不包含测试入口。
+
+```bash
+java -cp kryo-5.2.1.jar tests/desktop/MobileFixture.java shots/fixture 19287
+export QT_QPA_PLATFORM=offscreen
+export MOBILE_FIXTURES="$PWD/shots/fixture"
+MOBILE_TEST=1 CAPTURE_DIR=shots/backup build-ui/OwnBox
+JSON_CASE=1 MOBILE_TEST=1 CAPTURE_DIR=shots/json build-ui/OwnBox
+SCALE_TEST=1 MOBILE_TEST=1 CAPTURE_DIR=shots/scale build-ui/OwnBox
+(cd tools/updater && go test -count=1 ./...)
+```
+
+设置 `OWNBOX_TEST_PACKAGE` 为本地压缩包的绝对路径，可让更新测试在临时目录里解包并替换实际发布文件。测试不会启动包内程序。
+
 ## Windows 源码构建
 
-仓库的手动构建工作流位于 [.github/workflows/build.yml](../.github/workflows/build.yml)。本次在本地重新交叉编译桌面程序，沿用已构建的同一版本内核、规则和 Qt 运行库。正常 Windows 构建保持 `OWNBOX_UI_TEST=OFF`，在能找到 Qt 6 的 CMake 开发环境运行下列指令。
+仓库的手动构建工作流位于 [.github/workflows/build.yml](../.github/workflows/build.yml)。本次在本地重新交叉编译桌面程序，沿用 1.0.0 预览包的内核、规则和 Qt 运行库。更新助手单独使用 Go 构建。正常 Windows 构建保持 `OWNBOX_UI_TEST=OFF`，在能找到 Qt 6 的 CMake 开发环境运行下列指令。
 
 ```powershell
 New-Item -ItemType Directory -Force build
 Invoke-WebRequest https://raw.githubusercontent.com/throneproj/routeprofiles/rule-set/srslist.h -OutFile build/srslist.h
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DINPUT_VERSION=1.0.0 -DOWNBOX_UI_TEST=OFF
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DINPUT_VERSION=1.0.1 -DOWNBOX_UI_TEST=OFF
 cmake --build build --parallel 4
 windeployqt --release build/OwnBox.exe
 ```
@@ -57,6 +74,7 @@ export PATH="$(go env GOPATH)/bin:$PATH"
 (cd core && go install google.golang.org/protobuf/cmd/protoc-gen-go && go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2)
 DEST="$PWD/build-core" GOOS=windows GOARCH=amd64 bash script/build_go.sh
 cp build-core/OwnBoxCore.exe build-core/libcronet.dll build/
+(cd tools/updater && CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags='-s -w -H=windowsgui' -o ../../build/updater.exe .)
 bash script/fetch_rulesets.sh build/rule-sets build/srslist.h
 ```
 

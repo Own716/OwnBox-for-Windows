@@ -1,3 +1,4 @@
+#include "include/ui/setting/DesktopColors.h"
 #include "include/ui/widget/SubscriptionInfoCard.hpp"
 
 #include <QApplication>
@@ -728,6 +729,14 @@ void SubscriptionInfoCard::applyTheme() {
                      "QPushButton#subLink:hover { background-color: %3; }")
                      .arg(line, solid(pal.color(QPalette::Active, QPalette::WindowText)), solid(hover));
     }
+    const DesktopColors colors{tk.surface.lightness() < 128};
+    sheet += colors.apply(QStringLiteral(
+        "QFrame#SubscriptionInfoCard { background:@band; border:1px solid @edge; border-radius:8px; }"
+        "QProgressBar#subQuotaBar { border:0; background:@edge; }"
+        "QProgressBar#subQuotaBar[level=\"ok\"]::chunk { background:#427cf3; }"
+        "QLabel#subTitle { color:@fg; }"
+        "QLabel[colorRole=\"muted\"] { color:@soft; }"
+        "QLabel[colorRole=\"danger\"] { color:@red; }"));
     if (styleSheet() != sheet)
         setStyleSheet(sheet);
 

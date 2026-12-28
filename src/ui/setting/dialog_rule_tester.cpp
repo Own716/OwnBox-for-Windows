@@ -1,3 +1,4 @@
+#include "include/ui/utils/FitDialog.h"
 #include "include/ui/setting/dialog_rule_tester.h"
 
 #include <QComboBox>
@@ -208,8 +209,7 @@ DialogRuleTester::DialogRuleTester(Engine::ConnectionManager *connection, int pr
     updateHeader(isRunning());
     m_skipped->hide();
 
-    const auto *screenOf = parentWidget() != nullptr ? parentWidget()->screen() : screen();
-    resize(sizeHint().boundedTo(screenOf->availableGeometry().size()));
+    DesktopLayout::fitWithFooter(this, layout);
 }
 
 void DialogRuleTester::setPreferredProfile(int profileId) {

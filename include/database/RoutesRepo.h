@@ -17,6 +17,7 @@
 
 namespace Configs {
     class RoutesRepo {
+        friend class MobileBackup;
     private:
         Database& db;
         mutable std::mutex mutex;

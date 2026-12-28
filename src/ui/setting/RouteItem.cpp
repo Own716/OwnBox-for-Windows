@@ -225,7 +225,7 @@ RouteItem::RouteItem(QWidget *parent, const std::shared_ptr<Configs::RouteProfil
 
     const auto *scr = screen() != nullptr ? screen() : QGuiApplication::primaryScreen();
     QSize size = QSize(1000, 680).expandedTo(sizeHint());
-    if (scr != nullptr) size = size.boundedTo(scr->availableGeometry().size());
+    if (scr != nullptr) size = size.boundedTo(scr->availableGeometry().size() - QSize(24, 48));
     resize(size);
 
     openedFingerprint = fingerprint();

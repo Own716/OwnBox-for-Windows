@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(OwnBox VERSION 1.0.0)
+project(OwnBox VERSION 1.0.1)
 
 if(NOT DEFINED INPUT_VERSION AND "$ENV{INPUT_VERSION}" STREQUAL "")
     set(INPUT_VERSION "${PROJECT_VERSION}")
@@ -931,6 +931,13 @@ endif ()
 # Keep UI additions outside the existing unity batches.
 target_sources(OwnBox PRIVATE src/ui/mainWindow/DesktopShell.cpp include/ui/mainWindow/DesktopShell.h)
 set_source_files_properties(src/ui/mainWindow/DesktopShell.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+target_sources(OwnBox PRIVATE src/database/MobileBackup.cpp include/database/MobileBackup.h)
+set_source_files_properties(src/database/MobileBackup.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+if(WIN32)
+    set(ZLIB_USE_STATIC_LIBS ON)
+endif()
+find_package(ZLIB REQUIRED)
+target_link_libraries(OwnBox PRIVATE ZLIB::ZLIB)
 
 option(OWNBOX_ENGINE_LINT "Check the engine/UI boundary on every build" ON)
 if (OWNBOX_ENGINE_LINT)

@@ -202,6 +202,14 @@ namespace Configs {
     }
 
     void GroupsRepo::saveToDatabase(const Group* group, int id) const {
+        try {
+            saveToDatabaseInTx(group, id);
+        } catch (const std::exception& e) {
+            NotifyError("GroupsRepo::saveToDatabase", e);
+        }
+    }
+
+    void GroupsRepo::saveToDatabaseInTx(const Group* group, int id) const {
         QJsonArray columnWidthArray = QListInt2QJsonArray(group->column_width);
         QJsonArray profilesArray = QListInt2QJsonArray(group->profiles);
         
@@ -215,7 +223,7 @@ namespace Configs {
         const auto customOrderJson = QJsonDocument(QListInt2QJsonArray(group->custom_order)).toJson(QJsonDocument::Compact);
         QString pinnedJson = QString::fromUtf8(QJsonDocument(QListInt2QJsonArray(group->pinned)).toJson(QJsonDocument::Compact));
 
-        db.exec(R"(
+        db.execThrow(R"(
             INSERT INTO groups
             (id, archive, skip_auto_update, auto_clear_unavailable, name, url, info, sub_last_update,
              front_proxy_id, landing_proxy_id,

@@ -830,7 +830,7 @@ Outbound: %4</source>
     </message>
     <message>
         <source>Allow updating to beta versions</source>
-        <translation>允许更新到 beta 版</translation>
+        <translation>允许更新到预览版</translation>
     </message>
     <message>
         <source>Send subscription updates and downloads through the proxy.</source>

@@ -1,5 +1,9 @@
 <RCC>
     <qresource prefix="/">
+        <file>icon/own-up.svg</file>
+        <file>icon/own-down.svg</file>
+        <file>icon/own-mixed.svg</file>
+        <file>icon/own-tick.svg</file>
         <file alias="icon/b-internet-web-browser.png">icon/internet-web-browser.png</file>
         <file alias="icon/b-network-server.png">icon/network-server.png</file>
         <file alias="icon/b-dialog-question.png">icon/dialog-question.png</file>

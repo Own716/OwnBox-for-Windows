@@ -16,6 +16,7 @@
 #include <QPlainTextEdit>
 #include <QCheckBox>
 #include <QScreen>
+#include <QScrollArea>
 #include <QStyle>
 #include <QGridLayout>
 #include <QFormLayout>
@@ -191,9 +192,15 @@ namespace {
     // that keeps the stock hit area, Space toggling and the text's place.
     class ManageRoutesRadioDelegate : public QStyledItemDelegate {
     public:
-        // The hidden button lets style sheet QRadioButton::indicator rules match.
-        explicit ManageRoutesRadioDelegate(QAbstractItemView *view) : QStyledItemDelegate(view), radio(new QRadioButton(view->viewport())) {
-            radio->hide();
+        // Qt 6.8.2's Windows 11 style reads styleObject even for an unanimated indicator.
+        // Separate widgets keep the animation state from crossing checked / unchecked rows.
+        explicit ManageRoutesRadioDelegate(QAbstractItemView *view) : QStyledItemDelegate(view) {
+            for (int i = 0; i < 2; ++i) {
+                radios[i] = new QRadioButton(view->viewport());
+                radios[i]->setAutoExclusive(false);
+                radios[i]->setChecked(i == 1);
+                radios[i]->hide();
+            }
         }
 
         void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override {
@@ -213,11 +220,10 @@ namespace {
             item.icon = QIcon();
             style->drawControl(QStyle::CE_ItemViewItem, &item, painter, widget);
 
+            auto *radio = radios[checked ? 1 : 0];
             QStyle *radioStyle = radio->style();
             QStyleOptionButton button;
             button.initFrom(radio);
-            // One button stands in for every row: through styleObject, windows11/vista would animate between rows' states.
-            button.styleObject = nullptr;
             // The button's own class palette can differ from the list's (Fusion dark fills it with the accent).
             button.palette = item.palette;
             button.direction = item.direction;
@@ -230,7 +236,7 @@ namespace {
         }
 
     private:
-        QRadioButton *radio;
+        QRadioButton *radios[2];
     };
 }
 
@@ -254,6 +260,7 @@ void DialogManageRoutes::reloadProfileItems() {
         }
         row->setFlags(row->flags() | Qt::ItemIsUserCheckable);
         row->setCheckState(item == currentRoute ? Qt::Checked : Qt::Unchecked);
+        if (item == currentRoute) ui->route_profiles->setCurrentItem(row);
     }
 }
 
@@ -815,7 +822,18 @@ DialogManageRoutes::DialogManageRoutes(QWidget *parent) : QDialog(parent), ui(ne
     const QStringList savedSize = snapshot_.routing_settings_size.split('x');
     QSize initialSize = savedSize.size() == 2 ? QSize(savedSize[0].toInt(), savedSize[1].toInt()) : QSize();
     if (initialSize.isEmpty()) initialSize = sizeHint().expandedTo(size());
-    resize(initialSize.boundedTo(screen()->availableGeometry().size()));
+    const auto available = screen()->availableGeometry().size() - QSize(24, 48);
+    // Keep the confirmation buttons outside the scrollable area at high display scaling.
+    if (minimumSizeHint().boundedTo(available) != minimumSizeHint()) {
+        auto *scroll = new QScrollArea(this);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setWidgetResizable(true);
+        ui->verticalLayout->removeWidget(ui->tabWidget);
+        scroll->setWidget(ui->tabWidget);
+        ui->verticalLayout->insertWidget(0, scroll, 1);
+        initialSize.rwidth() += style()->pixelMetric(QStyle::PM_ScrollBarExtent);
+    }
+    resize(initialSize.boundedTo(available));
     connect(this, &QDialog::finished, this, [this] {
         if (windowState() & (Qt::WindowMaximized | Qt::WindowFullScreen)) return;
         const auto &settings = Configs::dataManager->settingsRepo;
@@ -1002,6 +1020,7 @@ void DialogManageRoutes::on_new_route_clicked() {
         // Saved at once: Cancel here must not undo the editor's Save.
         if (const auto error = Engine::RouteService::Commit({chain}, {})) MessageBoxWarning(windowTitle(), error->message);
         reloadProfileItems();
+        ui->route_profiles->setCurrentRow(chainList.size() - 1);
     };
     if (chosen == rawAct) {
         newProfile->isRaw = true;
@@ -1024,7 +1043,7 @@ void DialogManageRoutes::on_new_route_clicked() {
 void DialogManageRoutes::on_export_route_clicked()
 {
     auto idx = ui->route_profiles->currentRow();
-    if (idx < 0) return;
+    if (idx < 0 || idx >= chainList.size()) return;
 
     QString warnings;
     QApplication::clipboard()->setText(chainList[idx]->ToShareLink(&warnings));
@@ -1032,7 +1051,7 @@ void DialogManageRoutes::on_export_route_clicked()
 
     QToolTip::showText(QCursor::pos(), tr("Copied!"), this);
     int r = ++tooltipID;
-    QTimer::singleShot(1500, [=,this] {
+    QTimer::singleShot(1500, this, [this, r] {
         if (tooltipID != r) return;
         QToolTip::hideText();
     });
@@ -1053,6 +1072,7 @@ void DialogManageRoutes::applyImportedProfile(const std::shared_ptr<Configs::Rou
             // Saved at once: Cancel here must not undo the editor's Save.
             if (const auto error = Engine::RouteService::Commit({chain}, {})) MessageBoxWarning(windowTitle(), error->message);
             reloadProfileItems();
+            ui->route_profiles->setCurrentRow(chainList.size() - 1);
         });
     } else {
         chainList << profile;
@@ -1164,7 +1184,7 @@ void DialogManageRoutes::on_import_route_clicked()
 
 void DialogManageRoutes::on_clone_route_clicked() {
     auto idx = ui->route_profiles->currentRow();
-    if (idx < 0) return;
+    if (idx < 0 || idx >= chainList.size()) return;
 
     auto chainCopy = std::make_shared<Configs::RouteProfile>(*chainList[idx]);
     chainCopy->name = chainCopy->name + " clone";
@@ -1173,11 +1193,13 @@ void DialogManageRoutes::on_clone_route_clicked() {
     chainCopy->source_gid = -1;
     chainList.append(chainCopy);
     reloadProfileItems();
+    // Edit the copy without switching the active route.
+    ui->route_profiles->setCurrentRow(chainList.size() - 1);
 }
 
 void DialogManageRoutes::on_edit_route_clicked() {
     auto idx = ui->route_profiles->currentRow();
-    if (idx < 0) return;
+    if (idx < 0 || idx >= chainList.size()) return;
 
     auto onEdited = [=, this](const std::shared_ptr<Configs::RouteProfile>& chain) {
         if (currentRoute == chainList[idx]) currentRoute = chain;
@@ -1190,6 +1212,7 @@ void DialogManageRoutes::on_edit_route_clicked() {
             editedIds.remove(chain->id);
         }
         reloadProfileItems();
+        ui->route_profiles->setCurrentRow(idx);
     };
 
     if (chainList[idx]->isRaw) {
@@ -1209,7 +1232,7 @@ void DialogManageRoutes::on_edit_route_clicked() {
 
 void DialogManageRoutes::on_delete_route_clicked() {
     auto idx = ui->route_profiles->currentRow();
-    if (idx < 0) return;
+    if (idx < 0 || idx >= chainList.size()) return;
     if (chainList.size() == 1) {
         MessageBoxWarning(tr("Invalid operation"), tr("Routing Profiles cannot be empty, try adding another profile or editing this one"));
         return;
@@ -1238,7 +1261,7 @@ void DialogManageRoutes::on_update_route_clicked() {
     }
 
     const int idx = ui->route_profiles->currentRow();
-    const bool selIsRemote = idx >= 0 && chainList[idx]->isRemote;
+    const bool selIsRemote = idx >= 0 && idx < chainList.size() && chainList[idx]->isRemote;
 
     QMenu menu(this);
     QAction* updateSelAct = selIsRemote ? menu.addAction(tr("Update selected")) : nullptr;

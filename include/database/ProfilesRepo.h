@@ -29,6 +29,7 @@ namespace Configs {
     Q_DECLARE_FLAGS(ProfileColumns, ProfileColumn)
 
     class ProfilesRepo {
+        friend class MobileBackup;
     private:
         Database& db;
         mutable std::mutex mutex;
@@ -38,6 +39,7 @@ namespace Configs {
         std::shared_ptr<Profile> profileFromJson(const QJsonObject& json) const;
 
         void saveToDatabase(const Profile* profile, int id) const;
+        void saveToDatabaseInTx(const Profile* profile, int id) const;
 
         // Must stay column-compatible with saveToDatabase.
         ProfileInsertRow profileToInsertRow(const Profile* profile, int id, int gid) const;

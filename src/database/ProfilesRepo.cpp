@@ -149,6 +149,14 @@ namespace Configs {
     }
 
     void ProfilesRepo::saveToDatabase(const Profile* profile, int id) const {
+        try {
+            saveToDatabaseInTx(profile, id);
+        } catch (const std::exception& e) {
+            NotifyError("ProfilesRepo::saveToDatabase", e);
+        }
+    }
+
+    void ProfilesRepo::saveToDatabaseInTx(const Profile* profile, int id) const {
         QString outboundJson;
         if (profile->outbound) {
             QJsonDocument outboundDoc(profile->outbound->ExportToJson());
@@ -157,7 +165,7 @@ namespace Configs {
         QString name = profile->outbound ? profile->outbound->name : QString();
         QString endpointJson = QString::fromUtf8(QJsonDocument(profile->endpoint.ToJson()).toJson(QJsonDocument::Compact));
 
-        db.exec(R"(
+        db.execThrow(R"(
             INSERT INTO profiles
             (id, type, name, gid, latency, latency_at, dl_speed, ul_speed, test_country,
             ip_out, outbound_json, traffic_dl, traffic_up, endpoint_json, service_checks)

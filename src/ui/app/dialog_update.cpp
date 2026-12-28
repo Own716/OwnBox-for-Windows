@@ -1,3 +1,16 @@
+#include "include/ui/app/GuiStartup.h"
+#include "include/ui/app/OwnBoxRelease.h"
+#include "include/global/HTTPRequestHelper.hpp"
+#include "include/global/Utils.hpp"
+#include <QApplication>
+#include <QCryptographicHash>
+#include <QFileInfo>
+#include <QJsonDocument>
+#include <QMessageBox>
+#include <QPointer>
+#include <QProcess>
+#include <QProgressDialog>
+#include <QTemporaryFile>
 #include "include/ui/app/dialog_update.h"
 
 #include <QDesktopServices>
@@ -59,4 +72,104 @@ DialogUpdate::DialogUpdate(const QString &version, bool preRelease, const QStrin
         size = size.boundedTo(screen->availableGeometry().size() * 0.8);
     }
     resize(size);
+}
+
+namespace {
+    QString updateText(const char *en, const char *zh) {
+        return QString::fromUtf8(GuiStartup::TranslationLocale().startsWith("zh") ? zh : en);
+    }
+
+    QPointer<QProgressDialog> updateProgress(QWidget *parent, const QString &message) {
+        auto *dlg = new QProgressDialog(message, updateText("Cancel", "取消"), 0, 0, parent);
+        dlg->setWindowTitle(QStringLiteral("OwnBox"));
+        dlg->setWindowModality(Qt::WindowModal);
+        dlg->setMinimumDuration(0);
+        QObject::connect(dlg, &QProgressDialog::canceled, dlg, &QObject::deleteLater);
+        dlg->show();
+        return dlg;
+    }
+
+    void downloadRelease(QWidget *parent, const OwnBoxRelease::Release &release, const std::function<void()> &quit) {
+        const auto progress = updateProgress(parent, updateText("Downloading and verifying the update…", "正在下载并校验更新包…"));
+        const QString dir = QCoreApplication::applicationDirPath();
+        runOnNewThread([=] {
+            HttpGetOptions options;
+            options.strictTls = true;
+            options.maxBytes = release.bytes;
+            const auto response = NetworkRequestHelper::HttpGet(release.download, options);
+            QString name;
+            if (response.status == 200 && response.error.isEmpty() && response.data.size() == release.bytes &&
+                QCryptographicHash::hash(response.data, QCryptographicHash::Sha256).toHex() == release.sha256) {
+                QTemporaryFile archive(dir + "/OwnBox-update-XXXXXX.zip");
+                if (archive.open() && archive.write(response.data) == release.bytes && archive.flush()) {
+                    archive.setAutoRemove(false);
+                    name = archive.fileName();
+                    archive.close();
+                }
+            }
+            runOnUiThread([=] {
+                if (progress && !progress->wasCanceled()) {
+                    progress->hide();
+                    progress->deleteLater();
+                    const QString helper = dir + "/updater.old";
+                    if (!name.isEmpty() && (!QFile::exists(helper) || QFile::remove(helper)) &&
+                        QFile::copy(dir + "/updater.exe", helper) &&
+                        QProcess::startDetached(helper, {QFileInfo(name).fileName(), QString::fromLatin1(release.sha256),
+                                                        QString::number(QCoreApplication::applicationPid())}, dir)) {
+                        quit();
+                        return;
+                    }
+                    QMessageBox::warning(parent, "OwnBox", updateText(
+                        "Download, verification or update launch failed. Your installation is unchanged.",
+                        "下载、校验或启动更新失败。已保留当前安装，请检查网络和目录写入权限。"));
+                }
+                if (!name.isEmpty()) QFile::remove(name);
+            });
+        });
+    }
+}
+
+void DialogUpdate::check(QWidget *parent, bool previews, const std::function<void()> &quitForUpdate) {
+    const auto progress = updateProgress(parent, updateText("Checking for updates…", "正在检查更新…"));
+    runOnNewThread([=] {
+        HttpGetOptions options;
+        options.strictTls = true;
+        options.maxBytes = 4 * 1024 * 1024;
+        const auto response = NetworkRequestHelper::HttpGet(
+            "https://api.github.com/repos/Own716/OwnBox-for-Windows/releases?per_page=50", options);
+        const auto feed = QJsonDocument::fromJson(response.data);
+        const bool ok = response.status == 200 && response.error.isEmpty() && feed.isArray();
+        const auto release = OwnBoxRelease::newest(feed.array(), previews);
+        runOnUiThread([=] {
+            if (!progress || progress->wasCanceled()) return;
+            progress->hide();
+            progress->deleteLater();
+            if (!ok) {
+                QMessageBox::warning(parent, "OwnBox", updateText("Could not check for updates. Try again later.",
+                                                                "无法获取版本列表，请检查网络后重试。"));
+                return;
+            }
+            if (release.version <= QVersionNumber::fromString(QStringLiteral(NKR_VERSION))) {
+                QMessageBox::information(parent, "OwnBox", previews ?
+                    updateText("No newer version is available.", "当前已是最新版本。") :
+                    updateText("No newer stable version. Enable preview updates in Settings to include previews.",
+                               "暂无更新的正式版。可在「偏好设置 → 常规」中开启预览版更新。"));
+                return;
+            }
+            const auto dir = QCoreApplication::applicationDirPath();
+            bool install = false;
+#if defined(Q_OS_WIN) && defined(Q_PROCESSOR_X86_64)
+            install = !release.download.isEmpty() && QFileInfo(dir + "/updater.exe").isFile() && QFileInfo(dir).isWritable();
+#endif
+            const auto notice = install ?
+                updateText("Updating will close and restart OwnBox. Back up your settings first.",
+                           "更新将关闭并重新启动 OwnBox。请先备份配置。") :
+                updateText("Open the release page to download this update manually.", "请打开发行页面手动下载本次更新。");
+            auto *dialog = new DialogUpdate(release.version.toString(), release.preview, release.notes,
+                                            QUrl(release.page), install, notice, parent);
+            dialog->setAttribute(Qt::WA_DeleteOnClose);
+            connect(dialog, &DialogUpdate::updateRequested, parent, [=] { downloadRelease(parent, release, quitForUpdate); });
+            dialog->open();
+        });
+    });
 }

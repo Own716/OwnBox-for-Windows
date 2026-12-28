@@ -1,9 +1,13 @@
+PASS  stable channel excludes preview and draft
+PASS  newest preview with matching package and digest
+PASS  foreign package cannot be installed
+PASS  reject metadata without digest
 PASS  temporary database directory
 created icons dir
 PASS  native main window / profiles / tabs
 PASS  OwnBox dashboard
 PASS  window title contains OwnBox
-PASS  sidebar preview version 1.0.0
+PASS  sidebar preview version 1.0.1
 PASS  one shared model and selection
 PASS  empty database
 PASS  connect disabled until a profile is available

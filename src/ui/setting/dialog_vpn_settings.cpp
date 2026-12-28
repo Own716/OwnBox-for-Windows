@@ -1,3 +1,4 @@
+#include "include/ui/utils/FitDialog.h"
 #include "include/ui/setting/dialog_vpn_settings.h"
 
 #include "include/ui/utils/GuiUtils.hpp"
@@ -12,7 +13,7 @@
 #include <QHostAddress>
 
 
-#define ADJUST_SIZE runOnThread([=,this] { adjustSize(); adjustPosition(mainwindow); }, this);
+
 
 namespace {
     const QString kDefaultTunIPv4CIDR = "172.19.0.1/24";
@@ -71,7 +72,8 @@ DialogVPNSettings::DialogVPNSettings(QWidget *parent) : QDialog(parent), ui(new 
     }).label(ui->privRangeGroupBox->title());
     form->markAll();
 
-    ADJUST_SIZE
+    DesktopLayout::fitWithFooter(this, ui->verticalLayout);
+    runOnThread([this] { adjustPosition(mainwindow); }, this);
 }
 
 DialogVPNSettings::~DialogVPNSettings() {

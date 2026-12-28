@@ -33,6 +33,7 @@ private:
     enum Page { Overview, Profiles, Subscriptions, Monitor };
     void go(Page next);
     void applyColors();
+    void importMobile();
     void fitWindow();
     void buildRail();
     QWidget *buildOverview();

@@ -142,7 +142,7 @@ namespace Configs {
             if (version.contains(u'.')) {
                 return QStringLiteral("OwnBox/") + version.toString();
             }
-            return QStringLiteral("OwnBox/1.0.0");
+            return QStringLiteral("OwnBox/1.0.1");
         }
         return user_agent;
     }
