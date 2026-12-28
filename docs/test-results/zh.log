@@ -11,6 +11,7 @@ created icons dir
 PASS  native main window / profiles / tabs
 PASS  OwnBox dashboard
 PASS  window title contains OwnBox
+PASS  sidebar preview version 1.0.0
 PASS  one shared model and selection
 PASS  7 visible rows / 4 groups
 Frame 1200 x 800
@@ -66,6 +67,7 @@ PASS  light theme restored
 0 frames
 PASS  About action
 This plugin does not support propagateSizeHints()
+PASS  about version 1.0.0
 PASS  OwnBox about dialog
 PASS  click visible pulse
 PASS  monitor full height

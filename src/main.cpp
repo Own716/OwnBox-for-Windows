@@ -17,6 +17,7 @@
 #include <3rdparty/WinCommander.hpp>
 
 
+#include "NkrVersion.h"
 #include "include/global/Configs.hpp"
 #include "include/global/Logger.hpp"
 #include "include/global/Notice.hpp"
@@ -108,6 +109,7 @@ int main(int argc, char* argv[]) {
     QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
     QApplication::setQuitOnLastWindowClosed(false);
     QApplication a(argc, argv);
+    QApplication::setApplicationVersion(QStringLiteral(NKR_VERSION));
 
     SetNoticeSink([](const Notice &n) { ShowPassiveWarning(n.title, n.text); });
     Engine::Bootstrap::SetSoftwareNames();

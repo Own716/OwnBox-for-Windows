@@ -10,7 +10,7 @@
 // 1.2.0: Removed the Windows 11 build number check to set major version to 11.
 
 #include "include/sys/windows/WinVersion.h"
-#include <Windows.h>
+#include <windows.h>
 
 #ifndef NTSTATUS
 	using NTSTATUS = LONG;

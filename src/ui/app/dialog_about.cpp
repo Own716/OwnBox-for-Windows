@@ -64,10 +64,10 @@ DialogAbout::DialogAbout(QWidget *parent) : QDialog(parent) {
     top->addWidget(icon);
     top->addLayout(text, 1);
 
-    auto *source = new QPushButton(QStringLiteral("GPL-3.0  ·  Upstream"), this);
+    auto *source = new QPushButton(QStringLiteral("GPL-3.0  ·  Source"), this);
     source->setAutoDefault(false);
     connect(source, &QPushButton::clicked, this, [] {
-        QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/throneproj/Throne/tree/1.4.7")));
+        QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/Own716/OwnBox-for-Windows/tree/v" NKR_VERSION)));
     });
 
     auto *buttons = new QHBoxLayout;

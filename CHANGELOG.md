@@ -1,10 +1,10 @@
 # OwnBox for Windows 更新记录
 
-#### 1.4.7
+#### 1.0.0
 
 **2026 年 12 月 28 日 · Windows 界面预览版**
 
-版本号沿用上游基线。此处记录 OwnBox 的改动，历史版本见[上游记录](docs/upstream-changelog.md)。
+OwnBox 首个 Windows 预览版，基于 Throne 1.4.7 开发。OwnBox 从 1.0.0 开始独立编号。此前的上游版本见[历史记录](docs/upstream-changelog.md)。
 
 - **连接概览**　新增日夜山景、节点选择、网络模式开关与分组测试入口。
 - **订阅管理**　按订阅展示用量、到期时间、最近更新时间与节点数量，支持单独更新。

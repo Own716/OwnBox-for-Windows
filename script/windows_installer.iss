@@ -1,8 +1,8 @@
 #ifndef AppVersion
-  #define AppVersion "0.0.0"
+  #define AppVersion "1.0.0"
 #endif
 #ifndef AppVersionMajor
-  #define AppVersionMajor "0"
+  #define AppVersionMajor "1"
 #endif
 #ifndef AppVersionMinor
   #define AppVersionMinor "0"
@@ -21,6 +21,8 @@ AppVersion={#AppVersion}
 AppVerName=OwnBox {#AppVersion}
 AppPublisher=OwnBox
 VersionInfoVersion={#AppVersionMajor}.{#AppVersionMinor}.{#AppVersionPatch}.{#AppVersionBuild}
+VersionInfoTextVersion={#AppVersion}
+VersionInfoProductTextVersion={#AppVersion}
 VersionInfoProductName=OwnBox
 VersionInfoDescription=OwnBox Setup
 VersionInfoCopyright=OwnBox

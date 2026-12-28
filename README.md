@@ -2,8 +2,9 @@
   <img src="res/public/OwnBox.png" width="86" alt="OwnBox">
   <h1>OwnBox for Windows</h1>
   <p>在一个窗口里选择节点、更新订阅、调整分流规则和查看连接状态。</p>
-  <p><strong>Windows x64 · 界面预览版</strong></p>
+  <p><strong>1.0.0 预览版 · Windows x64</strong></p>
   <p>
+    <a href="https://github.com/Own716/OwnBox-for-Windows/releases/tag/v1.0.0">下载预览版</a> ·
     <a href="docs/ui/dark.png">深色模式</a> ·
     <a href="docs/ui/subscriptions.png">订阅管理</a> ·
     <a href="docs/verification.md">构建与测试</a> ·
@@ -39,7 +40,7 @@
 
 ## 预览版说明
 
-当前仓库提供源码与[构建说明](docs/verification.md)。Windows x64 预览包已完成交叉编译和静态依赖检查，尚未签名，也未在 Windows 真机验证启动、TUN 或联网转发。截图采自 Linux 上运行的 Qt 桌面窗口，节点、延迟与流量均为示例数据。
+[1.0.0 预览版](https://github.com/Own716/OwnBox-for-Windows/releases/tag/v1.0.0) 提供 Windows x64 便携包和对应源码，适合试用和反馈。程序尚未签名，系统代理、TUN 和联网转发仍需在实际环境验证。详见[构建与测试](docs/verification.md)。截图采自 Linux 上运行的 Qt 桌面窗口，节点、延迟与流量均为示例数据。
 
 使用预览包时，请完整解压至独立目录后运行 `OwnBox.exe`，保留同目录的 `OwnBoxCore.exe`、动态库和规则文件。已有同名应用时，请先备份配置。应用自更新暂时关闭，订阅和规则集仍可从各自的入口更新。
 

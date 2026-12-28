@@ -8,6 +8,7 @@ generate_product_version(
         QV2RAY_RC
         ICON "${CMAKE_SOURCE_DIR}/res/OwnBox.ico"
         NAME "OwnBox"
+        COMMENTS "OwnBox ${NKR_VERSION}"
         BUNDLE "OwnBox"
         COMPANY_NAME "OwnBox"
         COMPANY_COPYRIGHT "OwnBox"

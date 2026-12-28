@@ -3,6 +3,7 @@ created icons dir
 PASS  native main window / profiles / tabs
 PASS  OwnBox dashboard
 PASS  window title contains OwnBox
+PASS  sidebar preview version 1.0.0
 PASS  one shared model and selection
 PASS  empty database
 PASS  connect disabled until a profile is available

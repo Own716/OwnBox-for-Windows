@@ -1,4 +1,5 @@
 #include <QApplication>
+#include "NkrVersion.h"
 #include <QTemporaryDir>
 #include <QTabBar>
 #include <QTabWidget>
@@ -123,6 +124,15 @@ int main(int argc,char**argv){
     auto *stats=w->findChild<QTabWidget*>("stats_widget");
     require(quick && bar && name && stats,"OwnBox dashboard");
     require(w->windowTitle().contains("OwnBox"),"window title contains OwnBox");
+    const auto version = QStringLiteral(NKR_VERSION);
+    bool hasPreviewVersion = false;
+    for (auto *label : w->findChildren<QLabel *>()) {
+        if (label->isVisible() && label->text().startsWith("v" + version + "  ·  ")) {
+            hasPreviewVersion = true;
+            break;
+        }
+    }
+    require(!version.isEmpty() && hasPreviewVersion, "sidebar preview version " + version);
     require(view->model()==quick->model() && view->selectionModel()==quick->selectionModel(),"one shared model and selection");
     bool video=qEnvironmentVariableIsSet("VIDEO");
     QTimer record;
@@ -248,6 +258,10 @@ int main(int argc,char**argv){
         QTimer::singleShot(250,w,[&] {
             for (auto *dialog : w->findChildren<QDialog*>()){
                 if(!dialog->isVisible() || !dialog->windowTitle().contains("OwnBox"))continue;
+                bool hasAboutVersion = false;
+                for (auto *label : dialog->findChildren<QLabel *>())
+                    if (label->isVisible() && label->text() == version) hasAboutVersion = true;
+                require(hasAboutVersion, "about version " + version);
                 require(dialog->grab().save(output+"/about.png"),"OwnBox about dialog");
                 dialog->reject();
                 return;
