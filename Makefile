@@ -1,14 +1,14 @@
-# Builds Throne against the Qt 6 of this system: make, then sudo make install.
+# Builds OwnBox against the Qt 6 of this system: make, then sudo make install.
 # The installation guide lists the packages each distribution needs, under "Build from source".
 
 PREFIX ?= /usr/local
 JOBS ?= $(shell nproc 2>/dev/null || echo 2)
-# RULESETS=0 leaves out the rule-sets of the route presets, which Throne then downloads on first use.
+# RULESETS=0 leaves out the rule-sets of the route presets, which OwnBox then downloads on first use.
 RULESETS ?= 1
 CMAKE_FLAGS ?=
 
 BUILD := $(CURDIR)/build
-LIBDIR := $(PREFIX)/lib/throne
+LIBDIR := $(PREFIX)/lib/ownbox
 SRSLIST_URL := https://raw.githubusercontent.com/throneproj/routeprofiles/rule-set/srslist.h
 
 # Distributions set GOTOOLCHAIN=local; auto lets an older go download the version core/go.mod asks for.
@@ -19,7 +19,7 @@ export GOTOOLCHAIN ?= auto
 all: gui core $(if $(filter 1,$(RULESETS)),$(BUILD)/rule-sets)
 
 check:
-	@[ "$$(uname -s)" = Linux ] || { echo "This Makefile builds Throne for Linux" >&2; exit 1; }
+	@[ "$$(uname -s)" = Linux ] || { echo "This Makefile builds OwnBox for Linux" >&2; exit 1; }
 	@for tool in cmake go protoc curl; do \
 		command -v $$tool >/dev/null || { echo "$$tool not found: install the packages the installation guide lists" >&2; exit 1; }; \
 	done
@@ -48,22 +48,22 @@ $(BUILD)/rule-sets: | $(BUILD)/srslist.h
 	mv "$@.tmp" "$@"
 
 install:
-	@[ -x "$(BUILD)/Throne" ] && [ -x "$(BUILD)/core/ThroneCore" ] || { echo "Nothing to install: run make first" >&2; exit 1; }
-	install -Dm755 "$(BUILD)/Throne" "$(DESTDIR)$(LIBDIR)/Throne"
-	install -Dm755 "$(BUILD)/core/ThroneCore" "$(DESTDIR)$(LIBDIR)/ThroneCore"
+	@[ -x "$(BUILD)/OwnBox" ] && [ -x "$(BUILD)/core/OwnBoxCore" ] || { echo "Nothing to install: run make first" >&2; exit 1; }
+	install -Dm755 "$(BUILD)/OwnBox" "$(DESTDIR)$(LIBDIR)/OwnBox"
+	install -Dm755 "$(BUILD)/core/OwnBoxCore" "$(DESTDIR)$(LIBDIR)/OwnBoxCore"
 	install -Dm644 "$(BUILD)/core/libcronet.so" "$(DESTDIR)$(LIBDIR)/libcronet.so"
 	[ ! -d "$(BUILD)/rule-sets" ] || install -Dm644 -t "$(DESTDIR)$(LIBDIR)/rule-sets" "$(BUILD)"/rule-sets/*.srs
 	install -d "$(DESTDIR)$(PREFIX)/bin" "$(DESTDIR)$(PREFIX)/share/applications"
-	ln -sf "$(LIBDIR)/Throne" "$(DESTDIR)$(PREFIX)/bin/throne"
-	install -Dm644 res/public/Throne.png "$(DESTDIR)$(PREFIX)/share/icons/hicolor/512x512/apps/throne.png"
-	printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Throne' \
+	ln -sf "$(LIBDIR)/OwnBox" "$(DESTDIR)$(PREFIX)/bin/ownbox"
+	install -Dm644 res/public/OwnBox.png "$(DESTDIR)$(PREFIX)/share/icons/hicolor/512x512/apps/ownbox.png"
+	printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=OwnBox' \
 		'Comment=Qt based cross-platform GUI proxy configuration manager (backend: sing-box)' \
-		'Exec=$(LIBDIR)/Throne' 'Icon=throne' 'Terminal=false' 'Categories=Network;' 'StartupWMClass=Throne' \
-		>"$(DESTDIR)$(PREFIX)/share/applications/Throne.desktop"
+		'Exec=$(LIBDIR)/OwnBox' 'Icon=ownbox' 'Terminal=false' 'Categories=Network;' 'StartupWMClass=OwnBox' \
+		>"$(DESTDIR)$(PREFIX)/share/applications/OwnBox.desktop"
 
 uninstall:
-	rm -f "$(DESTDIR)$(PREFIX)/bin/throne" "$(DESTDIR)$(PREFIX)/share/applications/Throne.desktop" \
-		"$(DESTDIR)$(PREFIX)/share/icons/hicolor/512x512/apps/throne.png"
+	rm -f "$(DESTDIR)$(PREFIX)/bin/ownbox" "$(DESTDIR)$(PREFIX)/share/applications/OwnBox.desktop" \
+		"$(DESTDIR)$(PREFIX)/share/icons/hicolor/512x512/apps/ownbox.png"
 	rm -rf "$(DESTDIR)$(LIBDIR)"
 
 clean:

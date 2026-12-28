@@ -1,53 +1,27 @@
-name: Bug report
-description: "Report Throne bug"
+name: 使用问题
+description: 报告 OwnBox 在 Windows 上出现的故障
 body:
-  - type: dropdown
+  - type: markdown
     attributes:
-      label: Operating system
-      description: Operating system type
-      options:
-        - Windows
-        - Linux
-        - macOS
-    validations:
-      required: true
+      value: 请先移除订阅链接、访问令牌、账户和其他隐私信息。
   - type: input
     attributes:
-      label: System version
-      description: Please provide the operating system version
-    validations:
-      required: true
-  - type: dropdown
-    attributes:
-      label: Installation type
-      description: Please provide the Throne installation type
-      options:
-        - zip
-        - exe
-        - deb
-        - package manager
-    validations:
-      required: true
-  - type: input
-    attributes:
-      label: Version
-      description: Throne version.
+      label: OwnBox 版本与 Windows 版本
+      placeholder: 请注明系统版本、架构和安装方式
     validations:
       required: true
   - type: textarea
     attributes:
-      label: Description
-      description: Please provide a detailed description of the error.
+      label: 重现步骤
+      description: 说明从哪个页面开始，以及在哪一步出现问题。
     validations:
       required: true
   - type: textarea
     attributes:
-      label: Reproduction
-      description: Please provide the steps to reproduce the error.
+      label: 实际结果与预期结果
     validations:
       required: true
   - type: textarea
     attributes:
-      label: Logs
-      description: Please provide logs.
-      render: shell
+      label: 相关日志或截图
+      description: 请先脱敏，只需提供与问题相关的内容。

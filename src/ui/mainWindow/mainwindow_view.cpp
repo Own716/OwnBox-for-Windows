@@ -1,4 +1,5 @@
 #include "include/ui/mainwindow.h"
+#include "include/ui/mainWindow/DesktopShell.h"
 #include "NkrVersion.h"
 
 #include <algorithm>
@@ -111,6 +112,7 @@ void MainWindow::UpdateDataView(bool force)
     auto content = dataViewGenerator_.build();
     runOnUiThread([content = std::move(content), this] {
         ui->data_view->setContent(content);
+        if (desktop) desktop->setProgress(content);
     }, true);
     lastUpdatedMs.store(QDateTime::currentMSecsSinceEpoch());
 }
@@ -310,6 +312,7 @@ void MainWindow::refresh_status(const QString &traffic_update) {
         } else {
             ui->label_speed->setText(traffic_update_cache);
         }
+        if (desktop) desktop->updateRate(traffic_update_cache);
     };
 
     if (!traffic_update.isEmpty()) {
@@ -449,6 +452,7 @@ void MainWindow::refresh_startstop_button() {
         }
     }
     btn->setLock(lock);
+    if (desktop) desktop->syncStatus();
 
     if (trayConnectAction != nullptr) {
         if (connecting && !stopHeld) {

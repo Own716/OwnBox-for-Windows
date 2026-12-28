@@ -1,0 +1,82 @@
+PASS  temporary database directory
+PASS  rename original group
+PASS  insert 7 sample profiles
+PASS  create group 全球优选
+PASS  insert 12 sample profiles
+PASS  create group 备用线路
+PASS  insert 5 sample profiles
+PASS  create group 本地配置
+PASS  insert 2 sample profiles
+created icons dir
+PASS  native main window / profiles / tabs
+PASS  OwnBox dashboard
+PASS  window title contains OwnBox
+PASS  one shared model and selection
+PASS  7 visible rows / 4 groups
+Frame 1200 x 800
+PASS  home
+PASS  row visible
+PASS  click visible qt_scrollarea_viewport
+PASS  selected row reflected on both pages
+PASS  click visible subs
+PASS  3 subscriptions and a local group
+Frame 1200 x 800
+PASS  subscriptions
+PASS  click visible subView
+PASS  subscription to profiles
+PASS  row visible
+PASS  click visible qt_scrollarea_viewport
+PASS  selected row reflected on both pages
+PASS  click visible deskGroups
+PASS  group tabs stay in sync
+PASS  row visible
+PASS  click visible qt_scrollarea_viewport
+PASS  selected row reflected on both pages
+PASS  click visible nodes
+PASS  native profiles preserve selection
+Frame 1200 x 800
+PASS  profiles
+PASS  click visible home
+PASS  click visible deskFilter
+PASS  name filter opens
+Filter 按名称筛选
+PASS  name filter propagated to dashboard
+Frame 1200 x 800
+PASS  filter
+PASS  clear filter
+PASS  click visible pulse
+PASS  monitor pane
+PASS  click visible qt_tabwidget_tabbar
+Frame 1200 x 800
+PASS  monitor
+PASS  click visible home
+PASS  row visible
+PASS  click visible qt_scrollarea_viewport
+PASS  selected row reflected on both pages
+PASS  click visible deskTheme
+PASS  dark theme stored
+Frame 1200 x 800
+PASS  dark
+PASS  click visible subs
+Frame 1200 x 800
+PASS  subscriptions-dark
+PASS  click visible home
+PASS  click visible deskTheme
+PASS  light theme restored
+0 frames
+PASS  About action
+This plugin does not support propagateSizeHints()
+PASS  OwnBox about dialog
+PASS  click visible pulse
+PASS  monitor full height
+PASS  click visible nodes
+PASS  profiles full height
+PASS  click visible pulse
+PASS  monitor full height
+PASS  click visible nodes
+PASS  profiles full height
+PASS  click visible home
+Frame 800 x 600
+PASS  compact
+PASS  compact rail and table
+PASS  navigation labels restored

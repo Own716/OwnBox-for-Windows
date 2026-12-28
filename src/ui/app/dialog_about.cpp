@@ -16,13 +16,13 @@
 #include "include/global/Configs.hpp"
 
 DialogAbout::DialogAbout(QWidget *parent) : QDialog(parent) {
-    setWindowTitle(tr("About Throne"));
+    setWindowTitle(tr("About OwnBox"));
 
     auto *icon = new QLabel(this);
-    icon->setPixmap(QIcon(QStringLiteral(":/Throne/Throne.png")).pixmap(64));
+    icon->setPixmap(QIcon(QStringLiteral(":/OwnBox/OwnBox.png")).pixmap(64));
     icon->setAlignment(Qt::AlignTop);
 
-    auto *title = new QLabel(QStringLiteral("Throne"), this);
+    auto *title = new QLabel(QStringLiteral("OwnBox"), this);
     auto titleFont = title->font();
     titleFont.setBold(true);
     if (titleFont.pointSizeF() > 0) {
@@ -49,7 +49,7 @@ DialogAbout::DialogAbout(QWidget *parent) : QDialog(parent) {
     versions->addRow(QStringLiteral("Qt:"), valueLabel(QString::fromLatin1(qVersion())));
     versions->addRow(QStringLiteral("Go:"), goVersion);
 
-    auto *description = new QLabel(tr("Open-source and cross platform Desktop Proxy management utility developed as a successor to Nekoray."), this);
+    auto *description = new QLabel(QStringLiteral("OwnBox for Windows   ·   UI Preview"), this);
     description->setWordWrap(true);
     description->setMinimumWidth(fontMetrics().averageCharWidth() * 50);
 
@@ -64,27 +64,15 @@ DialogAbout::DialogAbout(QWidget *parent) : QDialog(parent) {
     top->addWidget(icon);
     top->addLayout(text, 1);
 
-    auto *github = new QPushButton(QStringLiteral("GitHub"), this);
-    github->setAutoDefault(false);
-    connect(github, &QPushButton::clicked, this, [] {
-        QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/throneproj/Throne")));
-    });
-    auto *telegram = new QPushButton(QStringLiteral("Telegram"), this);
-    telegram->setAutoDefault(false);
-    connect(telegram, &QPushButton::clicked, this, [] {
-        QDesktopServices::openUrl(QUrl(QStringLiteral("https://t.me/ThroneProj")));
-    });
-    auto *support = new QPushButton(tr("Support Throne"), this);
-    support->setAutoDefault(false);
-    connect(support, &QPushButton::clicked, this, [] {
-        QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/throneproj/Throne/blob/dev/.github/donate/Donate.md")));
+    auto *source = new QPushButton(QStringLiteral("GPL-3.0  ·  Upstream"), this);
+    source->setAutoDefault(false);
+    connect(source, &QPushButton::clicked, this, [] {
+        QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/throneproj/Throne/tree/1.4.7")));
     });
 
     auto *buttons = new QHBoxLayout;
     buttons->addStretch();
-    buttons->addWidget(github);
-    buttons->addWidget(telegram);
-    buttons->addWidget(support);
+    buttons->addWidget(source);
     buttons->addStretch();
 
     auto *layout = new QVBoxLayout(this);

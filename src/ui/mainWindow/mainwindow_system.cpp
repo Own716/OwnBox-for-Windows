@@ -2,6 +2,7 @@
 #include "NkrVersion.h"
 
 #include <QApplication>
+#include <QCursor>
 #include <QDesktopServices>
 #include <QDir>
 #include <QDirIterator>
@@ -189,19 +190,19 @@ void MainWindow::on_menu_exit_triggered() {
         if (!launched) {
             exitController()->setExitInProgress(false);
             exit_reason = ExitReason::None;
-            MW_show_log(tr("Restart as administrator was cancelled, Throne keeps running"));
+            MW_show_log(tr("Restart as administrator was cancelled, OwnBox keeps running"));
             return;
         }
         relaunched = true;
     }
     if (reason == ExitReason::RunUpdater && !Windows_IsInAdmin() && !Sys::CoreElevation::InstallDirWritable()) {
-        // This Throne cannot replace its own files: the elevated helper starts the updater once this process has exited.
-        const int code = Sys::CoreElevation::RunUpdater(Configs::GetBasePath() + "/Throne.zip", QCoreApplication::applicationPid());
+        // This OwnBox cannot replace its own files: the elevated helper starts the updater once this process has exited.
+        const int code = Sys::CoreElevation::RunUpdater(Configs::GetBasePath() + "/OwnBox.zip", QCoreApplication::applicationPid());
         if (code != Sys::CoreElevation::HelperOk) {
             exitController()->setExitInProgress(false);
             exit_reason = ExitReason::None;
             if (code == -1) {
-                MW_show_log(tr("The update was cancelled, Throne keeps running"));
+                MW_show_log(tr("The update was cancelled, OwnBox keeps running"));
             } else {
                 MessageBoxWarning(QObject::tr("Update"), Sys::CoreElevation::ResultText(code));
             }
@@ -266,12 +267,12 @@ void MainWindow::show_startstop_menu() {
     if (running && killSwitch) menu.addSeparator();
     if (killSwitch) connect(menu.addAction(tr("Disable kill switch")), &QAction::triggered, this, [this] { confirm_disable_kill_switch(); });
     auto *button = ui->toolButton_startstop;
-    menu.exec(button->mapToGlobal(QPoint(0, button->height())));
+    menu.exec(button->isVisible() ? button->mapToGlobal(QPoint(0, button->height())) : QCursor::pos());
 }
 
 void MainWindow::confirm_disable_kill_switch() {
     auto *box = new QMessageBox(QMessageBox::Warning, tr("Disable kill switch"),
-                                tr("Turn off the kill switch? Traffic that does not go through Throne will no longer be blocked."),
+                                tr("Turn off the kill switch? Traffic that does not go through OwnBox will no longer be blocked."),
                                 QMessageBox::NoButton, this);
     box->setAttribute(Qt::WA_DeleteOnClose);
     auto *disable = box->addButton(tr("Disable kill switch"), QMessageBox::DestructiveRole);
@@ -286,64 +287,6 @@ void MainWindow::confirm_disable_kill_switch() {
 }
 
 namespace {
-
-// [major, minor, patch, stage, number]; alpha, beta and rc are stages 1-3, so they rank below the release itself.
-using Version = std::array<int, 5>;
-constexpr int kReleaseStage = 4;
-
-std::optional<Version> parseVersion(const QString &text) {
-    static const QRegularExpression pattern(QStringLiteral(R"(^v?(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta|rc)\.?(\d*))?$)"));
-    const auto match = pattern.match(text.trimmed());
-    if (!match.hasMatch()) return std::nullopt;
-    const auto stage = match.captured(4);
-    const int stageRank = stage.isEmpty() ? kReleaseStage
-                        : stage == QLatin1String("alpha") ? 1
-                        : stage == QLatin1String("beta") ? 2 : 3;
-    return Version{match.captured(1).toInt(), match.captured(2).toInt(), match.captured(3).toInt(), stageRank,
-                   match.captured(5).toInt()};
-}
-
-bool isNewer(const QString &version) {
-    if (QString(NKR_VERSION).isEmpty()) return false;
-    const auto current = parseVersion(NKR_VERSION);
-    const auto offered = parseVersion(version);
-    if (!current || !offered) {
-        MW_show_log("Version strings seem to be invalid " + QString(NKR_VERSION) + " and " + version);
-        return false;
-    }
-    return *offered > *current;
-}
-
-// Sections after the running version up to the offered one; a stable release's own section covers its pre-releases.
-QString releaseNotes(const QString &changelog, const QString &target) {
-    const auto current = parseVersion(NKR_VERSION);
-    const auto offered = parseVersion(target);
-    if (!current || !offered) return {};
-    const bool withPreReleases = offered->at(3) != kReleaseStage;
-
-    QStringList sections;
-    QString heading;
-    QStringList body;
-    const auto flush = [&] {
-        const auto version = parseVersion(heading);
-        const auto text = body.join('\n').trimmed();
-        if (!version || text.isEmpty() || *version <= *current || *version > *offered) return;
-        if (version->at(3) != kReleaseStage && !withPreReleases) return;
-        sections << QStringLiteral("#### ") + heading + QStringLiteral("\n\n") + text;
-    };
-    for (auto line : changelog.split('\n')) {
-        if (line.endsWith('\r')) line.chop(1);
-        if (line.startsWith(QLatin1String("#### "))) {
-            flush();
-            heading = line.mid(5).trimmed();
-            body.clear();
-        } else {
-            body << line;
-        }
-    }
-    flush();
-    return sections.join(QStringLiteral("\n\n"));
-}
 
 constexpr auto dashboardDownloadURL = "https://github.com/SagerNet/sing-box-dashboard/archive/refs/heads/gh-pages.zip";
 
@@ -364,7 +307,7 @@ void MainWindow::OpenDashboard() {
     const auto show = [this, port] {
         Engine::Dashboard::SeedApi();
         // Fragment, not query: browsers never send it to the server.
-        QUrl url(QString("http://127.0.0.1:%1/dashboard/throne.html").arg(port));
+        QUrl url(QString("http://127.0.0.1:%1/dashboard/ownbox.html").arg(port));
         url.setFragment(QString("secret=%1&url=127.0.0.1:%2")
                             .arg(QString::fromUtf8(QUrl::toPercentEncoding(Configs::dataManager->settingsRepo->core_box_api_secret)))
                             .arg(port),
@@ -391,7 +334,7 @@ void MainWindow::OpenDashboard() {
             });
             return;
         }
-        const auto archive = QString("throne-dashboard.zip");
+        const auto archive = QString("ownbox-dashboard.zip");
         auto error = NetworkRequestHelper::DownloadAsset(dashboardDownloadURL, archive, true);
         if (error.isEmpty()) {
             bool ok = false;
@@ -409,132 +352,5 @@ void MainWindow::OpenDashboard() {
             }
             show();
         });
-    });
-}
-
-void MainWindow::CheckUpdate() {
-    QString search;
-#ifdef Q_OS_WIN
-#  ifdef Q_PROCESSOR_ARM_64
-    search = "windows-arm64";
-#  else
-#    ifdef Q_OS_WIN64
-        if (WinVersion::IsBuildNumGreaterOrEqual(BuildNumber::Windows_10_1809))
-            search = "windows64";
-        else
-	        search = "windowslegacy64";
-#    else
-	    search = "windows32";
-#    endif
-#  endif
-#endif
-#ifdef Q_OS_LINUX
-#  ifdef Q_PROCESSOR_X86_64
-    search = "linux-amd64";
-#  else
-    search = "linux-arm64";
-#  endif
-#endif
-#ifdef Q_OS_MACOS
-#  ifdef Q_PROCESSOR_X86_64
-	search = "macos-amd64";
-#  else
-	search = "macos-arm64";
-#  endif
-#endif
-    if (search.isEmpty()) {
-        runOnUiThread([=,this] {
-            MessageBoxWarning(QObject::tr("Update"), QObject::tr("Not official support platform"));
-        });
-        return;
-    }
-
-    // Releases carry no checksum or signature, so TLS is all that vouches for the download URL and the archive.
-    HttpGetOptions options;
-    options.strictTls = true;
-    auto resp = NetworkRequestHelper::HttpGet("https://api.github.com/repos/throneproj/Throne/releases", options);
-    if (!resp.error.isEmpty()) {
-        runOnUiThread([=,this] {
-            MessageBoxWarning(QObject::tr("Update"), QObject::tr("Requesting update error: %1").arg(resp.error + "\n" + resp.data));
-        });
-        return;
-    }
-
-    QString release_tag, release_download_url, release_url;
-    bool pre_release = false;
-    QJsonArray array = QString2QJsonArray(resp.data);
-    for (const QJsonValue value : array) {
-        QJsonObject release = value.toObject();
-        if (release["prerelease"].toBool() && !Configs::dataManager->settingsRepo->allow_beta_update) continue;
-        for (const QJsonValue asset : release["assets"].toArray()) {
-            if (asset["name"].toString().contains(search) && asset["name"].toString().section('.', -1) == QString("zip")) {
-                pre_release = release["prerelease"].toBool();
-                release_url = release["html_url"].toString();
-                release_tag = release["tag_name"].toString();
-                release_download_url = asset["browser_download_url"].toString();
-                break;
-            }
-        }
-        if (!release_download_url.isEmpty()) break;
-    }
-
-    if (release_download_url.isEmpty() || !isNewer(release_tag)) {
-        runOnUiThread([=,this] {
-            MessageBoxInfo(QObject::tr("Update"), QObject::tr("No update"));
-        });
-        return;
-    }
-
-    options.headers = {{"Accept", "application/vnd.github.raw+json"}};
-    const auto changelog = NetworkRequestHelper::HttpGet(
-        QStringLiteral("https://api.github.com/repos/throneproj/Throne/contents/CHANGELOG.md?ref=") +
-            QString::fromLatin1(QUrl::toPercentEncoding(release_tag)), options);
-    const auto notes = changelog.error.isEmpty() ? releaseNotes(QString::fromUtf8(changelog.data), release_tag) : QString();
-
-    runOnUiThread([=,this] {
-        const auto headless = Sys::HostPresence::OtherHeadless();
-        const bool headlessSameInstall = headless && Sys::HostPresence::SameInstall(*headless, QCoreApplication::applicationDirPath());
-        bool allow_updater = !Configs::dataManager->settingsRepo->flag_use_appdata;
-#ifdef Q_OS_WIN
-        // The elevated helper installs into a folder this Throne cannot write.
-        if (!Sys::CoreElevation::InstallDirWritable() && Sys::CoreElevation::CanGrant()) allow_updater = true;
-#endif
-        allow_updater = allow_updater && !headlessSameInstall;
-        const auto notice = headlessSameInstall
-            ? tr("Update is unavailable while a background Throne (PID %1) runs from this installation; stop it first.").arg(headless->pid)
-            : QString();
-        auto *dialog = new DialogUpdate(release_tag, pre_release, notes, QUrl(release_url), allow_updater, notice, this);
-        dialog->setAttribute(Qt::WA_DeleteOnClose);
-        connect(dialog, &DialogUpdate::updateRequested, this, [=,this] {
-            runOnNewThread([=,this] {
-                if (!mu_download_update.tryLock()) {
-                    runOnUiThread([=,this](){
-                        MessageBoxWarning(tr("Cannot start"), tr("Last download request has not finished yet"));
-                    });
-                    return;
-                }
-                QString errors;
-                if (!release_download_url.isEmpty()) {
-                    auto res = NetworkRequestHelper::DownloadAsset(release_download_url, "Throne.zip", false, true);
-                    if (!res.isEmpty()) {
-                        errors += res;
-                    }
-                }
-                mu_download_update.unlock();
-                runOnUiThread([=,this] {
-                    if (errors.isEmpty()) {
-                        auto q = QMessageBox::question(nullptr, QObject::tr("Update"),
-                                                       QObject::tr("Update is ready, restart to install?"));
-                        if (q == QMessageBox::StandardButton::Yes) {
-                            this->exit_reason = ExitReason::RunUpdater;
-                            on_menu_exit_triggered();
-                        }
-                    } else {
-                        MessageBoxWarning(tr("Failed to download update assets"), errors);
-                    }
-                });
-            });
-        });
-        dialog->open();
     });
 }

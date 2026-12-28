@@ -1,4 +1,5 @@
 #include "include/ui/mainwindow.h"
+#include "include/ui/mainWindow/DesktopShell.h"
 
 #include <QAbstractItemView>
 #include <QCoreApplication>
@@ -400,6 +401,7 @@ void MainWindow::refresh_groups() {
     }
 
     Configs::dataManager->settingsRepo->refreshing_group_list = false;
+    if (desktop) desktop->syncGroups();
     QTimer::singleShot(0, this, [this] { refresh_group_list_button(); });
 }
 

@@ -1,0 +1,8 @@
+InternalName OwnBox
+OriginalFilename OwnBox.exe
+ProductName OwnBox
+FileDescription OwnBox
+ProductVersion 1.4.7.0
+CompanyName OwnBox
+21 x64 PE files, remaining Windows dependencies: advapi32.dll, api-ms-win-core-synch-l1-2-0.dll, api-ms-win-core-winrt-l1-1-0.dll, api-ms-win-core-winrt-string-l1-1-0.dll, authz.dll, bcrypt.dll, comdlg32.dll, crypt32.dll, d3d11.dll, d3d9.dll, dbghelp.dll, dnsapi.dll, dwmapi.dll, dwrite.dll, dxgi.dll, gdi32.dll, imm32.dll, iphlpapi.dll, kernel32.dll, mpr.dll, msvcrt.dll, ncrypt.dll, netapi32.dll, ntdll.dll, ole32.dll, oleaut32.dll, rasapi32.dll, secur32.dll, setupapi.dll, shcore.dll, shell32.dll, shlwapi.dll, user32.dll, userenv.dll, uxtheme.dll, version.dll, winhttp.dll, wininet.dll, winmm.dll, ws2_32.dll, wtsapi32.dll
+10811 imports from included DLLs, unresolved: 0

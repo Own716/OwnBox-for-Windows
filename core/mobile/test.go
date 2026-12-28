@@ -5,8 +5,8 @@ import (
 	"errors"
 	"time"
 
-	"ThroneCore/internal/probe"
-	"ThroneCore/internal/testenv"
+	"OwnBoxCore/internal/probe"
+	"OwnBoxCore/internal/testenv"
 
 	box "github.com/sagernet/sing-box"
 	"github.com/sagernet/sing-box/adapter"

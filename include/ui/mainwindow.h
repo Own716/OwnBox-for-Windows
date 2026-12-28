@@ -71,6 +71,7 @@ class DialogVpnAuth;
 class DialogIpLists;
 class DialogRuleTester;
 class CommandPalette;
+class DesktopShell;
 
 namespace Qv2ray::ui {
     class SyntaxHighlighter;
@@ -250,7 +251,9 @@ private slots:
     void on_tabWidget_customContextMenuRequested(const QPoint& p);
 
 private:
+    friend class DesktopShell;
     Ui::MainWindow *ui;
+    DesktopShell *desktop = nullptr;
     QElapsedTimer sinceWindowDeactivated;
     ProfilesTableModel *profilesTableModel = nullptr;
 
@@ -592,7 +595,6 @@ private:
     QHash<int, QString> m_scannerNames;
     bool m_scannerPanelShown = false;
 
-    void CheckUpdate();
 
     void OpenDashboard();
 

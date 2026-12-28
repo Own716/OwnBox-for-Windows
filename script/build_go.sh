@@ -12,12 +12,7 @@ if $IS_LEGACY; then
   export GOTOOLCHAIN=local
 fi
 
-# NO_UPDATER: source builds (the Makefile) update by rebuilding.
-if [[ ( "$GOOS" == "windows" || "$GOOS" == "linux" ) && -z "$NO_UPDATER" ]]; then
-    FILE=$([[ "$GOOS" == "windows" ]] && echo "updater-windows-x${GOARCH: -2}.exe" || echo "updater-linux-$GOARCH")
-    curl -fLso "$DEST/updater$([[ "$GOOS" == "windows" ]] && echo ".exe")" "https://github.com/throneproj/updater/releases/latest/download/$FILE"
-    [[ "$GOOS" == "linux" ]] && chmod +x "$DEST/updater"
-fi
+# Rebuild from source until an OwnBox updater and release channel exist.
 
 case "$GOOS" in
   windows)

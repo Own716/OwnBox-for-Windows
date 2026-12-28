@@ -740,7 +740,7 @@ namespace Configs {
     QString RouteProfile::ToShareLink(QString* warnings) {
         const auto json = QJsonDocument(ToShareObject(warnings)).toJson(QJsonDocument::Compact);
         const auto b64 = json.toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
-        return QStringLiteral("throne://route/") + QString::fromLatin1(b64);
+        return QStringLiteral("ownbox://route/") + QString::fromLatin1(b64);
     }
 
     std::shared_ptr<RouteProfile> RouteProfile::FromShareInput(const QString& input, QString* fatalError, QString* warnings, bool* wasOldArray,
@@ -753,7 +753,7 @@ namespace Configs {
             return nullptr;
         }
 
-        if (text.startsWith("throne://route/", Qt::CaseInsensitive)) {
+        if (text.startsWith("ownbox://route/", Qt::CaseInsensitive) || text.startsWith("throne://route/", Qt::CaseInsensitive)) {
             const QUrl u(text);
             if (!u.isValid()) {
                 fatalError->append("Deep link is invalid");
@@ -773,7 +773,7 @@ namespace Configs {
                 doc = QJsonDocument::fromJson(QByteArray::fromBase64(text.toUtf8()));
         }
         if (doc.isNull()) {
-            fatalError->append("Input is not valid JSON, base64, or a Throne route link");
+            fatalError->append("Input is not valid JSON, base64, or a OwnBox route link");
             return nullptr;
         }
 
@@ -858,7 +858,7 @@ namespace Configs {
     QList<std::shared_ptr<RouteProfile>> RouteProfile::FromRemoteRoutesLink(const QString& input, bool* wasRemoteRouteLink, QString* error) {
         if (wasRemoteRouteLink) *wasRemoteRouteLink = false;
         const QString text = input.trimmed();
-        if (!text.startsWith("throne://remoteroute/", Qt::CaseInsensitive)) return {};
+        if (!text.startsWith("ownbox://remoteroute/", Qt::CaseInsensitive) && !text.startsWith("throne://remoteroute/", Qt::CaseInsensitive)) return {};
         if (wasRemoteRouteLink) *wasRemoteRouteLink = true;
 
         const QUrl u(text);

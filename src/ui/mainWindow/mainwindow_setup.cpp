@@ -1,4 +1,5 @@
 #include "include/ui/mainwindow.h"
+#include "include/ui/mainWindow/DesktopShell.h"
 
 #include "include/ui/mainWindow/MainWindowInternal.h"
 #include "include/engine/EngineHost.h"
@@ -404,7 +405,9 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
         m_autoSelectorDialog->raise();
         m_autoSelectorDialog->activateWindow();
     });
-    connect(ui->actionCheck_For_Update, &QAction::triggered, this, [=,this] { runOnNewThread([=,this] { CheckUpdate(); }); });
+    // No OwnBox release feed yet. Never install an upstream binary over this fork.
+    ui->actionCheck_For_Update->setEnabled(false);
+    ui->actionCheck_For_Update->setVisible(false);
     connect(ui->actionAbout, &QAction::triggered, this, [=, this] {
         USE_DIALOG(DialogAbout)
     });
@@ -424,11 +427,6 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
             }
         });
     });
-    if (!QFile::exists(QApplication::applicationDirPath() + "/updater") && !QFile::exists(QApplication::applicationDirPath() + "/updater.exe"))
-    {
-        ui->actionCheck_For_Update->setDisabled(true);
-    }
-
     setupConnectionList();
     ui->stats_widget->tabBar()->setCurrentIndex(Configs::dataManager->settingsRepo->stats_tab);
     connect(ui->stats_widget->tabBar(), &QTabBar::currentChanged, this, [=,this](int index)
@@ -1090,6 +1088,9 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
         refreshScannerDataView(true);
     }, Qt::QueuedConnection);
 
+    desktop = new DesktopShell(this, ui);
+    if (Configs::dataManager->settingsRepo->mainWindowGeometry.isEmpty() && last_size.length() != 2)
+        resize(1160, 780);
     if (!Configs::dataManager->settingsRepo->flag_tray) show();
     else if (tray->isVisible()) HideWindow(this);
 

@@ -395,7 +395,8 @@ namespace Validation {
                 }
             }
             if (count > 1) {
-                first += QLatin1Char(' ') + QCoreApplication::translate("Validation", "%n more line(s) have problems.", nullptr, count - 1);
+                const int otherLines = count - 1;
+                first += QLatin1Char(' ') + QCoreApplication::translate("Validation", "%n more line(s) have problems.", nullptr, otherLines);
             }
             return first;
         }

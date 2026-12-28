@@ -1,0 +1,13 @@
+PASS  temporary database directory
+created icons dir
+PASS  native main window / profiles / tabs
+PASS  OwnBox dashboard
+PASS  window title contains OwnBox
+PASS  one shared model and selection
+PASS  empty database
+PASS  connect disabled until a profile is available
+Frame 1200 x 800
+PASS  empty
+PASS  click visible deskFirstAction
+PASS  subscription dialog opens from empty state
+PASS  cancel leaves database empty

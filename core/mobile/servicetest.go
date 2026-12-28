@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"time"
 
-	"ThroneCore/internal/probe"
-	"ThroneCore/internal/servicecheck"
+	"OwnBoxCore/internal/probe"
+	"OwnBoxCore/internal/servicecheck"
 
 	E "github.com/sagernet/sing/common/exceptions"
 )

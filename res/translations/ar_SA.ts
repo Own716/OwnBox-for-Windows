@@ -173,8 +173,8 @@ Outbound: %4</source>
         <translation>تحتوي السجلات على النطاقات التي تمت زيارتها وعناوين الخوادم.</translation>
     </message>
     <message>
-        <source>Include Throne logs</source>
-        <translation>تضمين سجلات Throne</translation>
+        <source>Include OwnBox logs</source>
+        <translation>تضمين سجلات OwnBox</translation>
     </message>
     <message>
         <source>Start</source>
@@ -197,8 +197,8 @@ Outbound: %4</source>
         <translation>السجلات</translation>
     </message>
     <message>
-        <source>Saves the Throne log of this session as one file, including the core output shown in the Logs tab.</source>
-        <translation>يحفظ سجل Throne لهذه الجلسة في ملف واحد، بما في ذلك مخرجات النواة الظاهرة في علامة تبويب السجلات.</translation>
+        <source>Saves the OwnBox log of this session as one file, including the core output shown in the Logs tab.</source>
+        <translation>يحفظ سجل OwnBox لهذه الجلسة في ملف واحد، بما في ذلك مخرجات النواة الظاهرة في علامة تبويب السجلات.</translation>
     </message>
     <message>
         <source>Saved %1 (%2)</source>
@@ -236,20 +236,12 @@ Outbound: %4</source>
 <context>
     <name>DialogAbout</name>
     <message>
-        <source>About Throne</source>
-        <translation>حول Throne</translation>
+        <source>About OwnBox</source>
+        <translation>حول OwnBox</translation>
     </message>
     <message>
         <source>Version:</source>
         <translation>الإصدار:</translation>
-    </message>
-    <message>
-        <source>Open-source and cross platform Desktop Proxy management utility developed as a successor to Nekoray.</source>
-        <translation>أداة مفتوحة المصدر ومتعددة المنصات لإدارة الوكلاء على سطح المكتب، طُوِّرت لتكون خلفًا لـ Nekoray.</translation>
-    </message>
-    <message>
-        <source>Support Throne</source>
-        <translation>دعم Throne</translation>
     </message>
     <message>
         <source>Unknown</source>
@@ -541,8 +533,8 @@ Outbound: %4</source>
         <translation>مهلة اختبار الرابط بالمللي ثانية؛ تحتاج ملفات التعريف التي تستخدم multiplex إلى وقت أطول.</translation>
     </message>
     <message>
-        <source>Register throne:// links at startup</source>
-        <translation>تسجيل روابط throne:// عند بدء التشغيل</translation>
+        <source>Register ownbox:// links at startup</source>
+        <translation>تسجيل روابط ownbox:// عند بدء التشغيل</translation>
     </message>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Registers the handler now, without waiting for the next start.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
@@ -557,20 +549,20 @@ Outbound: %4</source>
         <translation>الروابط والملفات</translation>
     </message>
     <message>
-        <source>Make Throne the throne:// link handler at every start.</source>
-        <translation>اجعل Throne معالج روابط throne:// عند كل بدء تشغيل.</translation>
+        <source>Make OwnBox the ownbox:// link handler at every start.</source>
+        <translation>اجعل OwnBox معالج روابط ownbox:// عند كل بدء تشغيل.</translation>
     </message>
     <message>
-        <source>Remove the throne:// handler Throne registered.</source>
-        <translation>إزالة معالج throne:// الذي سجّله Throne.</translation>
+        <source>Remove the ownbox:// handler OwnBox registered.</source>
+        <translation>إزالة معالج ownbox:// الذي سجّله OwnBox.</translation>
     </message>
     <message>
         <source>Uninstall</source>
         <translation>إلغاء التثبيت</translation>
     </message>
     <message>
-        <source>Add Throne to Open with for JSON and YAML config files at every start.</source>
-        <translation>إضافة Throne إلى «فتح باستخدام» لملفات التكوين بصيغة JSON و YAML عند كل بدء تشغيل.</translation>
+        <source>Add OwnBox to Open with for JSON and YAML config files at every start.</source>
+        <translation>إضافة OwnBox إلى «فتح باستخدام» لملفات التكوين بصيغة JSON و YAML عند كل بدء تشغيل.</translation>
     </message>
     <message>
         <source>Register config files at startup</source>
@@ -581,8 +573,8 @@ Outbound: %4</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;يسجّل ارتباطات الملفات الآن دون انتظار التشغيل التالي.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <source>Remove the config file associations Throne added.</source>
-        <translation>إزالة ارتباطات ملفات التكوين التي أضافها Throne.</translation>
+        <source>Remove the config file associations OwnBox added.</source>
+        <translation>إزالة ارتباطات ملفات التكوين التي أضافها OwnBox.</translation>
     </message>
     <message>
         <source>Max log lines</source>
@@ -965,8 +957,8 @@ Outbound: %4</source>
         <translation>الأمان</translation>
     </message>
     <message>
-        <source>Block all traffic outside Throne while it runs, even with no profile on.</source>
-        <translation>حظر كل حركة البيانات خارج Throne أثناء تشغيله، حتى إن لم يكن أي ملف تعريف مفعّلًا.</translation>
+        <source>Block all traffic outside OwnBox while it runs, even with no profile on.</source>
+        <translation>حظر كل حركة البيانات خارج OwnBox أثناء تشغيله، حتى إن لم يكن أي ملف تعريف مفعّلًا.</translation>
     </message>
     <message>
         <source>Kill switch</source>
@@ -994,15 +986,15 @@ Outbound: %4</source>
     </message>
     <message>
         <source>Never start as administrator unless you ask for it.</source>
-        <translation>لا يبدأ Throne أبدًا بصلاحيات المسؤول ما لم تطلب ذلك.</translation>
+        <translation>لا يبدأ OwnBox أبدًا بصلاحيات المسؤول ما لم تطلب ذلك.</translation>
     </message>
     <message>
         <source>Always start as standard user</source>
         <translation>البدء دائمًا كمستخدم عادي</translation>
     </message>
     <message>
-        <source>Could not register the handler for throne:// links.</source>
-        <translation>تعذّر تسجيل معالج روابط throne://.</translation>
+        <source>Could not register the handler for ownbox:// links.</source>
+        <translation>تعذّر تسجيل معالج روابط ownbox://.</translation>
     </message>
     <message>
         <source>Could not register the config file associations.</source>
@@ -1049,8 +1041,8 @@ Outbound: %4</source>
         <translation>حدّد جزءًا واحدًا على الأقل لتضمينه في النسخة الاحتياطية.</translation>
     </message>
     <message>
-        <source>Throne Backup (*.thrbackup)</source>
-        <translation>نسخة Throne الاحتياطية (*.thrbackup)</translation>
+        <source>OwnBox Backup (*.thrbackup)</source>
+        <translation>نسخة OwnBox الاحتياطية (*.thrbackup)</translation>
     </message>
     <message>
         <source>Backup failed</source>
@@ -1101,8 +1093,8 @@ Outbound: %4</source>
         <translation>معامل غير معروف أو غير صحيح &quot;%1&quot;. استخدم hwid=…, os=…, osVersion=…, model=… مفصولةً بفواصل.</translation>
     </message>
     <message>
-        <source>Not a valid Throne backup file.</source>
-        <translation>ملف نسخة Throne الاحتياطية غير صالح.</translation>
+        <source>Not a valid OwnBox backup file.</source>
+        <translation>ملف نسخة OwnBox الاحتياطية غير صالح.</translation>
     </message>
     <message>
         <source>Unsupported backup format version: %1.
@@ -1186,9 +1178,9 @@ Select which parts to restore:</source>
     </message>
     <message>
         <source>Each selected part replaces the current data. This cannot be undone.
-Throne will restart to complete the restore.</source>
+OwnBox will restart to complete the restore.</source>
         <translation>كل جزء محدد يستبدل البيانات الحالية. لا يمكن التراجع عن هذا الإجراء.
-سيعيد Throne تشغيل نفسه لإكمال الاستعادة.</translation>
+سيعيد OwnBox تشغيل نفسه لإكمال الاستعادة.</translation>
     </message>
     <message>
         <source>Restore</source>
@@ -1371,14 +1363,14 @@ Throne will restart to complete the restore.</source>
         <translation>تعذّر استعادة قاعدة البيانات: %1</translation>
     </message>
     <message numerus="yes">
-        <source>Skipped %n routing rule(s) that use conditions this version of Throne does not support.</source>
+        <source>Skipped %n routing rule(s) that use conditions this version of OwnBox does not support.</source>
         <translation>
-            <numerusform>لم يتم تخطّي أي قاعدة توجيهية تستخدم شروطًا لا يدعمها هذا الإصدار من Throne (%n).</numerusform>
-            <numerusform>تم تخطّي قاعدة توجيهية واحدة تستخدم شروطًا لا يدعمها هذا الإصدار من Throne.</numerusform>
-            <numerusform>تم تخطّي قاعدتين توجيهيتين تستخدمان شروطًا لا يدعمها هذا الإصدار من Throne.</numerusform>
-            <numerusform>تم تخطّي %n قواعد توجيهية تستخدم شروطًا لا يدعمها هذا الإصدار من Throne.</numerusform>
-            <numerusform>تم تخطّي %n قاعدةً توجيهية تستخدم شروطًا لا يدعمها هذا الإصدار من Throne.</numerusform>
-            <numerusform>تم تخطّي %n قاعدة توجيهية تستخدم شروطًا لا يدعمها هذا الإصدار من Throne.</numerusform>
+            <numerusform>لم يتم تخطّي أي قاعدة توجيهية تستخدم شروطًا لا يدعمها هذا الإصدار من OwnBox (%n).</numerusform>
+            <numerusform>تم تخطّي قاعدة توجيهية واحدة تستخدم شروطًا لا يدعمها هذا الإصدار من OwnBox.</numerusform>
+            <numerusform>تم تخطّي قاعدتين توجيهيتين تستخدمان شروطًا لا يدعمها هذا الإصدار من OwnBox.</numerusform>
+            <numerusform>تم تخطّي %n قواعد توجيهية تستخدم شروطًا لا يدعمها هذا الإصدار من OwnBox.</numerusform>
+            <numerusform>تم تخطّي %n قاعدةً توجيهية تستخدم شروطًا لا يدعمها هذا الإصدار من OwnBox.</numerusform>
+            <numerusform>تم تخطّي %n قاعدة توجيهية تستخدم شروطًا لا يدعمها هذا الإصدار من OwnBox.</numerusform>
         </translation>
     </message>
     <message>
@@ -1386,8 +1378,8 @@ Throne will restart to complete the restore.</source>
         <translation>تمت الاستعادة</translation>
     </message>
     <message>
-        <source>Backup restored successfully. Throne will now restart for the changes to take effect.</source>
-        <translation>تمت استعادة النسخة الاحتياطية بنجاح. سيعيد Throne تشغيل نفسه الآن لتطبيق التغييرات.</translation>
+        <source>Backup restored successfully. OwnBox will now restart for the changes to take effect.</source>
+        <translation>تمت استعادة النسخة الاحتياطية بنجاح. سيعيد OwnBox تشغيل نفسه الآن لتطبيق التغييرات.</translation>
     </message>
     <message>
         <source>Appearance</source>
@@ -1426,8 +1418,8 @@ Throne will restart to complete the restore.</source>
         <translation>عام</translation>
     </message>
     <message>
-        <source>Ignore TLS errors in Throne&apos;s own requests</source>
-        <translation>تجاهل أخطاء TLS في طلبات Throne الخاصة</translation>
+        <source>Ignore TLS errors in OwnBox&apos;s own requests</source>
+        <translation>تجاهل أخطاء TLS في طلبات OwnBox الخاصة</translation>
     </message>
     <message>
         <source>Latency</source>
@@ -1474,8 +1466,8 @@ Throne will restart to complete the restore.</source>
         <translation>إعادة تشغيل الوكيل عند إيقاف وكيل النظام</translation>
     </message>
     <message>
-        <source>Send Throne&apos;s own requests through the proxy</source>
-        <translation>إرسال طلبات Throne الخاصة عبر الوكيل</translation>
+        <source>Send OwnBox&apos;s own requests through the proxy</source>
+        <translation>إرسال طلبات OwnBox الخاصة عبر الوكيل</translation>
     </message>
     <message>
         <source>Speed Test</source>
@@ -1490,8 +1482,8 @@ Throne will restart to complete the restore.</source>
         <translation>الاشتراكات</translation>
     </message>
     <message>
-        <source>Throne API</source>
-        <translation>Throne API</translation>
+        <source>OwnBox API</source>
+        <translation>OwnBox API</translation>
     </message>
     <message>
         <source>Updates and Downloads</source>
@@ -3067,12 +3059,12 @@ Included: %2</source>
         <translation>الاختصارات</translation>
     </message>
     <message>
-        <source>Throne API</source>
-        <translation>Throne API</translation>
+        <source>OwnBox API</source>
+        <translation>OwnBox API</translation>
     </message>
     <message>
-        <source>Enable the Throne API</source>
-        <translation>تفعيل Throne API</translation>
+        <source>Enable the OwnBox API</source>
+        <translation>تفعيل OwnBox API</translation>
     </message>
     <message>
         <source>Listen on</source>
@@ -3131,8 +3123,8 @@ Included: %2</source>
         <translation>الحالة</translation>
     </message>
     <message>
-        <source>Devices on your network can control Throne with this key. Your firewall may ask to allow Throne.</source>
-        <translation>يمكن للأجهزة على شبكتك التحكم في Throne باستخدام هذا المفتاح. وقد يطلب جدار الحماية منك السماح لـ Throne.</translation>
+        <source>Devices on your network can control OwnBox with this key. Your firewall may ask to allow OwnBox.</source>
+        <translation>يمكن للأجهزة على شبكتك التحكم في OwnBox باستخدام هذا المفتاح. وقد يطلب جدار الحماية منك السماح لـ OwnBox.</translation>
     </message>
     <message>
         <source>Global hotkeys can only be a single key combination.</source>
@@ -3151,8 +3143,8 @@ Included: %2</source>
         <translation>&quot;%1&quot; مخصّص أيضًا لـ &quot;%2&quot;.</translation>
     </message>
     <message>
-        <source>Scripts connect with thronectl or the Throne API library.</source>
-        <translation>تتصل النصوص البرمجية عبر thronectl أو مكتبة Throne API.</translation>
+        <source>Scripts connect with thronectl or the OwnBox API library.</source>
+        <translation>تتصل النصوص البرمجية عبر thronectl أو مكتبة OwnBox API.</translation>
     </message>
     <message>
         <source>Hide</source>
@@ -3926,8 +3918,8 @@ Included: %2</source>
         <translation>استيراد ملف تعريف التوجيه</translation>
     </message>
     <message>
-        <source>Paste a Throne route link, a remoteRoute link, a base64 blob, or a JSON rule array</source>
-        <translation>الصق رابط مسار Throne، أو رابط remoteRoute، أو كتلة base64، أو مصفوفة قواعد JSON</translation>
+        <source>Paste a OwnBox route link, a remoteRoute link, a base64 blob, or a JSON rule array</source>
+        <translation>الصق رابط مسار OwnBox، أو رابط remoteRoute، أو كتلة base64، أو مصفوفة قواعد JSON</translation>
     </message>
     <message>
         <source>Could not import this routing profile:
@@ -4818,8 +4810,8 @@ Close without saving?</source>
         <translation>تحديث</translation>
     </message>
     <message>
-        <source>Throne %1 is available, you are using %2.</source>
-        <translation>الإصدار %1 من Throne متاح، وأنت تستخدم %2.</translation>
+        <source>OwnBox %1 is available, you are using %2.</source>
+        <translation>الإصدار %1 من OwnBox متاح، وأنت تستخدم %2.</translation>
     </message>
     <message>
         <source>Release notes are unavailable.</source>
@@ -4953,8 +4945,8 @@ Close without saving?</source>
         <translation>فتح في المتصفح</translation>
     </message>
     <message>
-        <source>This server requires single sign-on in a browser, which Throne does not support yet. Cancel here and use a profile with direct credentials, or supply an authentication cookie in the profile&apos;s advanced settings.</source>
-        <translation>يتطلب هذا الخادم تسجيل الدخول الموحّد (SSO) عبر المتصفح، ولا يدعم Throne ذلك بعد. ألغِ هنا، واستخدم ملف تعريف يحتوي على بيانات اعتماد مباشرة، أو زوّد ملف تعريف ارتباط للمصادقة في الإعدادات المتقدمة لملف التعريف.</translation>
+        <source>This server requires single sign-on in a browser, which OwnBox does not support yet. Cancel here and use a profile with direct credentials, or supply an authentication cookie in the profile&apos;s advanced settings.</source>
+        <translation>يتطلب هذا الخادم تسجيل الدخول الموحّد (SSO) عبر المتصفح، ولا يدعم OwnBox ذلك بعد. ألغِ هنا، واستخدم ملف تعريف يحتوي على بيانات اعتماد مباشرة، أو زوّد ملف تعريف ارتباط للمصادقة في الإعدادات المتقدمة لملف التعريف.</translation>
     </message>
     <message>
         <source>Unsupported authentication request: %1</source>
@@ -6006,8 +5998,8 @@ Close without saving?</source>
         <translation>JSON الصادر لـ Xray، يُرجى قراءة توثيق Xray.</translation>
     </message>
     <message>
-        <source>Xray full config (Throne adds a socks inbound and uses sing-box for tun/routing).</source>
-        <translation>التكوين الكامل لـ Xray (يضيف Throne واردًا من نوع socks، ويستخدم sing-box لوضع tun والتوجيه).</translation>
+        <source>Xray full config (OwnBox adds a socks inbound and uses sing-box for tun/routing).</source>
+        <translation>التكوين الكامل لـ Xray (يضيف OwnBox واردًا من نوع socks، ويستخدم sing-box لوضع tun والتوجيه).</translation>
     </message>
     <message>
         <source>Please fill the complete config.</source>
@@ -6894,7 +6886,7 @@ Close without saving?</source>
         <translation>اسم المضيف المحلي</translation>
     </message>
     <message>
-        <source>Token the core generates itself; bind Throne OTP entries in the main editor.</source>
+        <source>Token the core generates itself; bind OwnBox OTP entries in the main editor.</source>
         <translation>الرمز الذي تولّده النواة بنفسها؛ اربط إدخالات OTP في المحرر الرئيسي.</translation>
     </message>
     <message>
@@ -8276,12 +8268,12 @@ Close without saving?</source>
 <context>
     <name>GuiStartup</name>
     <message>
-        <source>A background Throne (PID %1) is running on this computer (data directory: %2). Tun mode is unavailable here while it runs; stop it or use thronectl.</source>
-        <translation>يعمل Throne في الخلفية على هذا الحاسوب (PID %1، ومجلد البيانات: %2). وضع Tun غير متاح أثناء تشغيله؛ أوقفه أو استخدم thronectl.</translation>
+        <source>A background OwnBox (PID %1) is running on this computer (data directory: %2). Tun mode is unavailable here while it runs; stop it or use thronectl.</source>
+        <translation>يعمل OwnBox في الخلفية على هذا الحاسوب (PID %1، ومجلد البيانات: %2). وضع Tun غير متاح أثناء تشغيله؛ أوقفه أو استخدم thronectl.</translation>
     </message>
     <message>
-        <source>Throne is running in the background</source>
-        <translation>Throne يعمل في الخلفية</translation>
+        <source>OwnBox is running in the background</source>
+        <translation>OwnBox يعمل في الخلفية</translation>
     </message>
 </context>
 <context>
@@ -9550,8 +9542,8 @@ Close without saving?</source>
         <translation>يرجى منح النواة صلاحيات الجذر (root).</translation>
     </message>
     <message>
-        <source>Please run Throne as admin</source>
-        <translation>يرجى تشغيل Throne بصفة المسؤول.</translation>
+        <source>Please run OwnBox as admin</source>
+        <translation>يرجى تشغيل OwnBox بصفة المسؤول.</translation>
     </message>
     <message>
         <source>Requesting permission</source>
@@ -9562,16 +9554,16 @@ Close without saving?</source>
         <translation>يرجى إدخال كلمة المرور في الطرفية المفتوحة، ثم المحاولة مرة أخرى.</translation>
     </message>
     <message>
-        <source>Restart as administrator was cancelled, Throne keeps running</source>
-        <translation>تم إلغاء إعادة التشغيل بصفة المسؤول، وما زال Throne يعمل.</translation>
+        <source>Restart as administrator was cancelled, OwnBox keeps running</source>
+        <translation>تم إلغاء إعادة التشغيل بصفة المسؤول، وما زال OwnBox يعمل.</translation>
     </message>
     <message>
         <source>Disable kill switch</source>
         <translation>تعطيل مفتاح الإيقاف الطارئ</translation>
     </message>
     <message>
-        <source>Turn off the kill switch? Traffic that does not go through Throne will no longer be blocked.</source>
-        <translation>هل تريد إيقاف مفتاح الإيقاف الطارئ؟ لن تُحجب بعد الآن حركة البيانات التي لا تمر عبر Throne.</translation>
+        <source>Turn off the kill switch? Traffic that does not go through OwnBox will no longer be blocked.</source>
+        <translation>هل تريد إيقاف مفتاح الإيقاف الطارئ؟ لن تُحجب بعد الآن حركة البيانات التي لا تمر عبر OwnBox.</translation>
     </message>
     <message>
         <source>The sing-box API is disabled. Set a listen port in Settings &gt; Integration Settings &gt; Core APIs.</source>
@@ -9604,18 +9596,6 @@ Close without saving?</source>
     <message>
         <source>Failed to install the dashboard</source>
         <translation>تعذّر تثبيت لوحة التحكم</translation>
-    </message>
-    <message>
-        <source>Update is unavailable while a background Throne (PID %1) runs from this installation; stop it first.</source>
-        <translation>التحديث غير متاح ما دام Throne في الخلفية (PID %1) يعمل من هذا التثبيت؛ أوقفه أولًا.</translation>
-    </message>
-    <message>
-        <source>Last download request has not finished yet</source>
-        <translation>لم ينتهِ طلب التنزيل الأخير بعد.</translation>
-    </message>
-    <message>
-        <source>Failed to download update assets</source>
-        <translation>تعذّر تنزيل ملفات التحديث.</translation>
     </message>
     <message>
         <source>Group</source>
@@ -9792,14 +9772,14 @@ Close without saving?</source>
     <message>
         <source>Tun mode and the kill switch need the core to run with administrator rights.
 
-Grant them once with a Windows confirmation; Throne itself keeps running as a standard user.</source>
+Grant them once with a Windows confirmation; OwnBox itself keeps running as a standard user.</source>
         <translation>يحتاج وضع Tun ومفتاح الإيقاف الطارئ إلى تشغيل النواة بصلاحيات المسؤول.
 
-امنحها مرة واحدة عبر تأكيد Windows؛ يبقى Throne نفسه قيد التشغيل بصلاحيات المستخدم العادي.</translation>
+امنحها مرة واحدة عبر تأكيد Windows؛ يبقى OwnBox نفسه قيد التشغيل بصلاحيات المستخدم العادي.</translation>
     </message>
     <message>
-        <source>The update was cancelled, Throne keeps running</source>
-        <translation>تم إلغاء التحديث، ويبقى Throne قيد التشغيل.</translation>
+        <source>The update was cancelled, OwnBox keeps running</source>
+        <translation>تم إلغاء التحديث، ويبقى OwnBox قيد التشغيل.</translation>
     </message>
     <message>
         <source>Service check</source>
@@ -9828,14 +9808,14 @@ Grant them once with a Windows confirmation; Throne itself keeps running as a st
     <message>
         <source>The core did not get administrator rights, although they were granted. The log shows why.
 
-Restart Throne as administrator to use Tun mode and the kill switch.</source>
+Restart OwnBox as administrator to use Tun mode and the kill switch.</source>
         <translation>لم تحصل النواة على صلاحيات المسؤول، رغم منحها. يوضّح السجل السبب.
 
-أعد تشغيل Throne بصلاحيات المسؤول لاستخدام وضع Tun ومفتاح الإيقاف الطارئ.</translation>
+أعد تشغيل OwnBox بصلاحيات المسؤول لاستخدام وضع Tun ومفتاح الإيقاف الطارئ.</translation>
     </message>
     <message>
-        <source>Throne can restart as administrator instead.</source>
-        <translation>يمكن لـ Throne إعادة التشغيل بصلاحيات المسؤول بدلًا من ذلك.</translation>
+        <source>OwnBox can restart as administrator instead.</source>
+        <translation>يمكن لـ OwnBox إعادة التشغيل بصلاحيات المسؤول بدلًا من ذلك.</translation>
     </message>
     <message>
         <source>Pin to top</source>
@@ -9909,10 +9889,6 @@ URL: %2</source>
     <message>
         <source>Disabled</source>
         <translation>معطّل</translation>
-    </message>
-    <message>
-        <source>Downloading %1: %2 %3</source>
-        <translation>جارٍ تنزيل %1: %2 %3</translation>
     </message>
     <message>
         <source>Geo assets were downloaded successfully.
@@ -11021,8 +10997,8 @@ Deleted %5 Profiles:
         <translation>كان المتوقع --form-entry=FORM:OPTION=VALUE، تم تجاهله: %1</translation>
     </message>
     <message>
-        <source>Configure a proxy through Throne&apos;s chain instead, ignored: %1</source>
-        <translation>اضبط وكيلًا عبر سلسلة Throne بدلًا من ذلك، تم تجاهله: %1</translation>
+        <source>Configure a proxy through OwnBox&apos;s chain instead, ignored: %1</source>
+        <translation>اضبط وكيلًا عبر سلسلة OwnBox بدلًا من ذلك، تم تجاهله: %1</translation>
     </message>
     <message>
         <source>Unknown OpenConnect option, ignored: %1</source>
@@ -11181,20 +11157,20 @@ Deleted %5 Profiles:
         <translation>التحديث التلقائي: جارٍ تشغيل %1</translation>
     </message>
     <message>
-        <source>Throne is running in the background (PID %1). Stop the service or use thronectl.</source>
-        <translation>يعمل Throne في الخلفية (PID %1). أوقف الخدمة أو استخدم thronectl.</translation>
+        <source>OwnBox is running in the background (PID %1). Stop the service or use thronectl.</source>
+        <translation>يعمل OwnBox في الخلفية (PID %1). أوقف الخدمة أو استخدم thronectl.</translation>
     </message>
     <message>
-        <source>Throne is running in the background. Stop the service or use thronectl.</source>
-        <translation>يعمل Throne في الخلفية. أوقف الخدمة أو استخدم thronectl.</translation>
+        <source>OwnBox is running in the background. Stop the service or use thronectl.</source>
+        <translation>يعمل OwnBox في الخلفية. أوقف الخدمة أو استخدم thronectl.</translation>
     </message>
     <message>
-        <source>Another Throne instance (PID %1)</source>
-        <translation>مثيل آخر من Throne (PID %1)</translation>
+        <source>Another OwnBox instance (PID %1)</source>
+        <translation>مثيل آخر من OwnBox (PID %1)</translation>
     </message>
     <message>
-        <source>Another Throne instance</source>
-        <translation>مثيل آخر من Throne</translation>
+        <source>Another OwnBox instance</source>
+        <translation>مثيل آخر من OwnBox</translation>
     </message>
     <message>
         <source>%1 is using this data directory:
@@ -11203,8 +11179,8 @@ Deleted %5 Profiles:
 %2</translation>
     </message>
     <message>
-        <source>[Warn] Throne did not shut down cleanly last time. Diagnostics were saved to: %1</source>
-        <translation>[تحذير] لم يُغلق Throne بشكل سليم في المرة السابقة. حُفظت معلومات التشخيص في: %1</translation>
+        <source>[Warn] OwnBox did not shut down cleanly last time. Diagnostics were saved to: %1</source>
+        <translation>[تحذير] لم يُغلق OwnBox بشكل سليم في المرة السابقة. حُفظت معلومات التشخيص في: %1</translation>
     </message>
     <message>
         <source>never</source>
@@ -11365,22 +11341,6 @@ How to update?</source>
     <message>
         <source>Update</source>
         <translation>تحديث</translation>
-    </message>
-    <message>
-        <source>Not official support platform</source>
-        <translation>المنصّة غير مدعومة رسميًا</translation>
-    </message>
-    <message>
-        <source>Requesting update error: %1</source>
-        <translation>خطأ أثناء طلب التحديث: %1</translation>
-    </message>
-    <message>
-        <source>No update</source>
-        <translation>لا يوجد تحديث</translation>
-    </message>
-    <message>
-        <source>Update is ready, restart to install?</source>
-        <translation>التحديث جاهز، هل تريد إعادة التشغيل للتثبيت؟</translation>
     </message>
     <message>
         <source>a profile that no longer exists</source>
@@ -11657,12 +11617,12 @@ How to update?</source>
         <translation>إحصاءات حركة البيانات متوقفة مؤقتًا</translation>
     </message>
     <message>
-        <source>The statistics database is unusable (%1). Statistics are paused for this session and the file will be rebuilt when Throne restarts.</source>
-        <translation>قاعدة بيانات الإحصاءات غير قابلة للاستخدام (%1). الإحصاءات متوقفة مؤقتًا لهذه الجلسة، وسيُعاد إنشاء الملف عند إعادة تشغيل Throne.</translation>
+        <source>The statistics database is unusable (%1). Statistics are paused for this session and the file will be rebuilt when OwnBox restarts.</source>
+        <translation>قاعدة بيانات الإحصاءات غير قابلة للاستخدام (%1). الإحصاءات متوقفة مؤقتًا لهذه الجلسة، وسيُعاد إنشاء الملف عند إعادة تشغيل OwnBox.</translation>
     </message>
     <message>
-        <source>Writing statistics keeps failing (%1). Statistics are paused until Throne restarts.</source>
-        <translation>تتكرر أخطاء كتابة الإحصاءات (%1). الإحصاءات متوقفة مؤقتًا حتى إعادة تشغيل Throne.</translation>
+        <source>Writing statistics keeps failing (%1). Statistics are paused until OwnBox restarts.</source>
+        <translation>تتكرر أخطاء كتابة الإحصاءات (%1). الإحصاءات متوقفة مؤقتًا حتى إعادة تشغيل OwnBox.</translation>
     </message>
     <message>
         <source>Local</source>
@@ -11739,14 +11699,6 @@ How to update?</source>
         <translation>فحص %1 قيد التنفيذ %2/%3 (%4%)</translation>
     </message>
     <message>
-        <source> · %1 found</source>
-        <translation> · تم العثور على %1</translation>
-    </message>
-    <message>
-        <source>+%1 more</source>
-        <translation>+%1 أخرى</translation>
-    </message>
-    <message>
         <source>Scanning %1</source>
         <translation>جارٍ فحص %1</translation>
     </message>
@@ -11775,8 +11727,8 @@ How to update?</source>
         <translation>تم التغيير: %1</translation>
     </message>
     <message>
-        <source>Throne needs at least one group.</source>
-        <translation>يحتاج Throne إلى مجموعة واحدة على الأقل.</translation>
+        <source>OwnBox needs at least one group.</source>
+        <translation>يحتاج OwnBox إلى مجموعة واحدة على الأقل.</translation>
     </message>
     <message>
         <source>This group&apos;s subscription is being updated. Try again when it finishes.</source>
@@ -12041,12 +11993,12 @@ How to update?</source>
         <translation>مُدرَج كـ %1</translation>
     </message>
     <message>
-        <source>The custom Xray config uses the tag &quot;%1&quot;, which Throne also generates for another Xray profile; rename it in the custom config</source>
-        <translation>يستخدم تكوين Xray المخصّص الوسم &quot;%1&quot;، الذي يُنشئه Throne أيضًا لملف تعريف Xray آخر؛ أعِد تسميته في التكوين المخصّص.</translation>
+        <source>The custom Xray config uses the tag &quot;%1&quot;, which OwnBox also generates for another Xray profile; rename it in the custom config</source>
+        <translation>يستخدم تكوين Xray المخصّص الوسم &quot;%1&quot;، الذي يُنشئه OwnBox أيضًا لملف تعريف Xray آخر؛ أعِد تسميته في التكوين المخصّص.</translation>
     </message>
     <message>
-        <source>The custom Xray config&apos;s selector &quot;%1&quot; also matches &quot;%2&quot;, which Throne generates for another Xray profile; make the selector more specific in the custom config</source>
-        <translation>المحدِّد &quot;%1&quot; في تكوين Xray المخصّص يطابق أيضًا &quot;%2&quot;، الذي يُنشئه Throne لملف تعريف Xray آخر؛ اجعل المحدِّد أكثر تحديدًا في التكوين المخصّص.</translation>
+        <source>The custom Xray config&apos;s selector &quot;%1&quot; also matches &quot;%2&quot;, which OwnBox generates for another Xray profile; make the selector more specific in the custom config</source>
+        <translation>المحدِّد &quot;%1&quot; في تكوين Xray المخصّص يطابق أيضًا &quot;%2&quot;، الذي يُنشئه OwnBox لملف تعريف Xray آخر؛ اجعل المحدِّد أكثر تحديدًا في التكوين المخصّص.</translation>
     </message>
     <message>
         <source>These groups use a profile being deleted as their front or landing proxy. It will be removed from them, so they will connect without it:</source>
@@ -12073,8 +12025,8 @@ How to update?</source>
         <translation>اثنان من هذه الإعدادات سيستخدمان المنفذ نفسه. اختر منفذًا مختلفًا، ثم أعِد المحاولة.</translation>
     </message>
     <message>
-        <source>Throne is shutting down, so the settings were not saved.</source>
-        <translation>Throne يُغلق الآن، لذلك لم يتم حفظ الإعدادات.</translation>
+        <source>OwnBox is shutting down, so the settings were not saved.</source>
+        <translation>OwnBox يُغلق الآن، لذلك لم يتم حفظ الإعدادات.</translation>
     </message>
     <message>
         <source>the routing profiles are open for editing</source>
@@ -12095,26 +12047,26 @@ How to update?</source>
     <message>
         <source>IPv4 forwarding is on for the network adapter &quot;%1&quot;, usually because Mobile Hotspot or Internet Connection Sharing is sharing it.
 
-Windows then ignores the adapter binding that keeps Throne&apos;s own connections out of the Tun, so they loop back into it and fail.
+Windows then ignores the adapter binding that keeps OwnBox&apos;s own connections out of the Tun, so they loop back into it and fail.
 
-To fix this, share the hotspot from the throne-tun adapter instead of &quot;%1&quot; (Settings &gt; Mobile hotspot &gt; Share my internet connection from), or turn the hotspot off while using Tun mode.</source>
+To fix this, share the hotspot from the ownbox-tun adapter instead of &quot;%1&quot; (Settings &gt; Mobile hotspot &gt; Share my internet connection from), or turn the hotspot off while using Tun mode.</source>
         <translation>إعادة توجيه IPv4 مفعّلة لمحوِّل الشبكة &quot;%1&quot;، ويحدث ذلك عادةً بسبب مشاركة نقطة الاتصال المحمولة أو مشاركة الاتصال بالإنترنت لهذا المحوِّل.
 
-عندها يتجاهل Windows ربط المحوِّل الذي يُبقي اتصالات Throne نفسها خارج Tun، فتعود هذه الاتصالات إلى Tun وتفشل.
+عندها يتجاهل Windows ربط المحوِّل الذي يُبقي اتصالات OwnBox نفسها خارج Tun، فتعود هذه الاتصالات إلى Tun وتفشل.
 
-لإصلاح ذلك، شارِك نقطة الاتصال من محوِّل throne-tun بدلًا من &quot;%1&quot; (الإعدادات &gt; نقطة الاتصال المحمولة &gt; مشاركة اتصالي بالإنترنت من)، أو أوقف نقطة الاتصال أثناء استخدام وضع Tun.</translation>
+لإصلاح ذلك، شارِك نقطة الاتصال من محوِّل ownbox-tun بدلًا من &quot;%1&quot; (الإعدادات &gt; نقطة الاتصال المحمولة &gt; مشاركة اتصالي بالإنترنت من)، أو أوقف نقطة الاتصال أثناء استخدام وضع Tun.</translation>
     </message>
     <message>
         <source>System DNS not restored</source>
         <translation>لم تتم استعادة DNS النظام</translation>
     </message>
     <message>
-        <source>After Tun stopped, Throne could not put back the DNS servers of these network services: %1. Websites may not load until they are restored.
+        <source>After Tun stopped, OwnBox could not put back the DNS servers of these network services: %1. Websites may not load until they are restored.
 
-Throne keeps retrying in the background, and restarting Throne retries as well.</source>
-        <translation>بعد إيقاف Tun، تعذّر على Throne إعادة خوادم DNS الخاصة بخدمات الشبكة هذه: %1. قد لا تُحمَّل مواقع الويب حتى تتم استعادتها.
+OwnBox keeps retrying in the background, and restarting OwnBox retries as well.</source>
+        <translation>بعد إيقاف Tun، تعذّر على OwnBox إعادة خوادم DNS الخاصة بخدمات الشبكة هذه: %1. قد لا تُحمَّل مواقع الويب حتى تتم استعادتها.
 
-يواصل Throne المحاولة في الخلفية، وتؤدي إعادة تشغيل Throne إلى محاولة الاستعادة أيضًا.</translation>
+يواصل OwnBox المحاولة في الخلفية، وتؤدي إعادة تشغيل OwnBox إلى محاولة الاستعادة أيضًا.</translation>
     </message>
     <message>
         <source>No profile can be used to build the routing configuration: add a proxy profile first.</source>
@@ -12310,8 +12262,8 @@ Throne keeps retrying in the background, and restarting Throne retries as well.<
         <translation>منع التعديلات</translation>
     </message>
     <message>
-        <source>Use the route object as written, without Throne&apos;s DNS and Xray additions.</source>
-        <translation>استخدم كائن المسار كما هو مكتوب، دون إضافات DNS و Xray الخاصة بـ Throne.</translation>
+        <source>Use the route object as written, without OwnBox&apos;s DNS and Xray additions.</source>
+        <translation>استخدم كائن المسار كما هو مكتوب، دون إضافات DNS و Xray الخاصة بـ OwnBox.</translation>
     </message>
     <message>
         <source>Format JSON</source>
@@ -12509,8 +12461,8 @@ Throne keeps retrying in the background, and restarting Throne retries as well.<
         <translation>URL</translation>
     </message>
     <message>
-        <source>https://... (throne://route link, base64, or JSON)</source>
-        <translation>https://... (رابط throne://route أو base64 أو JSON)</translation>
+        <source>https://... (ownbox://route link, base64, or JSON)</source>
+        <translation>https://... (رابط ownbox://route أو base64 أو JSON)</translation>
     </message>
     <message>
         <source>Auto update</source>
@@ -13674,8 +13626,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>يحتاج مفتاح الإيقاف الطارئ إلى أن تعمل النواة بصلاحيات المسؤول.</translation>
     </message>
     <message>
-        <source>Throne was updated: grant the core administrator rights again to turn the kill switch back on.</source>
-        <translation>تم تحديث Throne: امنح النواة صلاحيات المسؤول مجددًا لإعادة تفعيل مفتاح الإيقاف الطارئ.</translation>
+        <source>OwnBox was updated: grant the core administrator rights again to turn the kill switch back on.</source>
+        <translation>تم تحديث OwnBox: امنح النواة صلاحيات المسؤول مجددًا لإعادة تفعيل مفتاح الإيقاف الطارئ.</translation>
     </message>
     <message>
         <source>The kill switch needs the core to have root privileges.</source>
@@ -13714,8 +13666,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>[مفتاح الإيقاف الطارئ] تحذير: %1</translation>
     </message>
     <message>
-        <source>[Kill switch] On: only traffic through Throne can leave this device.</source>
-        <translation>[مفتاح الإيقاف الطارئ] مفعّل: لا يمكن أن تغادر هذا الجهاز إلا حركة البيانات عبر Throne.</translation>
+        <source>[Kill switch] On: only traffic through OwnBox can leave this device.</source>
+        <translation>[مفتاح الإيقاف الطارئ] مفعّل: لا يمكن أن تغادر هذا الجهاز إلا حركة البيانات عبر OwnBox.</translation>
     </message>
     <message>
         <source>[Kill switch] New settings applied.</source>
@@ -14117,8 +14069,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>تنتمي قائمة عناوين IP للمحلِّلات إلى تثبيت آخر، لذلك لم تُستورد.</translation>
     </message>
     <message>
-        <source>Throne does not support the Xray transport &quot;%1&quot;. Use raw, xhttp, ws, httpupgrade, grpc, kcp or xdrive.</source>
-        <translation>لا يدعم Throne نقل Xray &quot;%1&quot;. استخدم raw، xhttp، ws، httpupgrade، grpc، kcp أو xdrive.</translation>
+        <source>OwnBox does not support the Xray transport &quot;%1&quot;. Use raw, xhttp, ws, httpupgrade, grpc, kcp or xdrive.</source>
+        <translation>لا يدعم OwnBox نقل Xray &quot;%1&quot;. استخدم raw، xhttp، ws، httpupgrade، grpc، kcp أو xdrive.</translation>
     </message>
     <message>
         <source>Xray does not support the security &quot;%1&quot;. Use none, tls or reality.</source>
@@ -14385,20 +14337,20 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>تمت إزالة Clash API من التكوين المستورد: فقد تستخدمه صفحات الويب والبرامج على هذا الحاسوب للتحكم في النواة، كما يقوم إعداد external_ui فيه بتنزيل ملفات.</translation>
     </message>
     <message>
-        <source>Removed the V2Ray API from the imported configuration: Throne&apos;s core is built without it and would not start, and it would open a statistics port on this computer.</source>
-        <translation>تمت إزالة V2Ray API من التكوين المستورد: نواة Throne مبنية بدونه ولن تبدأ التشغيل، وسيفتح منفذًا للإحصاءات على هذا الحاسوب.</translation>
+        <source>Removed the V2Ray API from the imported configuration: OwnBox&apos;s core is built without it and would not start, and it would open a statistics port on this computer.</source>
+        <translation>تمت إزالة V2Ray API من التكوين المستورد: نواة OwnBox مبنية بدونه ولن تبدأ التشغيل، وسيفتح منفذًا للإحصاءات على هذا الحاسوب.</translation>
     </message>
     <message>
-        <source>Removed the inbounds from the imported configuration: Throne adds its own local inbound, and these could let other devices connect through this computer.</source>
-        <translation>تمت إزالة الواردات من التكوين المستورد: يضيف Throne واردًا محليًا خاصًا به، وقد تتيح هذه الواردات للأجهزة الأخرى الاتصال عبر هذا الحاسوب.</translation>
+        <source>Removed the inbounds from the imported configuration: OwnBox adds its own local inbound, and these could let other devices connect through this computer.</source>
+        <translation>تمت إزالة الواردات من التكوين المستورد: يضيف OwnBox واردًا محليًا خاصًا به، وقد تتيح هذه الواردات للأجهزة الأخرى الاتصال عبر هذا الحاسوب.</translation>
     </message>
     <message>
-        <source>Removed the environment variables from the imported configuration: they would apply to Throne&apos;s core and to the programs it starts.</source>
-        <translation>تمت إزالة متغيرات البيئة من التكوين المستورد: ستنطبق على نواة Throne والبرامج التي تشغّلها.</translation>
+        <source>Removed the environment variables from the imported configuration: they would apply to OwnBox&apos;s core and to the programs it starts.</source>
+        <translation>تمت إزالة متغيرات البيئة من التكوين المستورد: ستنطبق على نواة OwnBox والبرامج التي تشغّلها.</translation>
     </message>
     <message>
-        <source>Removed the geodata updater from the imported configuration: it would download files from addresses the sender chose and replace files in Throne&apos;s folder.</source>
-        <translation>تمت إزالة أداة تحديث geodata من التكوين المستورد: فستنزّل ملفات من عناوين اختارها المرسل، وتستبدل ملفات في مجلد Throne.</translation>
+        <source>Removed the geodata updater from the imported configuration: it would download files from addresses the sender chose and replace files in OwnBox&apos;s folder.</source>
+        <translation>تمت إزالة أداة تحديث geodata من التكوين المستورد: فستنزّل ملفات من عناوين اختارها المرسل، وتستبدل ملفات في مجلد OwnBox.</translation>
     </message>
     <message>
         <source>Removed the webhook from this routing rule: it would send the details of every matching connection to an address the sender chose.</source>
@@ -15016,8 +14968,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>يُستخدم قسم [Peer] واحد فقط، من أصل عدد الأقسام: %1.</translation>
     </message>
     <message>
-        <source>Ignored; Throne sends all traffic of this profile through the tunnel.</source>
-        <translation>يُتجاهل، إذ يرسل Throne كل حركة البيانات الخاصة بملف التعريف هذا عبر النفق.</translation>
+        <source>Ignored; OwnBox sends all traffic of this profile through the tunnel.</source>
+        <translation>يُتجاهل، إذ يرسل OwnBox كل حركة البيانات الخاصة بملف التعريف هذا عبر النفق.</translation>
     </message>
     <message>
         <source>The [Peer] section has no Endpoint such as vpn.example.com:51820.</source>
@@ -15244,12 +15196,12 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>ملف تعريف VLESS لا يمكنه تخزين هذا الإعداد، لذلك تم تجاهله. ويُبقى على مثل هذا الاتصال الصادر كما هو مكتوب فقط عندما لا يحتاج أي جزء آخر فيه إلى إصلاح.</translation>
     </message>
     <message>
-        <source>Rename this key to &quot;%1&quot;: Throne reads only that spelling, and dropping its value would weaken the connection&apos;s security.</source>
-        <translation>أعد تسمية هذا المفتاح إلى &quot;%1&quot;: يقرأ Throne هذه الصيغة فقط، وتجاهل قيمته سيُضعف أمان الاتصال.</translation>
+        <source>Rename this key to &quot;%1&quot;: OwnBox reads only that spelling, and dropping its value would weaken the connection&apos;s security.</source>
+        <translation>أعد تسمية هذا المفتاح إلى &quot;%1&quot;: يقرأ OwnBox هذه الصيغة فقط، وتجاهل قيمته سيُضعف أمان الاتصال.</translation>
     </message>
     <message>
-        <source>Rename this key to &quot;%1&quot;: Throne reads only that spelling, so its value was ignored.</source>
-        <translation>أعد تسمية هذا المفتاح إلى &quot;%1&quot;: يقرأ Throne هذه الصيغة فقط، لذلك تم تجاهل قيمته.</translation>
+        <source>Rename this key to &quot;%1&quot;: OwnBox reads only that spelling, so its value was ignored.</source>
+        <translation>أعد تسمية هذا المفتاح إلى &quot;%1&quot;: يقرأ OwnBox هذه الصيغة فقط، لذلك تم تجاهل قيمته.</translation>
     </message>
     <message>
         <source>Could not be parsed.</source>
@@ -16192,8 +16144,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>رفض %1 هذا الجهاز لأن الاشتراك بلغ حدّه الأقصى من الأجهزة، لذلك تُركت المجموعة دون تغيير. أزل جهازًا من لوحة مزوّدك أو من البوت الخاص به، ثم حدّث المجموعة.</translation>
     </message>
     <message>
-        <source>%1 serves its profiles only to apps that send this device&apos;s ID (HWID), so the group was left unchanged. Throne sends it only for the subscriptions you allow.</source>
-        <translation>لا يقدّم %1 ملفات تعريفه إلا للتطبيقات التي ترسل معرّف هذا الجهاز (HWID)، لذلك تُركت المجموعة دون تغيير. لا يرسله Throne إلا للاشتراكات التي تسمح بها.</translation>
+        <source>%1 serves its profiles only to apps that send this device&apos;s ID (HWID), so the group was left unchanged. OwnBox sends it only for the subscriptions you allow.</source>
+        <translation>لا يقدّم %1 ملفات تعريفه إلا للتطبيقات التي ترسل معرّف هذا الجهاز (HWID)، لذلك تُركت المجموعة دون تغيير. لا يرسله OwnBox إلا للاشتراكات التي تسمح بها.</translation>
     </message>
     <message>
         <source>A realm link carries the Hysteria password in its auth parameter, and it is missing.</source>
@@ -16227,8 +16179,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>يحمل كل استعلام %1 B، أي أقل من الحد الذي يحتاجه النفق (%2 B): استخدم نطاقًا أقصر.</translation>
     </message>
     <message>
-        <source>Ignored; Throne opens a WARP tunnel with Cloudflare&apos;s own request, without custom headers, host or path.</source>
-        <translation>تم تجاهله؛ يفتح Throne نفق WARP بطلب Cloudflare نفسه، من دون ترويسات أو مضيف أو مسار مخصص.</translation>
+        <source>Ignored; OwnBox opens a WARP tunnel with Cloudflare&apos;s own request, without custom headers, host or path.</source>
+        <translation>تم تجاهله؛ يفتح OwnBox نفق WARP بطلب Cloudflare نفسه، من دون ترويسات أو مضيف أو مسار مخصص.</translation>
     </message>
     <message>
         <source>Its packetSize turns the link&apos;s salamander obfuscation into gecko, as Xray runs it.</source>
@@ -16302,16 +16254,16 @@ Remove that endpoint from this routing profile as well?</source>
         </translation>
     </message>
     <message>
-        <source>The configuration holds only a hashed password; Throne needs the password itself.</source>
-        <translation>لا يحتوي التكوين إلا على قيمة hash لكلمة المرور؛ ويحتاج Throne إلى كلمة المرور نفسها.</translation>
+        <source>The configuration holds only a hashed password; OwnBox needs the password itself.</source>
+        <translation>لا يحتوي التكوين إلا على قيمة hash لكلمة المرور؛ ويحتاج OwnBox إلى كلمة المرور نفسها.</translation>
     </message>
     <message>
         <source>The link has no WARP device key. Create a MASQUE profile and use Generate WARP identity instead.</source>
         <translation>لا يحتوي الرابط على مفتاح جهاز WARP. بدلًا من ذلك، أنشئ ملف تعريف MASQUE واستخدم «إنشاء هوية WARP».</translation>
     </message>
     <message>
-        <source>The link lets the app pick a WARP endpoint; Throne uses %1:%2. If it does not connect, use Find WARP endpoint in the editor.</source>
-        <translation>يترك الرابط للتطبيق اختيار نقطة نهاية WARP؛ ويستخدم Throne العنوان %1:%2. إذا لم يتصل، فاستخدم «البحث عن نقطة نهاية WARP» في المحرر.</translation>
+        <source>The link lets the app pick a WARP endpoint; OwnBox uses %1:%2. If it does not connect, use Find WARP endpoint in the editor.</source>
+        <translation>يترك الرابط للتطبيق اختيار نقطة نهاية WARP؛ ويستخدم OwnBox العنوان %1:%2. إذا لم يتصل، فاستخدم «البحث عن نقطة نهاية WARP» في المحرر.</translation>
     </message>
     <message>
         <source>The mode is used only by Snell v6; set the version to 6 or remove the mode.</source>
@@ -16373,8 +16325,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>لا يحمل رابط %1:// هذا عنوان URL لاشتراك http أو https.</translation>
     </message>
     <message>
-        <source>This %1:// link is encrypted for that app, so Throne cannot read it. Ask your provider for the plain subscription URL.</source>
-        <translation>رابط %1:// هذا مشفّر لذلك التطبيق، لذا لا يستطيع Throne قراءته. اطلب من مزوّدك عنوان URL الاشتراك غير المشفّر.</translation>
+        <source>This %1:// link is encrypted for that app, so OwnBox cannot read it. Ask your provider for the plain subscription URL.</source>
+        <translation>رابط %1:// هذا مشفّر لذلك التطبيق، لذا لا يستطيع OwnBox قراءته. اطلب من مزوّدك عنوان URL الاشتراك غير المشفّر.</translation>
     </message>
     <message>
         <source>This finalmask entry has no mask type, so it was ignored.</source>
@@ -16409,36 +16361,36 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>يتصل ملف التعريف هذا بالخادم مباشرةً، لا عبر &quot;%1&quot;. للإبقاء على ذلك، أنشئ ملف تعريف سلسلة يكون فيه &quot;%1&quot; أولًا وملف التعريف هذا أخيرًا.</translation>
     </message>
     <message>
-        <source>Throne always opens the tunnel at https://cloudflareaccess.com, so a server that needs this address refuses it.</source>
-        <translation>يفتح Throne النفق دائمًا على https://cloudflareaccess.com، لذلك سيرفض الخادم الذي يحتاج إلى هذا العنوان الاتصال.</translation>
+        <source>OwnBox always opens the tunnel at https://cloudflareaccess.com, so a server that needs this address refuses it.</source>
+        <translation>يفتح OwnBox النفق دائمًا على https://cloudflareaccess.com، لذلك سيرفض الخادم الذي يحتاج إلى هذا العنوان الاتصال.</translation>
     </message>
     <message>
-        <source>Throne cannot build this masquerade packet, so none is sent; the server does not need it.</source>
-        <translation>لا يستطيع Throne بناء حزمة التنكّر هذه، لذلك لا يُرسَل شيء؛ والخادم لا يحتاج إليها.</translation>
+        <source>OwnBox cannot build this masquerade packet, so none is sent; the server does not need it.</source>
+        <translation>لا يستطيع OwnBox بناء حزمة التنكّر هذه، لذلك لا يُرسَل شيء؛ والخادم لا يحتاج إليها.</translation>
     </message>
     <message>
-        <source>Throne cannot store these settings, so they were ignored: %1.</source>
-        <translation>لا يستطيع Throne تخزين هذه الإعدادات، لذلك تم تجاهلها: %1.</translation>
+        <source>OwnBox cannot store these settings, so they were ignored: %1.</source>
+        <translation>لا يستطيع OwnBox تخزين هذه الإعدادات، لذلك تم تجاهلها: %1.</translation>
     </message>
     <message>
-        <source>Throne has no OpenSSL fingerprint, so the default one is used.</source>
-        <translation>لا يملك Throne بصمة OpenSSL، لذلك تُستخدم البصمة الافتراضية.</translation>
+        <source>OwnBox has no OpenSSL fingerprint, so the default one is used.</source>
+        <translation>لا يملك OwnBox بصمة OpenSSL، لذلك تُستخدم البصمة الافتراضية.</translation>
     </message>
     <message>
-        <source>Throne has no TCP-only proxy mode, so this runs as a full MASQUE tunnel, UDP included.</source>
-        <translation>لا يملك Throne وضع وكيل لـ TCP فقط، لذلك يعمل هذا كنفق MASQUE كامل، بما في ذلك UDP.</translation>
+        <source>OwnBox has no TCP-only proxy mode, so this runs as a full MASQUE tunnel, UDP included.</source>
+        <translation>لا يملك OwnBox وضع وكيل لـ TCP فقط، لذلك يعمل هذا كنفق MASQUE كامل، بما في ذلك UDP.</translation>
     </message>
     <message>
-        <source>Throne runs Shadowsocks over ShadowTLS as a chain: add a ShadowTLS profile for this server, then a chain with that profile first and a Shadowsocks profile with this method and password second.</source>
-        <translation>يشغّل Throne بروتوكول Shadowsocks فوق ShadowTLS كسلسلة: أضف ملف تعريف ShadowTLS لهذا الخادم، ثم سلسلة يكون فيها ذلك الملف أولًا وملف تعريف Shadowsocks بطريقة التشفير وكلمة المرور هذه ثانيًا.</translation>
+        <source>OwnBox runs Shadowsocks over ShadowTLS as a chain: add a ShadowTLS profile for this server, then a chain with that profile first and a Shadowsocks profile with this method and password second.</source>
+        <translation>يشغّل OwnBox بروتوكول Shadowsocks فوق ShadowTLS كسلسلة: أضف ملف تعريف ShadowTLS لهذا الخادم، ثم سلسلة يكون فيها ذلك الملف أولًا وملف تعريف Shadowsocks بطريقة التشفير وكلمة المرور هذه ثانيًا.</translation>
     </message>
     <message>
-        <source>Throne sends at most five special packets, as I1 to I5; the rest were ignored.</source>
-        <translation>يرسل Throne خمس حزم خاصة على الأكثر، هي I1 إلى I5؛ وتم تجاهل البقية.</translation>
+        <source>OwnBox sends at most five special packets, as I1 to I5; the rest were ignored.</source>
+        <translation>يرسل OwnBox خمس حزم خاصة على الأكثر، هي I1 إلى I5؛ وتم تجاهل البقية.</translation>
     </message>
     <message>
-        <source>Throne&apos;s TrustTunnel has no cwnd or bbr-profile option, so the core&apos;s defaults are used.</source>
-        <translation>لا يملك TrustTunnel في Throne خيار cwnd أو bbr-profile، لذلك تُستخدم القيم الافتراضية للنواة.</translation>
+        <source>OwnBox&apos;s TrustTunnel has no cwnd or bbr-profile option, so the core&apos;s defaults are used.</source>
+        <translation>لا يملك TrustTunnel في OwnBox خيار cwnd أو bbr-profile، لذلك تُستخدم القيم الافتراضية للنواة.</translation>
     </message>
     <message>
         <source>TrustTunnel subscription</source>
@@ -16509,12 +16461,12 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>لا يستطيع sing-box تشغيل قناع Xray هذا، والخادم يحتاج إليه. بدلًا من ذلك، استورد تكوين Xray الخاص بالخادم.</translation>
     </message>
     <message>
-        <source>sing-box cannot send the raw TCP HTTP header over TLS, and Throne runs %1 only on sing-box.</source>
-        <translation>لا يستطيع sing-box إرسال ترويسة HTTP الخام لـ TCP عبر TLS، ولا يشغّل Throne بروتوكول %1 إلا على sing-box.</translation>
+        <source>sing-box cannot send the raw TCP HTTP header over TLS, and OwnBox runs %1 only on sing-box.</source>
+        <translation>لا يستطيع sing-box إرسال ترويسة HTTP الخام لـ TCP عبر TLS، ولا يشغّل OwnBox بروتوكول %1 إلا على sing-box.</translation>
     </message>
     <message>
-        <source>sing-box cannot verify the REALITY ML-DSA-65 key, and ignoring it would weaken the server check. Throne runs %1 only on sing-box.</source>
-        <translation>لا يستطيع sing-box التحقق من مفتاح REALITY ML-DSA-65، وتجاهله سيُضعف فحص الخادم. ولا يشغّل Throne بروتوكول %1 إلا على sing-box.</translation>
+        <source>sing-box cannot verify the REALITY ML-DSA-65 key, and ignoring it would weaken the server check. OwnBox runs %1 only on sing-box.</source>
+        <translation>لا يستطيع sing-box التحقق من مفتاح REALITY ML-DSA-65، وتجاهله سيُضعف فحص الخادم. ولا يشغّل OwnBox بروتوكول %1 إلا على sing-box.</translation>
     </message>
     <message>
         <source>sing-box does not read Xray&apos;s QUIC settings, so they were dropped.</source>
@@ -16581,8 +16533,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>لا يشفّر unsafe-raw حركة البيانات؛ يستطيع أي طرف على المسار قراءتها أو تغييرها.</translation>
     </message>
     <message>
-        <source>Throne runs %1 over ShadowTLS as a chain: add a ShadowTLS profile for this server, then a chain with that profile first and a %1 profile with TLS off second.</source>
-        <translation>يشغّل Throne بروتوكول %1 فوق ShadowTLS كسلسلة: أضف ملف تعريف ShadowTLS لهذا الخادم، ثم سلسلة يكون فيها ذلك الملف أولًا وملف تعريف %1 مع إيقاف TLS ثانيًا.</translation>
+        <source>OwnBox runs %1 over ShadowTLS as a chain: add a ShadowTLS profile for this server, then a chain with that profile first and a %1 profile with TLS off second.</source>
+        <translation>يشغّل OwnBox بروتوكول %1 فوق ShadowTLS كسلسلة: أضف ملف تعريف ShadowTLS لهذا الخادم، ثم سلسلة يكون فيها ذلك الملف أولًا وملف تعريف %1 مع إيقاف TLS ثانيًا.</translation>
     </message>
     <message>
         <source>%1 inside %2 is not supported.</source>
@@ -16667,16 +16619,16 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>بدأ المساعد بوسائط غير صالحة.</translation>
     </message>
     <message>
-        <source>Could not copy ThroneCore into its protected folder.</source>
-        <translation>تعذّر نسخ ThroneCore إلى المجلد المحمي الخاص به.</translation>
+        <source>Could not copy OwnBoxCore into its protected folder.</source>
+        <translation>تعذّر نسخ OwnBoxCore إلى المجلد المحمي الخاص به.</translation>
     </message>
     <message>
-        <source>Could not register the scheduled task that starts ThroneCore as administrator.</source>
-        <translation>تعذّر إنشاء المهمة المجدولة التي تشغّل ThroneCore بصلاحيات المسؤول.</translation>
+        <source>Could not register the scheduled task that starts OwnBoxCore as administrator.</source>
+        <translation>تعذّر إنشاء المهمة المجدولة التي تشغّل OwnBoxCore بصلاحيات المسؤول.</translation>
     </message>
     <message>
-        <source>Could not remove the scheduled task or the protected copy of ThroneCore.</source>
-        <translation>تعذّر حذف المهمة المجدولة أو النسخة المحمية من ThroneCore.</translation>
+        <source>Could not remove the scheduled task or the protected copy of OwnBoxCore.</source>
+        <translation>تعذّر حذف المهمة المجدولة أو النسخة المحمية من OwnBoxCore.</translation>
     </message>
     <message>
         <source>Could not prepare or start the updater.</source>
@@ -16895,8 +16847,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>حظر</translation>
     </message>
     <message>
-        <source>Block the rest (Throne)</source>
-        <translation>حظر ما تبقّى (Throne)</translation>
+        <source>Block the rest (OwnBox)</source>
+        <translation>حظر ما تبقّى (OwnBox)</translation>
     </message>
     <message>
         <source>Built with %1</source>
@@ -16919,12 +16871,12 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>تعذّر بناء التكوين: %1</translation>
     </message>
     <message>
-        <source>DNS hijack (Throne)</source>
-        <translation>اعتراض DNS (Throne)</translation>
+        <source>DNS hijack (OwnBox)</source>
+        <translation>اعتراض DNS (OwnBox)</translation>
     </message>
     <message>
-        <source>DNS inbound guard (Throne)</source>
-        <translation>حماية DNS الوارد (Throne)</translation>
+        <source>DNS inbound guard (OwnBox)</source>
+        <translation>حماية DNS الوارد (OwnBox)</translation>
     </message>
     <message>
         <source>Destination: %1</source>
@@ -16947,8 +16899,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>النطاق</translation>
     </message>
     <message>
-        <source>Domain resolve (Throne)</source>
-        <translation>تحليل النطاق (Throne)</translation>
+        <source>Domain resolve (OwnBox)</source>
+        <translation>تحليل النطاق (OwnBox)</translation>
     </message>
     <message>
         <source>Domain: %1</source>
@@ -16967,8 +16919,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>خطأ: %1</translation>
     </message>
     <message>
-        <source>Extra Core goes direct (Throne)</source>
-        <translation>النواة الإضافية تذهب مباشرة (Throne)</translation>
+        <source>Extra Core goes direct (OwnBox)</source>
+        <translation>النواة الإضافية تذهب مباشرة (OwnBox)</translation>
     </message>
     <message>
         <source>Found %1, domain %2</source>
@@ -17007,8 +16959,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>نسخة جسر L3 من %1</translation>
     </message>
     <message>
-        <source>L3 bridge direct (Throne)</source>
-        <translation>جسر L3 مباشر (Throne)</translation>
+        <source>L3 bridge direct (OwnBox)</source>
+        <translation>جسر L3 مباشر (OwnBox)</translation>
     </message>
     <message>
         <source>Matched %1</source>
@@ -17099,16 +17051,16 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>كشف البروتوكول</translation>
     </message>
     <message>
-        <source>Sniff (Throne)</source>
-        <translation>كشف البروتوكول (Throne)</translation>
+        <source>Sniff (OwnBox)</source>
+        <translation>كشف البروتوكول (OwnBox)</translation>
     </message>
     <message>
         <source>Sniffed protocol</source>
         <translation>البروتوكول المكتشف</translation>
     </message>
     <message>
-        <source>System DNS (Throne)</source>
-        <translation>DNS النظام (Throne)</translation>
+        <source>System DNS (OwnBox)</source>
+        <translation>DNS النظام (OwnBox)</translation>
     </message>
     <message>
         <source>Test</source>
@@ -17139,8 +17091,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>تعذّر إجراء الاختبار: %1</translation>
     </message>
     <message>
-        <source>Tunnel gate (Throne)</source>
-        <translation>بوابة النفق (Throne)</translation>
+        <source>Tunnel gate (OwnBox)</source>
+        <translation>بوابة النفق (OwnBox)</translation>
     </message>
     <message>
         <source>Unknown outbound</source>
@@ -17151,8 +17103,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>ما تعثر عليه قاعدة كشف البروتوكول في أولى حزم الاتصال.</translation>
     </message>
     <message>
-        <source>Xray bridge (Throne)</source>
-        <translation>جسر Xray (Throne)</translation>
+        <source>Xray bridge (OwnBox)</source>
+        <translation>جسر Xray (OwnBox)</translation>
     </message>
     <message>
         <source>a protocol</source>
@@ -18196,8 +18148,8 @@ Remove that endpoint from this routing profile as well?</source>
 <context>
     <name>Engine::ConnectionManager</name>
     <message>
-        <source>A background Throne (PID %1) owns Tun on this computer; stop it or use thronectl.</source>
-        <translation>يتحكم Throne آخر يعمل في الخلفية (PID %1) في Tun على هذا الحاسوب؛ أوقفه أو استخدم thronectl.</translation>
+        <source>A background OwnBox (PID %1) owns Tun on this computer; stop it or use thronectl.</source>
+        <translation>يتحكم OwnBox آخر يعمل في الخلفية (PID %1) في Tun على هذا الحاسوب؛ أوقفه أو استخدم thronectl.</translation>
     </message>
 </context>
 <context>
@@ -18211,8 +18163,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>لم تتصل النواة خلال %1 ث، جارٍ إعادة تشغيلها.</translation>
     </message>
     <message>
-        <source>Throne could not open the local channel the core connects to (%1), so no profile can start.</source>
-        <translation>تعذّر على Throne فتح القناة المحلية التي تتصل بها النواة (%1)، لذلك لا يمكن بدء أي ملف تعريف.</translation>
+        <source>OwnBox could not open the local channel the core connects to (%1), so no profile can start.</source>
+        <translation>تعذّر على OwnBox فتح القناة المحلية التي تتصل بها النواة (%1)، لذلك لا يمكن بدء أي ملف تعريف.</translation>
     </message>
     <message>
         <source>The core keeps exiting, so it is no longer restarted. Use Restart core to try again.</source>
@@ -18300,8 +18252,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>الاستجابة كبيرة جدًا</translation>
     </message>
     <message>
-        <source>Throne is shutting down</source>
-        <translation>جارٍ إيقاف Throne</translation>
+        <source>OwnBox is shutting down</source>
+        <translation>جارٍ إيقاف OwnBox</translation>
     </message>
     <message>
         <source>a frame failed authentication, most likely the key is wrong</source>

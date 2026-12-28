@@ -10,9 +10,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"ThroneCore/internal/probe"
-	"ThroneCore/internal/scan"
-	"ThroneCore/internal/warpprobe"
+	"OwnBoxCore/internal/probe"
+	"OwnBoxCore/internal/scan"
+	"OwnBoxCore/internal/warpprobe"
 
 	tun "github.com/sagernet/sing-tun"
 	"github.com/sagernet/sing/common/control"

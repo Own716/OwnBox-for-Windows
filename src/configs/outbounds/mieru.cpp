@@ -228,7 +228,8 @@ namespace Configs {
                 if (!active.isEmpty() && profileName(profile) == active) chosen = profile;
             }
             if (profiles.size() > 1) {
-                ParseDiag::Warn("profiles", QCoreApplication::translate("Validation", "The configuration has %n more profile(s); only the active one was imported.", nullptr, static_cast<int>(profiles.size() - 1)));
+                const int extraProfiles = static_cast<int>(profiles.size() - 1);
+                ParseDiag::Warn("profiles", QCoreApplication::translate("Validation", "The configuration has %n more profile(s); only the active one was imported.", nullptr, extraProfiles));
             }
 
             QList<QByteArray> servers;
@@ -260,11 +261,12 @@ namespace Configs {
             });
             if (!profileOk || servers.isEmpty()) return false;
             if (bean.password.isEmpty() && hashed) {
-                ParseDiag::Error("password", QCoreApplication::translate("Validation", "The configuration holds only a hashed password; Throne needs the password itself."));
+                ParseDiag::Error("password", QCoreApplication::translate("Validation", "The configuration holds only a hashed password; OwnBox needs the password itself."));
                 return false;
             }
             if (servers.size() > 1) {
-                ParseDiag::Warn("servers", QCoreApplication::translate("Validation", "The profile lists %n more server(s); only the first one was imported.", nullptr, static_cast<int>(servers.size() - 1)));
+                const int extraServers = static_cast<int>(servers.size() - 1);
+                ParseDiag::Warn("servers", QCoreApplication::translate("Validation", "The profile lists %n more server(s); only the first one was imported.", nullptr, extraServers));
             }
             if (dialer) {
                 ParseDiag::Warn("dialer", QCoreApplication::translate("Validation", "The SOCKS5 dialer was not imported; chain a SOCKS5 profile in front instead."));

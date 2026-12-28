@@ -11,8 +11,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"ThroneCore/internal/probe"
-	"ThroneCore/internal/xray"
+	"OwnBoxCore/internal/probe"
+	"OwnBoxCore/internal/xray"
 
 	box "github.com/sagernet/sing-box"
 	"github.com/sagernet/sing-box/adapter"

@@ -1,0 +1,63 @@
+#pragma once
+
+#include <QWidget>
+#include <array>
+#include <memory>
+
+class MainWindow;
+class DataView;
+struct DataViewContent;
+class QStackedWidget;
+class QTableView;
+class QTabBar;
+class QFrame;
+class QScrollArea;
+class QLabel;
+class QPushButton;
+class QVBoxLayout;
+namespace Ui { class MainWindow; }
+
+class DesktopShell final : public QWidget {
+public:
+    DesktopShell(MainWindow *window, Ui::MainWindow *widgets);
+    void syncStatus();
+    void syncGroups();
+    void setProgress(const DataViewContent &content);
+    void showProfiles();
+    void updateRate(const QString &text);
+
+protected:
+    void resizeEvent(QResizeEvent *) override;
+
+private:
+    enum Page { Overview, Profiles, Subscriptions, Monitor };
+    void go(Page next);
+    void applyColors();
+    void fitWindow();
+    void buildRail();
+    QWidget *buildOverview();
+    void rebuildSubscriptions();
+    void syncRows();
+    void chooseGroup(int gid);
+    void updateSelection();
+
+    MainWindow *host;
+    Ui::MainWindow *ui;
+    Page page = Overview;
+    QFrame *rail = nullptr;
+    QVBoxLayout *body = nullptr;
+    QStackedWidget *pages = nullptr;
+    QWidget *home = nullptr;
+    QScrollArea *subscriptions = nullptr;
+    QLabel *heading = nullptr, *wordmark = nullptr, *version = nullptr;
+    QLabel *profile = nullptr, *status = nullptr, *detail = nullptr, *inbound = nullptr, *rate = nullptr;
+    QLabel *empty = nullptr;
+    QTabBar *groups = nullptr;
+    QTableView *table = nullptr;
+    QPushButton *power = nullptr, *proxy = nullptr, *tun = nullptr, *theme = nullptr;
+    QPushButton *add = nullptr, *updateAll = nullptr, *manage = nullptr, *test = nullptr;
+    DataView *progress = nullptr;
+    std::array<QPushButton *, 4> navigation{};
+    bool dark = false;
+    bool compact = false;
+};

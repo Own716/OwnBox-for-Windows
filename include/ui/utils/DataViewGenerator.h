@@ -47,10 +47,10 @@ public:
         int fastestMs = 0;
     };
 
-    static constexpr auto RestartActionUrl = "throne-action:restart-proxy";
-    static constexpr auto DismissRestartActionUrl = "throne-action:dismiss-restart";
-    static constexpr auto StopTestsActionUrl = "throne-action:stop-tests";
-    static constexpr auto ShowProfileActionPrefix = "throne-action:show-profile:"; // + profile id
+    static constexpr auto RestartActionUrl = "ownbox-action:restart-proxy";
+    static constexpr auto DismissRestartActionUrl = "ownbox-action:dismiss-restart";
+    static constexpr auto StopTestsActionUrl = "ownbox-action:stop-tests";
+    static constexpr auto ShowProfileActionPrefix = "ownbox-action:show-profile:"; // + profile id
 
     void setDownloadReport(const DownloadProgressReport &report, bool show);
 

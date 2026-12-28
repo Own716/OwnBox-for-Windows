@@ -1,0 +1,272 @@
+#include <QApplication>
+#include <QTemporaryDir>
+#include <QTabBar>
+#include <QTabWidget>
+#include <QTest>
+#include <QPainter>
+#include <QDialog>
+#include <QAction>
+#include <QPushButton>
+#include <QTimer>
+#include <QProgressBar>
+#include <QLabel>
+#include <QLineEdit>
+#include "include/ui/utils/ProfilesTableModel.h"
+#include <QScreen>
+#include <cstdio>
+#include <cstdlib>
+#include "include/ui/mainwindow.h"
+#include "include/ui/app/GuiStartup.h"
+#include "include/engine/app/Bootstrap.h"
+#include "include/engine/EngineHost.h"
+#include "include/database/GroupsRepo.h"
+#include "include/database/ProfilesRepo.h"
+#include "include/ui/setting/ThemeManager.hpp"
+#include "include/api/RPC.h"
+
+static void require(bool ok, const QString &note) {
+    fprintf(stderr, "%s  %s\n",ok ? "PASS" : "FAIL",qPrintable(note));
+    if (!ok) std::_Exit(2);
+}
+
+static void fixture() {
+    using namespace Configs;
+    auto &gr = dataManager->groupsRepo;
+    auto &pr = dataManager->profilesRepo;
+    auto first = gr->GetGroup(gr->GetGroupsTabOrder().first());
+    dataManager->settingsRepo->current_group = first->id;
+    if (qEnvironmentVariableIsSet("EMPTY_CASE")) return;
+    const QStringList groups{"亚太专线","全球优选","备用线路","本地配置"};
+    const QStringList names{"香港 01 · 中环","新加坡 01 · 滨海湾","日本 01 · 东京","中国台湾 01 · 台北","韩国 01 · 首尔","日本 02 · 大阪","香港 02 · 九龙","德国 01 · 法兰克福","美国 01 · 洛杉矶","英国 01 · 伦敦","加拿大 01 · 温哥华","澳大利亚 01 · 悉尼"};
+    const QStringList cc{"HK","SG","JP","TW","KR","JP","HK","DE","US","GB","CA","AU"};
+    const QStringList protocols{"vless","trojan","hysteria","shadowsocks","vless","tuic","trojan","hysteria","vless","tuic","trojan","shadowsocks"};
+    const int ms[]={28,47,62,39,76,69,33,185,148,211,163,127};
+    const int totals[]={200,500,100,0}, used[]={73,136,12,0}, sizes[]={7,12,5,2};
+    for(int k=0;k<4;k++){
+        auto g=k==0? first : gr->NewGroup();
+        g->name=groups[k];
+        g->visible_columns=0x7f;
+        if(k<3){
+            g->url=QString("https://group%1.example.invalid/demo").arg(k);
+            g->sub_last_update=QDateTime::currentSecsSinceEpoch()-3600*(k+1);
+            auto &info=g->sub_info;
+            info.valid=info.has_quota=true;
+            info.total=qint64(totals[k])<<30;
+            info.download=qint64(used[k])<<30;
+            info.upload=qint64(k+1)*1450*1024*1024;
+            info.expire=QDateTime(QDate(2027,k+2,18-k), QTime(12,0)).toSecsSinceEpoch();
+        }
+        if(k) require(gr->AddGroup(g), "create group "+g->name);
+        else require(gr->Save(g), "rename original group");
+        QList<std::shared_ptr<Profile>> rows;
+        for(int j=0;j<sizes[k];j++) {
+            int i=(j+(k==1?7:k*2))%12;
+            auto row=pr->NewProfile(protocols[i]);
+            row->outbound->name=row->name=names[i];
+            row->outbound->server=QString("%1%2.example.net").arg(cc[i].toLower()).arg(j+1,2,10,QLatin1Char('0'));
+            row->outbound->server_port=443;
+            row->SetLatency(ms[i]+k*4);
+            row->ip_out=QString("192.0.2.%1").arg(10+i*5+k);
+            row->test_country=cc[i];
+            row->dl_speed=QString::number((988-i*35+k*17)/10.0,'f',1)+" Mbps";
+            row->traffic_downlink=(1980+150*i+120*k)*1024LL*1024;
+            row->traffic_uplink=(78+17*i)*1024LL*1024;
+            rows+=row;
+        }
+        require(pr->AddProfileBatch(rows,g->id),"insert "+QString::number(rows.count())+" sample profiles");
+    }
+}
+
+int main(int argc,char**argv){
+    QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
+    QApplication a(argc,argv);
+    QApplication::setQuitOnLastWindowClosed(false);
+    const QString output = QDir::current().absoluteFilePath(qEnvironmentVariable("CAPTURE_DIR","captures"));
+    QDir().mkpath(output);
+    QTemporaryDir tmp;
+    require(tmp.isValid(),"temporary database directory");
+    Engine::Bootstrap::SetSoftwareNames();
+    GuiStartup::LoadEmojiFont();
+    QStringList args={"OwnBox","-appdata",tmp.path()};
+    auto dir=Engine::Bootstrap::ResolveDataDir(args,QDir::current());
+    Configs::SetBasePath(dir.wd.absolutePath());
+    Engine::Bootstrap::OpenDataDir(dir,args);
+    Engine::Bootstrap::PrepareRuntime();
+    LogThread=new QThread;LogThread->start();
+    auto &s=Configs::dataManager->settingsRepo;
+    s->language=qEnvironmentVariableIsSet("EN_CASE") ? 1 : 2;
+    s->disable_tray=true;
+    s->theme=qEnvironmentVariable("QA_THEME","Fusion");
+    s->font="Noto Sans CJK SC";s->font_size=10;
+    s->show_config_security=false;
+    GuiStartup::SetupIconTheme();GuiStartup::LoadTranslator();
+    API::defaultClient=new API::Client();
+    Engine::EngineHost::create(); // UI tests do not launch a core, proxy, tray or local server.
+    fixture();
+    auto *w=UI_InitMainWindow();
+    w->resize(1200,800);
+    w->show();w->activateWindow();w->refresh_status();w->UpdateDataView(true);
+    auto *view=w->findChild<QTableView*>("profilesTableView");
+    auto *tabs=w->findChild<QTabWidget*>("tabWidget");
+    require(view && tabs,"native main window / profiles / tabs");
+    if(view->model()->rowCount()) view->selectRow(0);
+    QTest::qWait(550);
+    auto shot=[&](const QString &name){
+        QTest::qWait(180);
+        QString path=output+"/"+name+".png";
+        fprintf(stderr,"Frame %d x %d\n",w->width(),w->height());
+        require(w->grab().save(path),name);
+    };
+    auto *quick=w->findChild<QTableView*>("deskTable");
+    auto *bar=w->findChild<QTabBar*>("deskGroups");
+    auto *name=w->findChild<QLabel*>("deskProfile");
+    auto *stats=w->findChild<QTabWidget*>("stats_widget");
+    require(quick && bar && name && stats,"OwnBox dashboard");
+    require(w->windowTitle().contains("OwnBox"),"window title contains OwnBox");
+    require(view->model()==quick->model() && view->selectionModel()==quick->selectionModel(),"one shared model and selection");
+    bool video=qEnvironmentVariableIsSet("VIDEO");
+    QTimer record;
+    QPointF cursor(865,320);
+    int frame=0,halo=0;
+    if(video){
+        QDir().mkpath(output+"/frames");
+        record.setTimerType(Qt::PreciseTimer);
+        QObject::connect(&record,&QTimer::timeout,[&]{
+            auto image=w->grab();
+            QPainter p(&image);
+            p.setRenderHint(QPainter::Antialiasing);
+            p.translate(cursor);
+            if(halo>0){
+                p.setPen(QPen(QColor(37,112,240,halo*31),2.4));
+                p.setBrush(QColor(77,150,252,halo*7));
+                p.drawEllipse(QPointF(0,0),22-halo*2,22-halo*2);
+                --halo;
+            }
+            p.setBrush(Qt::white);p.setPen(QPen(QColor(35,49,78),1.5));
+            p.drawPolygon(QPolygonF{{0,0},{1,19},{6,14},{10,22},{14,20},{10,12},{17,12}});
+            p.end();
+            if(!image.save(output+QString("/frames/%1.jpg").arg(++frame,5,10,QLatin1Char('0')),"jpg",97))std::_Exit(3);
+        });
+        record.start(50);
+    }
+    auto hold=[&](int ms){QTest::qWait(video ? ms : 160);};
+    auto click=[&](QWidget *target,QPoint pt=QPoint()){
+        require(target && target->isVisible() && target->isEnabled(),"click visible "+(target ? target->objectName() : QString()));
+        if(pt.isNull())pt=target->rect().center();
+        if(video){
+            const QPointF start=cursor, end=target->mapTo(w,pt);
+            for(int k=1;k<=12;k++) {
+                double t=k/12.;cursor=start+(end-start)*(t*t*(3-2*t));QTest::qWait(43);
+            }
+            QTest::mouseMove(target,pt);
+            QTest::qWait(70);
+            halo=7;
+        }
+        QTest::mousePress(target,Qt::LeftButton,Qt::NoModifier,pt);
+        if(video)QTest::qWait(100);
+        QTest::mouseRelease(target,Qt::LeftButton,Qt::NoModifier,pt);
+        QTest::qWait(200);
+    };
+    auto button=[&](const QString &n){return w->findChild<QPushButton*>(n);};
+    auto choose=[&](int row){
+        auto idx=quick->model()->index(row,ProfilesTableModel::ColName);
+        require(idx.isValid() && quick->viewport()->rect().intersects(quick->visualRect(idx)),"row visible");
+        click(quick->viewport(),quick->visualRect(idx).center());
+        require(view->selectionModel()->isRowSelected(row) && name->text().contains(idx.data().toString()),"selected row reflected on both pages");
+    };
+    if(qEnvironmentVariableIsSet("EMPTY_CASE")) {
+        require(!quick->model()->rowCount() && !quick->isVisible(),"empty database");
+        require(!button("deskPower")->isEnabled(),"connect disabled until a profile is available");
+        shot("empty");
+        bool opened=false;
+        QTimer::singleShot(250,w,[&] {
+            auto *dlg=qobject_cast<QDialog*>(QApplication::activeModalWidget());
+            require(dlg && dlg->isVisible(),"subscription dialog opens from empty state");
+            opened=dlg->grab().save(output+"/add-subscription.png");
+            dlg->reject();
+        });
+        click(button("deskFirstAction"));
+        require(opened && bar->count()==1 && !quick->model()->rowCount(),"cancel leaves database empty");
+    } else {
+        require(quick->model()->rowCount()==7 && bar->count()==4,"7 visible rows / 4 groups");
+        shot("home");
+        hold(1500);
+        choose(2);
+        hold(1150);
+        click(button("subs"));
+        require(w->findChildren<QFrame*>("subTile").size()==4 && w->findChildren<QProgressBar*>("quota").size()==3,"3 subscriptions and a local group");
+        shot("subscriptions");
+        hold(1800);
+        auto entries=w->findChildren<QPushButton*>("subView");
+        click(entries.at(1));
+        require(bar->currentIndex()==1 && tabs->currentIndex()==1 && quick->model()->rowCount()==12,"subscription to profiles");
+        hold(800);
+        choose(1);
+        hold(1000);
+        click(bar,bar->tabRect(0).center());
+        require(tabs->currentIndex()==0 && quick->model()->rowCount()==7,"group tabs stay in sync");
+        choose(1);
+        hold(700);
+        click(button("nodes"));
+        require(view->isVisible() && view->selectionModel()->isRowSelected(1),"native profiles preserve selection");
+        shot("profiles");
+        hold(1350);
+        click(button("home"));
+        click(button("deskFilter"));
+        auto *filter=qobject_cast<QLineEdit*>(QApplication::focusWidget());
+        if(!filter)filter=view->horizontalHeader()->findChildren<QLineEdit*>().value(2);
+        require(filter && filter->isVisible(),"name filter opens");
+        fprintf(stderr,"Filter %s\n",qPrintable(filter->accessibleName()));
+        filter->setText("日本");
+        QTest::qWait(480);
+        require(quick->model()->rowCount()==2,"name filter propagated to dashboard");
+        shot("filter");
+        hold(1150);
+        filter->clear();QTest::qWait(450);
+        require(quick->model()->rowCount()==7,"clear filter");
+        click(button("pulse"));
+        require(!view->isVisible() && stats->isVisible(),"monitor pane");
+        if(stats->count()>3) click(stats->tabBar(),stats->tabBar()->tabRect(3).center());
+        shot("monitor");
+        hold(1200);
+        click(button("home"));
+        choose(0);
+        hold(560);
+        click(button("deskTheme"));
+        require(s->theme=="QDarkStyle","dark theme stored");
+        shot("dark");hold(1850);
+        click(button("subs"));
+        shot("subscriptions-dark");hold(1250);
+        click(button("home"));
+        click(button("deskTheme"));
+        require(s->theme=="Fusion","light theme restored");
+        hold(1100);
+        record.stop();
+        fprintf(stderr,"%d frames\n",frame);
+        auto *about=w->findChild<QAction*>("actionAbout");
+        require(about && about->isEnabled(),"About action");
+        QTimer::singleShot(250,w,[&] {
+            for (auto *dialog : w->findChildren<QDialog*>()){
+                if(!dialog->isVisible() || !dialog->windowTitle().contains("OwnBox"))continue;
+                require(dialog->grab().save(output+"/about.png"),"OwnBox about dialog");
+                dialog->reject();
+                return;
+            }
+            require(false,"OwnBox about title");
+        });
+        about->trigger();QTest::qWait(430);
+        for(int i=0;i<2;i++){
+            click(button("pulse"));require(stats->isVisible() && stats->height()>350,"monitor full height");
+            click(button("nodes"));require(view->isVisible() && view->height()>350,"profiles full height");
+        }
+        click(button("home"));
+        w->resize(800,600);QTest::qWait(280);
+        shot("compact");
+        require(quick->isVisible() && !button("home")->icon().isNull(),"compact rail and table");
+        w->resize(1200,800);QTest::qWait(220);
+        require(!button("home")->text().isEmpty(),"navigation labels restored");
+    }
+    QDir::setCurrent(output);
+    tmp.remove();
+    std::_Exit(0);
+}

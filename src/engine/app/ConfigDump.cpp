@@ -312,7 +312,7 @@ namespace Engine {
         }
 #endif
         QCoreApplication app(argc, argv);
-        QCoreApplication::setApplicationName("Throne");
+        QCoreApplication::setApplicationName("OwnBox");
         Logging::EnableStdSink(Logging::Level::Info);
 
         QStringList arguments = QCoreApplication::arguments();
@@ -322,12 +322,12 @@ namespace Engine {
             return index >= 0 && index + 1 < arguments.size() && !arguments.at(index + 1).startsWith('-');
         };
         if (!hasValue(flagIndex) || !hasValue(appdataIndex)) {
-            PrintError("usage: Throne -dump-configs <outdir> -appdata <dir>   (<dir> should be a copy of a data directory)");
+            PrintError("usage: OwnBox -dump-configs <outdir> -appdata <dir>   (<dir> should be a copy of a data directory)");
             return ExitCode::Usage;
         }
         const QDir outDir(QDir::cleanPath(launchCwd.absoluteFilePath(arguments.at(flagIndex + 1))));
         const QString appdataPath = QDir::cleanPath(launchCwd.absoluteFilePath(arguments.at(appdataIndex + 1)));
-        if (const auto dbPath = QDir(appdataPath).absoluteFilePath("config/throne.db"); !QFileInfo(dbPath).isFile()) {
+        if (const auto dbPath = QDir(appdataPath).absoluteFilePath("config/ownbox.db"); !QFileInfo(dbPath).isFile()) {
             PrintError(QString("-dump-configs: no database at %1").arg(QDir::toNativeSeparators(dbPath)));
             return ExitCode::NoInput;
         }
@@ -350,9 +350,9 @@ namespace Engine {
                 if (!lock.errorString().isEmpty()) LOG_WARN(lock.errorString());
                 break;
         }
-        // A Throne older than the lock, or a failed lock, leaves the instance socket as the only sign of a live owner.
+        // A OwnBox older than the lock, or a failed lock, leaves the instance socket as the only sign of a live owner.
         if (InstanceServer::HandOff(Bootstrap::InstanceServerName(dataDir.wd), {})) {
-            PrintError(QString("-dump-configs: a running Throne owns %1").arg(dataDir.wd.absolutePath()));
+            PrintError(QString("-dump-configs: a running OwnBox owns %1").arg(dataDir.wd.absolutePath()));
             return ExitCode::DataDirOwned;
         }
 
@@ -363,7 +363,7 @@ namespace Engine {
         if (!RemovePreviousDump(outDir)) return ExitCode::CantCreate;
 
         QDir::setCurrent(dataDir.configDir);
-        Configs::initDB(QString(QDir::currentPath() + QDir::separator() + "throne.db").toStdString());
+        Configs::initDB(QString(QDir::currentPath() + QDir::separator() + "ownbox.db").toStdString());
         auto &settings = *Configs::dataManager->settingsRepo;
         settings.noSave = true;
         settings.flag_use_appdata = dataDir.useAppdata;

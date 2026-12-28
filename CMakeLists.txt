@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(Throne VERSION 0.1)
+project(OwnBox VERSION 0.1)
 
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 
@@ -578,7 +578,7 @@ set(PROJECT_SOURCES
         src/ui/setting/dialog_compound_test.cpp
         include/ui/setting/dialog_compound_test.h
 
-        res/Throne.qrc
+        res/OwnBox.qrc
         ${QV2RAY_RC}
         res/darkstyle.qrc
         res/theme/feiyangqingyun/qss.qrc
@@ -905,46 +905,63 @@ list(APPEND PROJECT_SOURCES ${ENGINE_SOURCES})
 # Windows only (cmake/windows/windows.cmake); empty elsewhere.
 list(APPEND PROJECT_SOURCES ${PLATFORM_HEADLESS_SOURCES})
 
+# Optional offline UI checks replace only the entry point in a separate build.
+option(OWNBOX_UI_TEST "Build an isolated Qt UI test driver instead of the desktop entry point" OFF)
+if (OWNBOX_UI_TEST)
+    find_package(Qt6 REQUIRED COMPONENTS Test)
+    list(REMOVE_ITEM PROJECT_SOURCES src/main.cpp)
+    list(APPEND PROJECT_SOURCES tests/desktop/ui_test.cpp)
+    set_source_files_properties(tests/desktop/ui_test.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+endif ()
+
 # Qt exe
-qt_add_executable(Throne
+qt_add_executable(OwnBox
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
 )
 
-option(THRONE_ENGINE_LINT "Check the engine/UI boundary on every build" ON)
-if (THRONE_ENGINE_LINT)
+if (OWNBOX_UI_TEST)
+    target_link_libraries(OwnBox PRIVATE Qt6::Test)
+endif ()
+
+# Keep UI additions outside the existing unity batches.
+target_sources(OwnBox PRIVATE src/ui/mainWindow/DesktopShell.cpp include/ui/mainWindow/DesktopShell.h)
+set_source_files_properties(src/ui/mainWindow/DesktopShell.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+
+option(OWNBOX_ENGINE_LINT "Check the engine/UI boundary on every build" ON)
+if (OWNBOX_ENGINE_LINT)
     add_custom_target(engine_boundary
             COMMAND ${CMAKE_COMMAND} -DROOT=${CMAKE_SOURCE_DIR} -P ${CMAKE_SOURCE_DIR}/cmake/EngineBoundary.cmake
             COMMENT "Checking the engine/UI boundary"
             VERBATIM)
-    add_dependencies(Throne engine_boundary)
+    add_dependencies(OwnBox engine_boundary)
 endif ()
 
 # Target
 
-set_property(TARGET Throne PROPERTY AUTOUIC ON)
-set_property(TARGET Throne PROPERTY AUTOMOC ON)
-set_property(TARGET Throne PROPERTY AUTORCC ON)
+set_property(TARGET OwnBox PROPERTY AUTOUIC ON)
+set_property(TARGET OwnBox PROPERTY AUTOMOC ON)
+set_property(TARGET OwnBox PROPERTY AUTORCC ON)
 
 
 # Target Source macOS
 
-set(MACOSX_ICON ${CMAKE_SOURCE_DIR}/res/Throne.icns)
+set(MACOSX_ICON ${CMAKE_SOURCE_DIR}/res/OwnBox.icns)
 if (APPLE)
-    target_sources(Throne PRIVATE ${MACOSX_ICON})
+    target_sources(OwnBox PRIVATE ${MACOSX_ICON})
 endif ()
 
-set_target_properties(Throne PROPERTIES
-        MACOSX_BUNDLE_ICON_FILE "Throne.icns"
+set_target_properties(OwnBox PROPERTIES
+        MACOSX_BUNDLE_ICON_FILE "OwnBox.icns"
         RESOURCE ${MACOSX_ICON}
         MACOSX_BUNDLE_INFO_PLIST ${CMAKE_SOURCE_DIR}/res/MacOSXBundleInfo.plist
-        MACOSX_BUNDLE_GUI_IDENTIFIER moe.Throne.macosx
+        MACOSX_BUNDLE_GUI_IDENTIFIER moe.OwnBox.macosx
         MACOSX_BUNDLE TRUE
         WIN32_EXECUTABLE TRUE
 )
 
 if (WIN32 AND MSVC)
-    set_target_properties(Throne PROPERTIES UNITY_BUILD ON)
+    set_target_properties(OwnBox PROPERTIES UNITY_BUILD ON)
 endif ()
 set_property(SOURCE "3rdparty/SQLiteCpp/src/sqlite3.c" PROPERTY SKIP_UNITY_BUILD_INCLUSION ON)
 set_property(SOURCE "3rdparty/monocypher/monocypher.c" PROPERTY SKIP_UNITY_BUILD_INCLUSION ON)
@@ -953,7 +970,7 @@ set_property(SOURCE src/ui/utils/ProfilesTableMotion.cpp src/ui/utils/MotionPref
              PROPERTY SKIP_UNITY_BUILD_INCLUSION ON)
 
 # Verified to link. OMIT_VIRTUALTABLE/VIEW/ANALYZE/CTE/WINDOWFUNC/DECLTYPE all break this build.
-target_compile_definitions(Throne PRIVATE
+target_compile_definitions(OwnBox PRIVATE
         SQLITE_DQS=0
         SQLITE_DEFAULT_MEMSTATUS=0
         SQLITE_DEFAULT_WAL_SYNCHRONOUS=1
@@ -987,20 +1004,20 @@ set(LUPDATE_OPTIONS
 )
 # lupdate sees only the target's include paths; without the repo root it cannot resolve EngineTr.h, and files the
 # MainWindowTr::tr strings under a MainWindowTr context instead of MainWindow.
-target_include_directories(Throne PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-qt_add_lupdate(Throne TS_FILES ${TS_FILES} OPTIONS ${LUPDATE_OPTIONS})
-qt_add_lrelease(Throne TS_FILES ${TS_FILES} QM_FILES_OUTPUT_VARIABLE QM_FILES)
+target_include_directories(OwnBox PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+qt_add_lupdate(OwnBox TS_FILES ${TS_FILES} OPTIONS ${LUPDATE_OPTIONS})
+qt_add_lrelease(OwnBox TS_FILES ${TS_FILES} QM_FILES_OUTPUT_VARIABLE QM_FILES)
 
 configure_file(res/translations/translations.qrc ${CMAKE_BINARY_DIR} COPYONLY)
-target_sources(Throne PRIVATE ${CMAKE_BINARY_DIR}/translations.qrc)
+target_sources(OwnBox PRIVATE ${CMAKE_BINARY_DIR}/translations.qrc)
 
 # Target Link
 
-target_link_libraries(Throne PRIVATE
+target_link_libraries(OwnBox PRIVATE
         Qt6::Widgets Qt6::Network ${QT_DBUS_LIBRARY}
         Threads::Threads
         ${NKR_EXTERNAL_TARGETS}
         ${PLATFORM_LIBRARIES}
 )
 
-qt_finalize_executable(Throne)
+qt_finalize_executable(OwnBox)

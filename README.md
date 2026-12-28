@@ -1,94 +1,49 @@
 <div align="center">
-
-<img src="res/public/Throne.png" width="128" alt="Throne logo">
-
-# Throne
-
-**Cross-platform Qt desktop proxy client, powered by [sing-box](https://github.com/SagerNet/sing-box)**
-
-[![Release](https://img.shields.io/github/v/release/throneproj/Throne?style=flat-square&label=release&color=2F80ED)](https://github.com/throneproj/Throne/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/throneproj/Throne/total?style=flat-square&logo=github&label=downloads)](https://github.com/throneproj/Throne/releases)
-[![Stars](https://img.shields.io/github/stars/throneproj/Throne?style=flat-square&logo=github&label=stars)](https://github.com/throneproj/Throne/stargazers)
-[![License](https://img.shields.io/github/license/throneproj/Throne?style=flat-square&color=6E7781)](LICENSE)
-[![Telegram](https://img.shields.io/badge/Telegram-@ThroneProj-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/ThroneProj)
-[![Sponsor](https://img.shields.io/badge/Sponsor-Throne-EA4AAA?style=flat-square&logo=githubsponsors&logoColor=white)](#supporting-throne)
-
+  <img src="res/public/OwnBox.png" width="86" alt="OwnBox">
+  <h1>OwnBox for Windows</h1>
+  <p>在一个窗口里选择节点、更新订阅、调整分流规则和查看连接状态。</p>
+  <p><strong>Windows x64 · 界面预览版</strong></p>
+  <p>
+    <a href="docs/ui/dark.png">深色模式</a> ·
+    <a href="docs/ui/subscriptions.png">订阅管理</a> ·
+    <a href="docs/verification.md">构建与测试</a> ·
+    <a href="CHANGELOG.md">更新记录</a>
+  </p>
 </div>
 
-Throne manages proxy profiles and subscriptions, routes traffic with rule-based routing profiles, and works either as a system proxy or in Tun mode. It also runs headless, as a service or in a container, controlled with [thronectl](https://github.com/throneproj/Throne-api): see [Headless Throne](https://throneproj.github.io/headless/).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/ui/dark.png">
+  <img alt="OwnBox 连接概览，按分组查看节点、出口 IP、速度与延迟" src="docs/ui/home.png" width="100%">
+</picture>
+
+## 从添加订阅到连接
+
+1. 打开 **OwnBox**，在[首次使用页面](docs/ui/empty.png)选择「添加订阅」，也可以从右上角导入已有配置。
+2. 在「连接概览」选择分组和节点。选中的节点会出现在顶部的连接卡片中。
+3. 按需选择系统代理或 TUN 模式，点击「连接」。在「运行监控」查看日志、连接和流量图。
+
+## 常用操作
+
+| 需要做什么 | 从哪里开始 |
+| --- | --- |
+| 按名称、协议或测试结果找节点 | [节点管理](docs/ui/profiles.png) → [筛选](docs/ui/filter.png) |
+| 查看流量余量、到期时间，单独更新订阅 | [订阅管理](docs/ui/subscriptions.png) → 更新订阅 |
+| 选择分流方案、管理路由规则 | 侧栏 → 路由策略 |
+| 排查连接情况、查看内存与 CPU 占用 | [运行监控](docs/ui/monitor.png) → 运行时统计 |
+| 切换日间和夜间主题 | 右上角的月亮或太阳 · [浅色](docs/ui/home.png) / [深色](docs/ui/dark.png) |
 
 <p align="center">
-  <img width="1002" height="788" alt="image" src="https://github.com/user-attachments/assets/60205ed1-94d4-421d-a4f7-c1abe4b03d91" />
+  <a href="docs/ui/subscriptions.png"><img src="docs/ui/subscriptions.png" alt="订阅管理" width="49%"></a>
+  <a href="docs/ui/monitor.png"><img src="docs/ui/monitor.png" alt="运行监控" width="49%"></a>
 </p>
 
-## Installation
+## 预览版说明
 
-Portable ZIPs and installers for every platform are on [GitHub Releases](https://github.com/throneproj/Throne/releases). The [installation guide](https://throneproj.github.io/get_started/installation/) covers the rest, including the Linux install script, the APT and RPM repositories, the AUR, the other package managers and building from source.
+当前仓库提供源码与[构建说明](docs/verification.md)。Windows x64 预览包已完成交叉编译和静态依赖检查，尚未签名，也未在 Windows 真机验证启动、TUN 或联网转发。截图采自 Linux 上运行的 Qt 桌面窗口，节点、延迟与流量均为示例数据。
 
-### macOS
-Apple platforms have a very strict security policy and since Throne does not have a signed certificate, you will have to remove the quarantine using `xattr -d com.apple.quarantine /path/to/throne.app`. Move `Throne.app` to `/Applications` before the first launch — the built-in privilege escalation opens `Terminal` to make the core setuid-root, and that step can fail while the app is still inside `~/Downloads`.
+使用预览包时，请完整解压至独立目录后运行 `OwnBox.exe`，保留同目录的 `OwnBoxCore.exe`、动态库和规则文件。已有同名应用时，请先备份配置。应用自更新暂时关闭，订阅和规则集仍可从各自的入口更新。
 
-The Homebrew cask (macOS 14.4 or newer, Apple Silicon and Intel) does both for you; update with `brew upgrade --cask throne`.
-```bash
-brew install --cask throneproj/tap/throne
-```
+## 开发与许可
 
-## Supported protocols
-
-- SOCKS
-- HTTP(S)
-- Shadowsocks
-- Trojan
-- VMess
-- VLESS
-- TUIC
-- Hysteria
-- Hysteria2
-- AnyTLS
-- Mieru
-- Snell
-- NaïveProxy
-- TrustTunnel
-- ShadowTLS
-- WireGuard
-- AmneziaWG
-- MASQUE (Cloudflare WARP)
-- MASQUE IP (RFC 9484 CONNECT-IP, e.g. 3x-ui)
-- SSH
-- DNSTT / VayDNS
-- MasterDNS
-- Xray VLESS (XHTTP/XDRIVE)
-- OpenVPN/OpenConnect
-- IKEv2
-- Custom Outbound (Both sing-box and Xray)
-- Custom Config (Both sing-box and Xray)
-- Chaining outbounds
-- Extra Core
-
-## Subscription Formats
-
-Various formats are supported, including share links, various JSON representation of sing-box configs, and v2rayN link format as well as limited support for Shadowsocks and Clash formats.
-
-Deep links are also supported, read the [documentation](https://throneproj.github.io/advanced/deeplinks/) for more information.
-
-## Supporting Throne
-
-If Throne is useful to you, you can support its development through [GitHub Sponsors](https://github.com/sponsors/Mahdi-zarei) or with a crypto donation to one of these addresses:
-
-| Coin | Network | Address |
-|:--|:--|:--|
-| **USDT** · **TRX** | TRON (TRC20) | `THR2gbWMaTZh8ACk3VYAAyNRVffvdTRikj` |
-| **USDT** · **USDC** | BNB Smart Chain (BEP20) · Ethereum (ERC20) | `0x7c2dF1867f5AaEE807a835fB3c55E4de4507888A` |
-| **XMR** | Monero | `4AYwwN8qMQCSUb3XfwzfrLNPMHfDme6U7CmNtQY4idCF8GtHHLG68VA3iZK867ypuKFr8J7CjXiJ96eFUA2T6aLVRUbgY3A` |
-
-## Credits
-
-- [SagerNet/sing-box](https://github.com/SagerNet/sing-box)
-- [XTLS/Xray-core](https://github.com/xtls/xray-core)
-- [Qv2ray](https://github.com/Qv2ray/Qv2ray)
-- [Qt](https://www.qt.io/)
-- [simple-protobuf](https://github.com/tonda-kriz/simple-protobuf)
-- [fkYAML](https://github.com/fktn-k/fkYAML)
-- [quirc](https://github.com/dlbeer/quirc)
-- [srombauts/sqlitecpp](https://github.com/srombauts/sqlitecpp)
-- Service logos: [Simple Icons](https://github.com/simple-icons/simple-icons), [theSVG](https://github.com/glincker/thesvg) and [selfh.st/icons](https://github.com/selfhst/icons) (CC BY 4.0)
+- [桌面界面](src/ui/mainWindow/DesktopShell.cpp) · [内核源码](core) · [界面测试](tests/desktop/ui_test.cpp) · [问题反馈指南](docs/feedback.md)
+- OwnBox 基于 [Throne 1.4.7](https://github.com/throneproj/Throne/tree/1.4.7) 开发，采用 [GNU GPL v3](LICENSE) 许可。上游贡献、依赖和兼容性说明见[项目致谢](docs/credits.md)。

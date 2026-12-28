@@ -1,4 +1,5 @@
 #include "include/ui/mainwindow.h"
+#include "include/ui/mainWindow/DesktopShell.h"
 
 #include <QApplication>
 #include <QCursor>
@@ -123,7 +124,7 @@ void MainWindow::hideEvent(QHideEvent *event) {
 
 void MainWindow::syncConnectionViewState() {
     const bool inView = isVisible() && !isMinimized()
-        && ui->stats_widget->currentWidget() == ui->connections_tab;
+        && ui->stats_widget->isVisible() && ui->stats_widget->currentWidget() == ui->connections_tab;
     Stats::connection_lister->SetInView(inView);
     if (!inView) ProcessIcon::DropCachedPixmaps();
 }
@@ -296,6 +297,7 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event) {
 }
 
 void MainWindow::start_select_mode(QObject *context, const std::function<void(int)> &callback) {
+    if (desktop) desktop->showProfiles();
     select_mode = true;
     if (shortcut_select_cancel == nullptr) {
         shortcut_select_cancel = new QShortcut(QKeySequence(Qt::Key_Escape), this);

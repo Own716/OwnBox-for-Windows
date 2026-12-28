@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"ThroneCore/gen"
-	"ThroneCore/internal/boxmain"
-	"ThroneCore/internal/proclist"
-	"ThroneCore/internal/routetest"
+	"OwnBoxCore/gen"
+	"OwnBoxCore/internal/boxmain"
+	"OwnBoxCore/internal/proclist"
+	"OwnBoxCore/internal/routetest"
 
 	"github.com/sagernet/sing-box/option"
 )

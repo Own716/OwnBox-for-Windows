@@ -1,69 +1,25 @@
-name: Routing Issue
-description: "Report routing issue"
+name: 路由与连接问题
+description: 反馈 OwnBox 节点连接、系统代理、TUN 或分流规则异常
 body:
-  - type: dropdown
-    attributes:
-      label: Operating system
-      description: Operating system type
-      options:
-        - Windows
-        - Linux
-        - macOS
-    validations:
-      required: true
   - type: input
     attributes:
-      label: System version
-      description: Please provide the operating system version
+      label: OwnBox 版本与 Windows 版本
     validations:
       required: true
   - type: dropdown
     attributes:
-      label: Installation type
-      description: Please provide the Throne installation type
+      label: 网络模式
+      multiple: true
       options:
-        - zip
-        - exe
-        - deb
-        - package manager
-    validations:
-      required: true
-  - type: input
-    attributes:
-      label: Version
-      description: Throne version.
+        - 系统代理
+        - TUN
+        - 手动代理
+        - 其他
     validations:
       required: true
   - type: textarea
     attributes:
-      label: Description
-      description: Please provide a detailed description of the error.
-    validations:
-      required: true
-  - type: textarea
-    attributes:
-      label: Routing profile
-      description: |-
-        Please provide the routing profile.
-        Get routing profile by `Routing Settings - Route - <Profile name> - Export`.
-      render: shell
-    validations:
-      required: true
-  - type: dropdown
-    attributes:
-      label: Default outbound
-      description: Default outbound of the routing profile.
-      options:
-        - direct
-        - proxy
-    validations:
-      required: true
-  - type: textarea
-    attributes:
-      label: URL list
-      description: |-
-        Please provide URL list for testing.
-        Format: `<URL> - <direct or proxy>`
-      render: shell
+      label: 重现步骤、预期路由与实际结果
+      description: 只需描述规则及匹配情况，切勿公开完整配置、真实服务器地址或订阅链接。
     validations:
       required: true

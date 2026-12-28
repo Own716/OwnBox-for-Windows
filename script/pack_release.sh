@@ -17,7 +17,7 @@ mkdir -p "$WORK/logs" "$DEPLOY"
 untar() {
     local glob="$1"
     shift
-    find download-artifact \( -path "*/Throne-*-$glob/artifacts.tgz" -o -path download-artifact/artifacts.tgz \) \
+    find download-artifact \( -path "*/OwnBox-*-$glob/artifacts.tgz" -o -path download-artifact/artifacts.tgz \) \
         -not -path '*-Common-*' -print0 |
         xargs -0 -r -I{} -P "$JOBS" tar xzf {} "$@"
 }
@@ -36,28 +36,28 @@ build_installer() {
         "/DAppVersionPatch=${parts[2]:-0}" \
         "/DAppVersionBuild=${parts[3]:-0}" \
         "/O$(cygpath -w "$DEPLOY")" \
-        "/FThrone-$TAG-windows-universal-installer" \
+        "/FOwnBox-$TAG-windows-universal-installer" \
         "$(cygpath -w "$ROOT/script/windows_installer.iss")"
 }
 
-# Hard links give the archive its Throne/ root without moving a dir other tasks still read.
+# Hard links give the archive its OwnBox/ root without moving a dir other tasks still read.
 zip_dir() {
     mkdir -p "$WORK/$2"
-    cp -al "$DEPLOY/$1" "$WORK/$2/Throne"
+    cp -al "$DEPLOY/$1" "$WORK/$2/OwnBox"
     cd "$WORK/$2"
     if command -v zip >/dev/null; then
-        zip -q -r "$DEPLOY/Throne-$TAG-$2.zip" Throne
+        zip -q -r "$DEPLOY/OwnBox-$TAG-$2.zip" OwnBox
     else
         # Windows runners ship 7-Zip but not Info-ZIP.
-        7z a -tzip -mx=5 -bd -bso0 "$DEPLOY/Throne-$TAG-$2.zip" Throne
+        7z a -tzip -mx=5 -bd -bso0 "$DEPLOY/OwnBox-$TAG-$2.zip" OwnBox
     fi
 }
 
 zip_app() {
-    mkdir -p "$WORK/$2/Throne"
-    mv "$DEPLOY/$1/Throne.app" "$WORK/$2/Throne/"
+    mkdir -p "$WORK/$2/OwnBox"
+    mv "$DEPLOY/$1/OwnBox.app" "$WORK/$2/OwnBox/"
     cd "$WORK/$2"
-    zip -q --symlinks -r "$DEPLOY/Throne-$TAG-$2.zip" Throne
+    zip -q --symlinks -r "$DEPLOY/OwnBox-$TAG-$2.zip" OwnBox
 }
 
 zip_debug() {
@@ -100,8 +100,8 @@ windows)
     ;;
 linux-amd64 | linux-arm64)
     arch="${TARGET#linux-}"
-    untar "linux-$arch" --exclude=Throne.debug
-    # The zip and the packages carry thronectl next to Throne; the packages link it into /usr/bin.
+    untar "linux-$arch" --exclude=OwnBox.debug
+    # The zip and the packages carry thronectl next to OwnBox; the packages link it into /usr/bin.
     install -m 0755 "${THRONECTL:?set THRONECTL to a linux/$arch thronectl}" "$DEPLOY/linux-$arch/thronectl"
     TASKS=(
         "deb-$arch pack_deb $arch"
@@ -110,7 +110,7 @@ linux-amd64 | linux-arm64)
     )
     ;;
 macos)
-    untar 'darwin*' --exclude=Throne.dSYM
+    untar 'darwin*' --exclude=OwnBox.dSYM
     TASKS=(
         "zip-macos-arm64 zip_app darwin-arm64 macos-arm64"
         "zip-macos-amd64 zip_app darwin-amd64 macos-amd64"
@@ -118,20 +118,20 @@ macos)
     )
     ;;
 debug)
-    untar linux-amd64 --wildcards '*/Throne.debug'
-    untar linux-arm64 --wildcards '*/Throne.debug'
-    untar 'windows*' --wildcards '*/Throne.pdb'
-    untar 'darwin*' --wildcards '*/Throne.dSYM/*'
+    untar linux-amd64 --wildcards '*/OwnBox.debug'
+    untar linux-arm64 --wildcards '*/OwnBox.debug'
+    untar 'windows*' --wildcards '*/OwnBox.pdb'
+    untar 'darwin*' --wildcards '*/OwnBox.dSYM/*'
     cd "$DEPLOY"
     mkdir -p debug
-    mv linux-amd64/Throne.debug "debug/Throne-$TAG-linux-amd64.debug"
-    mv linux-arm64/Throne.debug "debug/Throne-$TAG-linux-arm64.debug"
+    mv linux-amd64/OwnBox.debug "debug/OwnBox-$TAG-linux-amd64.debug"
+    mv linux-arm64/OwnBox.debug "debug/OwnBox-$TAG-linux-arm64.debug"
     for dir in windows-amd64 windows-arm64 windowslegacy-386 windowslegacy-amd64; do
-        mv "$dir/Throne.pdb" "debug/Throne-$TAG-$dir.pdb"
+        mv "$dir/OwnBox.pdb" "debug/OwnBox-$TAG-$dir.pdb"
     done
-    mv darwin-arm64/Throne.dSYM "debug/Throne-$TAG-macos-arm64.dSYM"
-    mv darwin-amd64/Throne.dSYM "debug/Throne-$TAG-macos-amd64.dSYM"
-    mv darwinlegacy-amd64/Throne.dSYM "debug/Throne-$TAG-macoslegacy-amd64.dSYM"
+    mv darwin-arm64/OwnBox.dSYM "debug/OwnBox-$TAG-macos-arm64.dSYM"
+    mv darwin-amd64/OwnBox.dSYM "debug/OwnBox-$TAG-macos-amd64.dSYM"
+    mv darwinlegacy-amd64/OwnBox.dSYM "debug/OwnBox-$TAG-macoslegacy-amd64.dSYM"
     TASKS=("debug-symbols zip_debug")
     ;;
 *)

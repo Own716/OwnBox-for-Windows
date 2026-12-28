@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"ThroneCore/internal/vpnauth"
+	"OwnBoxCore/internal/vpnauth"
 
 	E "github.com/sagernet/sing/common/exceptions"
 )

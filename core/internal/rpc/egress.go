@@ -9,9 +9,9 @@ import (
 	"sync/atomic"
 	"syscall"
 
-	"ThroneCore/gen"
-	"ThroneCore/internal/netmon"
-	"ThroneCore/internal/scan"
+	"OwnBoxCore/gen"
+	"OwnBoxCore/internal/netmon"
+	"OwnBoxCore/internal/scan"
 
 	"github.com/sagernet/sing-box/option"
 	tun "github.com/sagernet/sing-tun"

@@ -1,4 +1,5 @@
 #include "include/ui/mainwindow.h"
+#include "include/ui/mainWindow/DesktopShell.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -706,6 +707,7 @@ void MainWindow::show_running_profile() {
 }
 
 void MainWindow::show_profile(int profileId) {
+    if (desktop) desktop->showProfiles();
     const auto stored = Configs::dataManager->profilesRepo->GetProfile(profileId);
     if (stored == nullptr) return;
     const int gid = stored->gid;

@@ -1,4 +1,4 @@
-module ThroneCore
+module OwnBoxCore
 
 go 1.27
 

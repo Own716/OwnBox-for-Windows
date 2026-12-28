@@ -1,0 +1,12 @@
+lupdate took 0.9 s
+lupdate: src/ui/setting/route/RouteEditorCommon.cpp:354: Class 'RouteEditor' lacks Q_OBJECT macro
+lupdate: 3rdparty/simple-protobuf/benchmark/nanobench.h:2139: Ignoring definition of undeclared qualified class
+lupdate: 3rdparty/simple-protobuf/benchmark/nanobench.h:2139: Ignoring definition of undeclared qualified class
+
+zh_CN: 0 missing, 0 stale
+
+ru_RU: 0 missing, 0 stale
+
+fa_IR: 2416 missing (not an error), 0 stale
+
+ar_SA: 195 missing (not an error), 0 stale

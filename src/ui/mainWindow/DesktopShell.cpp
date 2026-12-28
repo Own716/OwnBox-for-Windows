@@ -1,0 +1,940 @@
+#include "include/ui/mainWindow/DesktopShell.h"
+#include "include/ui/mainwindow.h"
+#include "include/ui/app/GuiStartup.h"
+#include "include/ui/setting/ThemeManager.hpp"
+#include "include/ui/widget/DataView.hpp"
+#include "include/ui/widget/StartStopButton.hpp"
+#include "include/database/GroupsRepo.h"
+#include "include/database/ProfilesRepo.h"
+#include "include/engine/EngineEvents.h"
+#include "include/engine/EditLocks.h"
+#include "include/engine/services/SettingsService.h"
+#include "NkrVersion.h"
+
+#include <QAbstractButton>
+#include <QApplication>
+#include <QButtonGroup>
+#include <QDateTime>
+#include <QHeaderView>
+#include <QLabel>
+#include <QMenu>
+#include <QMessageBox>
+#include <QPainter>
+#include <QPainterPath>
+#include <QProgressBar>
+#include <QPushButton>
+#include <QScrollArea>
+#include <QScrollBar>
+#include <QSignalBlocker>
+#include <QStackedWidget>
+#include <QStyledItemDelegate>
+#include <QTabBar>
+#include <QTableView>
+#include <QVBoxLayout>
+
+namespace {
+using Model = ProfilesTableModel;
+QString text(const char *en, const char *zh) {
+    return QString::fromUtf8(GuiStartup::TranslationLocale().startsWith("zh") ? zh : en);
+}
+
+QLabel *label(const QString &value, const char *role) {
+    auto *l = new QLabel(value);
+    l->setTextFormat(Qt::PlainText);
+    l->setProperty("ink", role);
+    return l;
+}
+
+QPushButton *button(const QString &caption, const char *name, const char *kind, const char *glyph = "") {
+    auto *b = new QPushButton(caption);
+    b->setObjectName(name);
+    b->setProperty("kind",kind);
+    b->setProperty("glyph",glyph);
+    b->setAutoDefault(false);
+    b->setCursor(Qt::PointingHandCursor);
+    b->setIconSize(QSize(18,18));
+    return b;
+}
+
+QFrame *card(const char *name) {
+    auto *f = new QFrame;
+    f->setObjectName(name);
+    f->setProperty("tile", true);
+    return f;
+}
+
+// Draw small monochrome controls at the device's pixel ratio.
+QIcon symbol(const QString &name, QColor color, QColor on) {
+    auto draw = [&](QColor c) {
+        QPixmap pix(72,72);
+        pix.fill(Qt::transparent);
+        QPainter p(&pix);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.scale(3,3);
+        p.setPen(QPen(c,1.85,Qt::SolidLine,Qt::RoundCap,Qt::RoundJoin));
+        auto line=[&](std::initializer_list<QPointF> pts) { p.drawPolyline(pts.begin(),int(pts.size())); };
+        auto circle=[&](int x,int y,int r) { p.drawEllipse(QPoint(x,y),r,r); };
+        if (name=="home") {
+            for (int x : {3,14}) for (int y : {3,14}) p.drawRoundedRect(QRectF(x,y,7,7),1.8,1.8);
+        } else if (name=="nodes") {
+            for(int y : {3,14}) { p.drawRoundedRect(QRectF(2.5,y,19,7),2,2); line({{6.5,y+3.5},{7.3,y+3.5}}); }
+        } else if (name=="subs") {
+            line({{2,7},{12,2},{22,7},{12,12},{2,7}});
+            for (int y : {12,17}) line({{2,qreal(y)},{12,y+5.},{22,qreal(y)}});
+        } else if (name=="pulse") {
+            line({{2,12},{7,12},{10,3},{14,21},{17,12},{22,12}});
+        } else if (name=="route") {
+            circle(5,5,2.6); circle(19,19,2.6);
+            QPainterPath path; path.moveTo(7.5,5);path.lineTo(16,5);
+            path.cubicTo(21,5,21,12,16,12);path.lineTo(8,12);path.cubicTo(3,12,3,19,8,19);path.lineTo(16.5,19);p.drawPath(path);
+        } else if (name=="tools") {
+            QPainterPath path;path.moveTo(21,7);path.lineTo(16,10);path.lineTo(13.8,7.4);path.lineTo(17,2.9);
+            path.cubicTo(12.5,2,9,4,9.9,10.7);path.lineTo(3,17.6);path.cubicTo(.8,20.9,4.4,23.3,6.5,21);
+            path.lineTo(13.5,14);path.cubicTo(18,15,22,12,21,7);p.drawPath(path);
+        } else if (name=="settings") {
+            for(int x : {5,12,19}) { const int y=x==12?15:9; p.drawLine(x,3,x,y-2); p.drawLine(x,y+2,x,21); circle(x,y,2); }
+        } else if (name=="more") {
+            p.setBrush(c);for(int x : {5,12,19}) circle(x,12,1);
+        } else if (name=="moon") {
+            QPainterPath path;path.moveTo(10,2.6);path.cubicTo(6,11,13,18,21.5,14.1);
+            path.cubicTo(20,23.3,6,24.7,3,14);path.cubicTo(1.5,9,5,3.6,10,2.6);p.drawPath(path);
+        } else if (name=="sun") {
+            circle(12,12,4);p.translate(12,12); for(int k=0;k<8;++k){p.drawLine(0,8,0,10);p.rotate(45);}
+        } else if (name=="add") {
+            line({{4,12},{20,12}});line({{12,4},{12,20}});
+        } else if (name=="sync") {
+            p.drawArc(QRectF(3,3,18,18),25*16,134*16);p.drawArc(QRectF(3,3,18,18),205*16,134*16);
+            line({{20.5,3},{20.5,8.5},{15,8.5}});line({{3.5,21},{3.5,15.5},{9,15.5}});
+        } else if (name=="power") {
+            p.drawArc(QRectF(3.5,4,17,17),126*16,288*16);line({{12,2.2},{12,11}});
+        } else if(name=="filter") {
+            line({{2,4},{22,4},{14,13},{14,19},{10,21},{10,13},{2,4}});
+        } else if(name=="speed") {
+            p.drawArc(QRectF(2,4,20,20),-25*16,230*16); line({{3,18},{21,18}});line({{12,14},{17,9}});
+        } else if(name=="folder") {
+            line({{2,6},{4,4},{10,4},{12,7},{20,7},{22,9},{22,18},{20,20},{4,20},{2,18},{2,6}});
+        } else if(name=="arrow") {
+            line({{5,12},{19,12}});line({{13,6},{19,12},{13,18}});
+        }
+        p.end(); pix.setDevicePixelRatio(3);
+        return pix;
+    };
+    QIcon icon;
+    icon.addPixmap(draw(color),QIcon::Normal,QIcon::Off);
+    icon.addPixmap(draw(on),QIcon::Normal,QIcon::On);
+    return icon;
+}
+
+class ModeToggle final : public QPushButton {
+public:
+    explicit ModeToggle(QCheckBox *source) : original(source) {
+        setText(source->text());
+        setAccessibleName(text());
+        setCheckable(true);
+        setCursor(Qt::PointingHandCursor);
+        setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed);
+        connect(original,&QAbstractButton::toggled,this,&QAbstractButton::setChecked);
+        connect(this,&QAbstractButton::clicked,this,[this] {
+            original->click();
+            setChecked(original->isChecked());
+        });
+    }
+    QSize sizeHint() const override { return {fontMetrics().horizontalAdvance(text())+62,38}; }
+    void paintEvent(QPaintEvent *) override {
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+        auto dark=property("night").toBool();
+        p.setPen(dark ? QColor("#e3eafa") : QColor("#28374d"));
+        p.drawText(rect().adjusted(0,0,-50,0),Qt::AlignLeft|Qt::AlignVCenter,text());
+        const QRectF track(width()-40,(height()-22)*0.5,40,22);
+        p.setPen(Qt::NoPen);
+        p.setBrush(isChecked() ? QColor("#3877f5") : QColor(dark ? "#485571" : "#c6cede"));
+        p.drawRoundedRect(track,11,11);
+        p.setBrush(Qt::white);
+        p.drawEllipse(track.center()+QPointF(isChecked()?9:-9,0),8,8);
+        if (hasFocus()) {
+            p.setPen(QPen(QColor("#4785fc"),1.5));p.setBrush(Qt::NoBrush);
+            p.drawLine(0,height()-1,width(),height()-1);
+        }
+    }
+private:
+    QCheckBox *original;
+};
+
+// Painted at the actual card size. The landscape stays behind the controls.
+class Panorama final : public QWidget {
+    void paintEvent(QPaintEvent *) override {
+        const bool night=property("night").toBool();
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.fillRect(rect(),QColor(night?"#101724":"#f4f7fc"));
+        QPainterPath mask;
+        mask.addRoundedRect(QRectF(rect()),18,18);
+        p.setClipPath(mask);
+        const auto shade=[night](const char *day,const char *dusk){return QColor(night?dusk:day);};
+        const QColor base=shade("#eef5ff","#192a49");
+        p.fillRect(rect(),base);
+        const qreal h=height();
+        const qreal w=qMin(width()*0.86,h*2.72);
+        p.translate(width()-w,0);
+        p.scale(w/540,h/220);
+        QLinearGradient sky(0,0,0,206);
+        sky.setColorAt(0,shade("#94c6f8","#132854"));
+        sky.setColorAt(0.72,shade("#e4f5ff","#5168a3"));
+        sky.setColorAt(1,shade("#f3faff","#1b345c"));
+        p.fillRect(QRectF(0,0,540,220),sky);
+        p.setPen(Qt::NoPen);
+        QRadialGradient glow(408,62,86);
+        glow.setColorAt(0,QColor(255,249,217,night?80:220));
+        glow.setColorAt(1,QColor(255,249,235,0));
+        p.setBrush(glow);
+        p.drawEllipse(QPointF(408,62),86,86);
+        p.setBrush(shade("#fffdec","#e0f1ff"));
+        p.drawEllipse(QPointF(408,62),24,24);
+        if (night) {
+            p.setBrush(QColor("#223968"));
+            p.drawEllipse(QPointF(418,54),20,20);
+            p.setBrush(QColor(224,245,255,180));
+            for (int i=0;i<38;++i) {
+                qreal x=173+(i*83)%361,y=8+((i*59+7*i*i)%95);
+                if (qAbs(x-408)>30) p.drawEllipse(QPointF(x,y),0.65+(i%5==0)*0.7,0.65+(i%5==0)*0.7);
+            }
+        } else {
+            p.setBrush(QColor(255,255,255,105));
+            for(const auto center : {QPointF(316,52),QPointF(513,83),QPointF(239,86)}) {
+                QPainterPath cloud;
+                cloud.moveTo(-60,0);cloud.cubicTo(-46,-2,-37,0,-25,-4);
+                cloud.cubicTo(-16,-11,-11,-9,-5,-9);cloud.cubicTo(10,-23,24,-8,30,-6);
+                cloud.cubicTo(38,-6,44,-1,67,0);cloud.closeSubpath();
+                p.drawPath(cloud.translated(center));
+            }
+        }
+        auto ridge=[&](std::initializer_list<QPointF> pts,const QColor &top,const QColor &bottom){
+            QPainterPath path;
+            path.moveTo(0,222);
+            for(auto pt:pts)path.lineTo(pt);
+            path.lineTo(541,222);path.closeSubpath();
+            QLinearGradient fill(0,path.boundingRect().top(),0,223);
+            fill.setColorAt(0,top);fill.setColorAt(1,bottom);
+            p.fillPath(path,fill);
+        };
+        ridge({{0,136},{120,120},{154,127},{192,100},{225,105},{262,72},{282,81},{301,104},
+               {317,94},{356,125},{391,100},{416,110},{446,79},{463,88},{508,51},{524,71},{541,62}},
+              shade("#91b7ed","#3e5996"),shade("#daeaff","#6f8bc8"));
+        ridge({{0,154},{125,110},{174,143},{210,112},{233,119},{265,105},{280,109},{319,75},
+               {333,81},{350,62},{369,79},{377,80},{384,91},{402,98},{422,120},{455,113},{507,91},{542,103}},
+              shade("#588fe3","#405da0"),shade("#cbe9f9","#92a4d2"));
+        p.setBrush(shade("#f4fbff","#9ab6e6"));
+        p.drawPolygon(QPolygonF{{276,111},{319,75},{333,81},{350,62},{369,79},{377,80},{384,91},
+                                {400,97},{375,90},{366,83},{368,95},{349,70},{345,88},{338,82},
+                                {325,98},{322,89},{305,104},{311,91}});
+        p.setBrush(shade("#afcff2","#6482bb"));
+        p.drawPolygon(QPolygonF{{350,62},{347,81},{342,89},{348,99},{313,139},{329,96},{337,84}});
+        p.drawPolygon(QPolygonF{{349,70},{364,90},{363,99},{382,118},{364,104}});
+        ridge({{0,145},{105,118},{130,128},{149,122},{187,138},{213,123},{240,134},{275,121},
+               {301,133},{319,125},{353,153},{380,132},{398,130},{435,103},{446,108},{472,90},{507,116},{541,98}},
+              shade("#5793df","#2e508d"),shade("#a9d1f9","#536da9"));
+        ridge({{0,139},{130,156},{160,140},{193,161},{225,153},{275,138},{319,156},
+               {340,151},{376,163},{400,151},{418,147},{474,110},{495,124},{541,97}},
+              shade("#3276d6","#25437d"),shade("#83b6f5","#5371a4"));
+        ridge({{0,176},{114,147},{155,159},{175,153},{198,166},{241,171},{279,158},{310,173},
+               {366,185},{412,167},{455,161},{474,150},{512,134},{541,122}},
+              shade("#235bc2","#162e62"),shade("#7cb0f3","#355591"));
+        ridge({{0,197},{140,173},{168,183},{230,175},{300,202},{350,214},{420,189},{457,184},
+               {483,165},{505,165},{541,145}},shade("#1f54b1","#0e2045"),shade("#488aeb","#1d396e"));
+        // A few silhouettes give the nearest ridge a scale reference.
+        p.setBrush(shade("#1f55b0","#102348"));
+        for(int i=0;i<34;++i){
+            const qreal x=426+3.5*i,y=194-(x-426)*0.395;
+            const qreal t=6+(i*i*13)%12;
+            p.drawPolygon(QPolygonF{{x-3,y},{x,y-t},{x+3,y}});
+        }
+        QLinearGradient fade(8,0,295,0);
+        fade.setColorAt(0,base);auto veil=base;veil.setAlpha(224);fade.setColorAt(.23,veil);
+        veil.setAlpha(0);fade.setColorAt(1,veil);p.fillRect(QRectF(-1,0,541,220),fade);
+        p.setPen(QPen(shade("#4c76b3","#d5e5ff"),1.4,Qt::SolidLine,Qt::RoundCap));
+        for(QPointF v:{QPointF(302,32),QPointF(284,40),QPointF(318,39)}){
+            QPainterPath b;b.moveTo(-5,-2);b.quadTo(-1,-2,0,1);b.quadTo(2,-2,5,-2);p.drawPath(b.translated(v));
+        }
+    }
+};
+
+class NodeDelegate final : public QStyledItemDelegate {
+public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+    void paint(QPainter *p,const QStyleOptionViewItem &o,const QModelIndex &idx) const override {
+        p->save();
+        p->setRenderHint(QPainter::Antialiasing);
+        p->setClipRect(o.rect);
+        const bool dark=o.widget->property("night").toBool();
+        auto ink=[dark](const char *a,const char *b){return QColor(dark?b:a);};
+        const bool selected=o.state.testFlag(QStyle::State_Selected);
+        const bool first=idx.column()==Model::ColName;
+        const QColor blue=ink("#275fd7","#8bb5ff");
+        if(selected) p->fillRect(o.rect,ink("#eff5ff","#213859"));
+        else if(o.state & QStyle::State_MouseOver)p->fillRect(o.rect,ink("#f7faff","#24324a"));
+        p->fillRect(o.rect.x(),o.rect.bottom(),o.rect.width(),1,ink("#eff2f7","#29384e"));
+        auto value=idx.data().toString();
+        QRect area=o.rect.adjusted(12,0,-8,0);
+        QColor fg=ink("#455571","#c0cee4");
+        QFont f=o.font;
+        if(first) {
+            fg=selected?blue:ink("#172944","#ebf1fb");
+            f.setWeight(QFont::DemiBold);
+            if (value.isEmpty()) value=idx.siblingAtColumn(Model::ColAddress).data().toString();
+            const QPointF ctr(o.rect.left()+21,o.rect.center().y()+0.5);
+            p->setPen(QPen(selected?blue:ink("#bbc7da","#61728b"),1.5));
+            p->setBrush(Qt::NoBrush);
+            p->drawEllipse(ctr,6.5,6.5);
+            if(selected) { p->setPen(Qt::NoPen);p->setBrush(blue);p->drawEllipse(ctr,3.6,3.6); }
+            area.setLeft(o.rect.left()+42);
+        } else if(idx.column()==Model::ColLatency && !value.isEmpty()) {
+            const QColor latency=idx.data(Qt::ForegroundRole).value<QColor>();
+            fg=latency.isValid()?latency:fg;
+            f.setWeight(QFont::DemiBold);
+            p->setPen(Qt::NoPen);p->setBrush(fg);
+            p->drawEllipse(QPointF(area.left()+4,area.center().y()+0.5),3,3);
+            area.adjust(15,0,0,0);
+        } else if(idx.column()==Model::ColType) {
+            f.setPixelSize(qMax(11,o.fontMetrics.height()*3/5));
+            f.setWeight(QFont::Medium);
+            p->setPen(Qt::NoPen);p->setBrush(ink("#eef2f8","#304158"));
+            int chip=qMin(area.width(),QFontMetrics(f).horizontalAdvance(value)+16);
+            p->drawRoundedRect(QRectF(area.left(),area.center().y()-11,chip,23),6,6);
+            area.adjust(8,0,-6,0);
+        }
+        if(value.trimmed().isEmpty())value=QStringLiteral("—");
+        p->setFont(f);p->setPen(fg);
+        p->drawText(area,Qt::AlignLeft|Qt::AlignVCenter,QFontMetrics(f).elidedText(value,Qt::ElideRight,area.width()));
+        p->restore();
+    }
+};
+} // namespace
+
+DesktopShell::DesktopShell(MainWindow *window, Ui::MainWindow *widgets)
+    : QWidget(window),host(window),ui(widgets) {
+    setObjectName("desktop");
+    auto *classic=host->takeCentralWidget();
+    // Keep the original actions, hotkeys and signal connections alive. Only one
+    // copy of the navigation, mode switches and progress panel is displayed.
+    auto *commands=new QWidget(classic);
+    commands->hide();
+    classic->layout()->removeItem(ui->horizontalLayout_2);
+    commands->setLayout(ui->horizontalLayout_2);
+    auto *root=new QHBoxLayout(this);
+    root->setContentsMargins(0,0,0,0);
+    root->setSpacing(0);
+    buildRail();
+    root->addWidget(rail);
+    body=new QVBoxLayout;
+    root->addLayout(body,1);
+    auto *top=new QHBoxLayout;
+    top->setSpacing(10);
+    heading=label({},"heading");
+    top->addWidget(heading);
+    top->addStretch();
+    theme=button({},"deskTheme","tool","moon");
+    theme->setFixedWidth(38);
+    top->addWidget(theme);
+    connect(theme,&QPushButton::clicked,this,[this] {
+        if(Engine::IsBeingEdited(Engine::EditTarget::Settings)) {
+            QMessageBox::information(host,ui->menu_basic_settings->text(),
+                text("Close the settings window to switch the theme.","请先关闭设置窗口，再切换主题。"));
+            return;
+        }
+        const auto error=Engine::SettingsService::Update([this](Configs::SettingsValues &values) {
+            values.theme=dark ? "Fusion" : "QDarkStyle";
+        },{.interactive=true});
+        if(error) QMessageBox::warning(host,ui->menu_basic_settings->text(),error->message);
+        else themeManager()->ApplyTheme(Configs::dataManager->settingsRepo->theme);
+    });
+    manage=button(text("Manage groups","管理分组"),"deskManage","tool","folder");
+    top->addWidget(manage);
+    connect(manage,&QPushButton::clicked,this,[this] {
+        if(page==Profiles) ui->menuTesting->popup(manage->mapToGlobal(QPoint(0,manage->height()+4)));
+        else ui->menu_manage_groups->trigger();
+    });
+    updateAll=button(text("Update all","全部更新"),"deskUpdate","tool","sync");
+    updateAll->setToolTip(ui->actionUpdate_All_Subscriptions->text());
+    connect(updateAll,&QPushButton::clicked,ui->actionUpdate_All_Subscriptions,&QAction::trigger);
+    top->addWidget(updateAll);
+    add=button(text("Add","添加"),"deskAdd","primary","add");
+    top->addWidget(add);
+    connect(add,&QPushButton::clicked,this,[this]{
+        if(page==Subscriptions) ui->menu_add_subscription->trigger();
+        else ui->menu_profiles_space->popup(add->mapToGlobal(QPoint(0,add->height()+4)));
+    });
+    body->addLayout(top);
+    progress=new DataView;
+    progress->setFixedHeight(56);
+    connect(progress,&DataView::actionTriggered,ui->data_view,&DataView::actionTriggered);
+    body->addWidget(progress);
+    pages=new QStackedWidget;
+    pages->setObjectName("deskPages");
+    body->addWidget(pages,1);
+    pages->addWidget(home=buildOverview());
+    pages->addWidget(classic);
+    subscriptions=new QScrollArea;
+    subscriptions->setObjectName("deskSubscriptions");
+    subscriptions->setFrameShape(QFrame::NoFrame);
+    subscriptions->setWidgetResizable(true);
+    subscriptions->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    pages->addWidget(subscriptions);
+    host->setCentralWidget(this);
+    connect(themeManager(),&ThemeManager::themeChanged,this,[this]{applyColors();});
+    connect(ui->tabWidget,&QTabWidget::currentChanged,this,[this](int i){
+        QSignalBlocker block(groups);
+        groups->setCurrentIndex(i);
+        QTimer::singleShot(0,this,[this]{syncRows();});
+    });
+    connect(ui->tabWidget->tabBar(),&QTabBar::tabMoved,this,[this] {syncGroups();});
+    auto *events=Engine::EngineEvents::instance();
+    connect(events,&Engine::EngineEvents::subscriptionFinished,this,[this]{syncGroups();});
+    connect(events,&Engine::EngineEvents::profilesChanged,this,[this]{if(page==Subscriptions)rebuildSubscriptions();});
+    connect(events,&Engine::EngineEvents::profilesRemoved,this,[this]{if(page==Subscriptions)rebuildSubscriptions();});
+    applyColors();
+    syncGroups();
+    go(Overview);
+}
+
+void DesktopShell::buildRail() {
+    rail=new QFrame;
+    rail->setObjectName("deskRail");
+    auto *l=new QVBoxLayout(rail);
+    l->setContentsMargins(14,25,14,19);
+    l->setSpacing(6);
+    auto *brand=new QHBoxLayout;
+    auto *mark=label({},"mark");
+    mark->setAlignment(Qt::AlignCenter);
+    mark->setFixedSize(46,40);
+    mark->setPixmap(QIcon(":/OwnBox/OwnBox.png").pixmap(QSize(34,34),devicePixelRatioF()));
+    brand->addWidget(mark);
+    wordmark=label("OwnBox","brand");
+    brand->addWidget(wordmark,1);
+    l->addLayout(brand);
+    l->addSpacing(25);
+    const QStringList titles{text("Overview","连接概览"),text("Profiles","节点管理"),text("Subscriptions","订阅管理"),text("Activity","运行监控")};
+    const char *icons[]={"home","nodes","subs","pulse"};
+    for(int i=0;i<4;++i) {
+        auto *b=button(titles[i],icons[i],"nav",icons[i]);
+        b->setCheckable(true);b->setAutoExclusive(true);
+        navigation[i]=b;l->addWidget(b);
+        connect(b,&QPushButton::clicked,this,[this,i]{go(Page(i));});
+    }
+    l->addSpacing(9);
+    auto *divider=new QFrame;
+    divider->setObjectName("railRule");divider->setFixedHeight(1);
+    l->addWidget(divider);l->addSpacing(9);
+    auto menuLink=[this,l](const QString &caption,const char *name,QMenu *menu) {
+        auto *b=button(caption,name,"nav",name);
+        l->addWidget(b);
+        connect(b,&QPushButton::clicked,this,[b,menu]{menu->popup(b->mapToGlobal(QPoint(b->width()+5,0)));});
+    };
+    menuLink(text("Routing","路由策略"),"route",ui->menuRouting_Menu);
+    menuLink(text("Tools","网络工具"),"tools",ui->menuTools);
+    l->addStretch();
+    rate=label({},"rate");
+    rate->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+    l->addWidget(rate);
+    menuLink(text("Settings","偏好设置"),"settings",ui->menu_preferences);
+    menuLink(text("Program","更多选项"),"more",ui->menu_program);
+    version=label(QStringLiteral("v") + QStringLiteral(NKR_VERSION) + text("  ·  Preview","  ·  预览版"),"caption");
+    version->setContentsMargins(15,9,0,0);
+    l->addWidget(version);
+    for(auto *b:rail->findChildren<QPushButton*>()){
+        b->setFixedHeight(44);
+        b->setProperty("fullText",b->text());
+        b->setAccessibleName(b->text());
+        b->setToolTip(b->text());
+        b->setIconSize({20,20});
+    }
+}
+
+QWidget *DesktopShell::buildOverview() {
+    auto *widget=new QWidget;
+    widget->setObjectName("deskOverview");
+    auto *col=new QVBoxLayout(widget);
+    col->setContentsMargins(0,0,0,0);
+    col->setSpacing(18);
+    auto *row=new QHBoxLayout;row->setSpacing(16);
+    col->addLayout(row);
+    auto *scene=new Panorama;
+    scene->setObjectName("deskScene");
+    auto *hero=new QVBoxLayout(scene);
+    hero->setContentsMargins(24,19,24,20);
+    hero->setSpacing(2);
+    status=label({},"status");status->setObjectName("deskStatus");
+    profile=label({},"profile");profile->setObjectName("deskProfile");
+    detail=label({},"detail");
+    for(auto *l:{status,profile,detail}){
+        l->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+        hero->addWidget(l);
+    }
+    hero->addStretch();
+    power=button({},"deskPower","primary","power");
+    power->setFixedHeight(40);
+    power->setMinimumWidth(118);
+    connect(power,&QPushButton::clicked,ui->toolButton_startstop,&QAbstractButton::click);
+    power->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(power,&QWidget::customContextMenuRequested,host,&MainWindow::show_startstop_menu);
+    hero->addWidget(power,0,Qt::AlignLeft);
+    row->addWidget(scene,7);
+    auto *modes=card("deskModes");
+    auto *box=new QVBoxLayout(modes);
+    box->setContentsMargins(21,17,21,16);box->setSpacing(3);
+    box->addWidget(label(text("Network mode","网络模式"),"section"));
+    box->addStretch();
+    proxy=new ModeToggle(ui->checkBox_SystemProxy);
+    tun=new ModeToggle(ui->checkBox_VPN);
+    proxy->setObjectName("deskProxy");tun->setObjectName("deskTun");
+    box->addWidget(proxy);box->addWidget(tun);
+    box->addStretch();
+    inbound=label({},"caption");
+    inbound->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+    box->addWidget(inbound);
+    row->addWidget(modes,3);
+
+    auto *nodes=card("deskList");
+    auto *list=new QVBoxLayout(nodes);
+    list->setContentsMargins(16,14,16,9);list->setSpacing(10);
+    auto *bar=new QHBoxLayout;
+    groups=new QTabBar;
+    groups->setObjectName("deskGroups");
+    groups->setExpanding(false);groups->setUsesScrollButtons(true);
+    groups->setDrawBase(false);groups->setElideMode(Qt::ElideRight);
+    groups->setAccessibleName(text("Profile groups","节点分组"));
+    bar->addWidget(groups,1);
+    connect(groups,&QTabBar::currentChanged,this,[this](int i){
+        if(i>=0) chooseGroup(groups->tabData(i).toInt());
+    });
+    auto *filter=button(text("Filter","筛选"),"deskFilter","light","filter");
+    bar->addWidget(filter);
+    connect(filter,&QPushButton::clicked,this,[this] {
+        showProfiles();
+        if(!host->profileFilterButton->isChecked())host->profileFilterButton->click();
+    });
+    test=button(text("Group tests","分组测试"),"deskTest","light","speed");
+    bar->addWidget(test);
+    connect(test,&QPushButton::clicked,this,[this]{
+        ui->menu_test_group->popup(test->mapToGlobal(QPoint(0,test->height()+3)));
+    });
+    list->addLayout(bar);
+    table=new QTableView;
+    table->setObjectName("deskTable");
+    table->setAccessibleName(text("Quick profile selection","快速选择节点"));
+    table->setModel(ui->profilesTableView->model());
+    // One selection even for grouped or filtered tables. No duplicate profile storage.
+    table->setSelectionModel(ui->profilesTableView->selectionModel());
+    table->setSelectionBehavior(QAbstractItemView::SelectRows);
+    table->setSelectionMode(QAbstractItemView::SingleSelection);
+    table->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    table->setFrameShape(QFrame::NoFrame);
+    table->setShowGrid(false);
+    table->setTabKeyNavigation(false);
+    table->setMouseTracking(true);
+    table->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+    table->verticalHeader()->hide();
+    table->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
+    table->setItemDelegate(new NodeDelegate(table));
+    auto *head=table->horizontalHeader();
+    head->setDefaultAlignment(Qt::AlignLeft|Qt::AlignVCenter);
+    head->setHighlightSections(false);
+    head->setSectionResizeMode(QHeaderView::Fixed);
+    head->setSectionResizeMode(Model::ColName,QHeaderView::Stretch);
+    head->setSectionsClickable(true);
+    head->setFixedHeight(37);
+    table->hideColumn(Model::ColAddress);
+    table->hideColumn(Model::ColTraffic);
+    head->moveSection(head->visualIndex(Model::ColName),0);
+    head->moveSection(head->visualIndex(Model::ColLatency),head->count()-1);
+    connect(head,&QHeaderView::sectionClicked,this,[this,head](int col){
+        ui->profilesTableView->horizontalHeader()->sectionClicked(col);
+        const auto group=Configs::dataManager->groupsRepo->CurrentGroup();
+        if(group && Model::columnOfSort(*group)==col) {
+            head->setSortIndicator(col,group->sort.descending?Qt::DescendingOrder:Qt::AscendingOrder);
+            head->setSortIndicatorShown(true);
+        }
+    });
+    connect(table,&QTableView::doubleClicked,host,&MainWindow::on_profilesTableView_doubleClicked);
+    connect(table->model(),&QAbstractItemModel::modelReset,this,&DesktopShell::syncRows);
+    connect(table->model(),&QAbstractItemModel::rowsRemoved,this,&DesktopShell::syncRows);
+    connect(table->model(),&QAbstractItemModel::rowsInserted,this,&DesktopShell::syncRows);
+    connect(table->model(),&QAbstractItemModel::dataChanged,this,[this](const QModelIndex &a,const QModelIndex &b) {
+        int row=table->currentIndex().row();
+        if(page==Overview && row>=a.row() && row<=b.row()) updateSelection();
+    });
+    list->addWidget(table,1);
+    empty=label({},"caption");empty->setAlignment(Qt::AlignCenter);
+    auto *welcome=new QWidget;
+    auto *prompts=new QVBoxLayout(welcome);
+    prompts->setSpacing(12);
+    prompts->addStretch();
+    auto *headline=label(text("No profiles","暂无节点"),"section");
+    headline->setAlignment(Qt::AlignCenter);
+    prompts->addWidget(headline);
+    prompts->addWidget(empty);
+    auto *firstAction=button({},"deskFirstAction","secondary","add");
+    connect(firstAction,&QPushButton::clicked,this,[this]{
+        if(host->profilesFilterModel->hasActiveFilter())showProfiles();
+        else ui->menu_add_subscription->trigger();
+    });
+    prompts->addWidget(firstAction,0,Qt::AlignCenter);
+    prompts->addStretch();
+    list->addWidget(welcome,1);
+    col->addWidget(nodes,1);
+    return widget;
+}
+
+void DesktopShell::go(Page next) {
+    page=next;
+    navigation[page]->setChecked(true);
+    heading->setText(navigation[page]->property("fullText").toString());
+    manage->setVisible(page==Subscriptions || page==Profiles);
+    manage->setText(page==Profiles ? text("Group actions","分组操作") : text("Manage groups","管理分组"));
+    add->setText(page==Subscriptions ? text("Add subscription","添加订阅") : text("Import","导入配置"));
+    add->setVisible(page!=Monitor);
+    updateAll->setVisible(page!=Monitor);
+    if(page==Subscriptions) rebuildSubscriptions();
+    if(page==Profiles || page==Monitor) {
+        // Give each native panel the whole content area. A previously collapsed
+        // splitter pane must be expanded before its sibling is hidden.
+        if (ui->splitter->sizes().contains(0)) ui->splitter->setSizes({1,1});
+        ui->tabWidget->setVisible(page==Profiles);
+        ui->splitter->widget(1)->setVisible(page==Monitor);
+    }
+    pages->setCurrentWidget(page==Overview ? home : page==Subscriptions ? static_cast<QWidget*>(subscriptions) : ui->centralwidget);
+    if(page==Profiles) {
+        host->refresh_proxy_list_column_size();
+        ui->profilesTableView->setFocus(Qt::OtherFocusReason);
+        if(ui->profilesTableView->currentIndex().isValid())
+            ui->profilesTableView->scrollTo(ui->profilesTableView->currentIndex());
+    }
+    if(page==Overview) {
+        syncRows();
+        if(table->currentIndex().isValid())table->scrollTo(table->currentIndex());
+    }
+    host->syncConnectionViewState();
+    setProgress(ui->data_view->content());
+    syncStatus();
+}
+
+void DesktopShell::showProfiles() {go(Profiles);}
+
+void DesktopShell::chooseGroup(int gid) {
+    auto *bar=ui->tabWidget->tabBar();
+    for(int i=0;i<bar->count();++i) {
+        if(bar->tabData(i).toInt()==gid) {
+            ui->tabWidget->setCurrentIndex(i);
+            return;
+        }
+    }
+}
+
+void DesktopShell::syncGroups() {
+    const QSignalBlocker block(groups);
+    while(groups->count()>0)groups->removeTab(0);
+    auto *bar=ui->tabWidget->tabBar();
+    for(int i=0;i<bar->count();++i){
+        groups->addTab(bar->tabText(i));
+        groups->setTabData(i,bar->tabData(i));
+        groups->setTabToolTip(i,bar->tabText(i).toHtmlEscaped());
+    }
+    groups->setCurrentIndex(bar->currentIndex());
+    if(page==Subscriptions)rebuildSubscriptions();
+    syncRows();
+}
+
+void DesktopShell::syncRows() {
+    const bool none=table->model()->rowCount()==0;
+    table->setVisible(!none);
+    empty->parentWidget()->setVisible(none);
+    if(none) empty->parentWidget()->findChild<QPushButton*>("deskFirstAction")->setText(
+        host->profilesFilterModel->hasActiveFilter() ? text("Edit filters","调整筛选条件") : text("Add subscription","添加订阅"));
+    empty->setText(host->profilesFilterModel->hasActiveFilter() ?
+        text("No matches. Change the filters in Profiles.","没有匹配的节点，请在节点管理中调整筛选条件。") :
+        text("Import profiles with the button above, or add a subscription.","从右上角导入配置，或添加订阅来获取节点。"));
+    const auto group=Configs::dataManager->groupsRepo->CurrentGroup();
+    const int column=group ? Model::columnOfSort(*group) : -1;
+    auto *head=table->horizontalHeader();
+    head->setSortIndicatorShown(column>=0);
+    if(column>=0)head->setSortIndicator(column,group->sort.descending ? Qt::DescendingOrder : Qt::AscendingOrder);
+    syncStatus();
+}
+
+void DesktopShell::updateSelection() {
+    const auto running=host->runningSnapshot();
+    const int id=running ? -1 : host->get_profile_to_start();
+    const auto picked=id>=0 ? Configs::dataManager->profilesRepo->GetProfile(id) : running;
+    QString title,sub;
+    if(picked && picked->outbound) {
+        title=picked->outbound->DisplayName();
+        QStringList fields{picked->outbound->DisplayType()};
+        const auto group=Configs::dataManager->groupsRepo->GetGroup(picked->gid);
+        if(group)fields<<group->name;
+        if(picked->latency!=0) fields<<picked->DisplayLatency();
+        sub=fields.join(QStringLiteral("    ·    "));
+    } else {
+        title=text("Choose a profile","请选择节点");
+        sub=text("Select one profile to connect","选择一个节点后即可连接");
+    }
+    profile->setText(title);
+    detail->setText(sub);
+    profile->setToolTip(title.toHtmlEscaped());
+}
+
+void DesktopShell::syncStatus() {
+    if(page!=Overview)return;
+    using State=StartStopButton::State;
+    const auto *source=ui->toolButton_startstop;
+    QString state=text("Disconnected","未连接"),action=text("Connect","连接");
+    switch(source->state()) {
+        case State::Running: state=text("Connected","已连接");action=text("Disconnect","断开连接");break;
+        case State::Connecting: state=MainWindow::tr("Connecting");action=text("Stop","停止");break;
+        case State::Disconnecting: state=MainWindow::tr("Disconnecting");action=state;break;
+        default: break;
+    }
+    if(source->lock()!=StartStopButton::Lock::Hidden)
+        state+="   ·   "+source->toolTip().section('\n',1,1);
+    status->setText(QStringLiteral("●  ")+state);
+    status->setToolTip(source->toolTip());
+    power->setEnabled(source->isEnabled());power->setText(action);
+    power->setToolTip(source->toolTip());
+    for(auto pair : {std::pair{proxy,ui->checkBox_SystemProxy},std::pair{tun,ui->checkBox_VPN}}){
+        pair.first->setEnabled(pair.second->isEnabled());
+        pair.first->setChecked(pair.second->isChecked());
+    }
+    inbound->setText(ui->label_inbound->text());
+    inbound->setToolTip(ui->label_inbound->toolTip());
+    updateSelection();
+}
+
+void DesktopShell::updateRate(const QString &value) {
+    rate->setText(value);
+    rate->setToolTip(value);
+    rate->setVisible(!compact && !value.isEmpty());
+}
+
+void DesktopShell::setProgress(const DataViewContent &content) {
+    progress->setContent(content);
+    progress->setVisible(!content.isEmpty());
+}
+
+void DesktopShell::rebuildSubscriptions() {
+    auto *inner=new QWidget;
+    inner->setObjectName("subBody");
+    auto *layout=new QVBoxLayout(inner);
+    layout->setContentsMargins(0,0,0,0);layout->setSpacing(14);
+    auto *bar=ui->tabWidget->tabBar();
+    for(int i=0;i<bar->count();++i) {
+        const int gid=bar->tabData(i).toInt();
+        const auto group=Configs::dataManager->groupsRepo->GetGroup(gid);
+        if(!group)continue;
+        auto *tile=card("subTile");
+        auto *stack=new QVBoxLayout(tile);
+        stack->setContentsMargins(22,15,22,17);stack->setSpacing(10);
+        auto *row=new QHBoxLayout;
+        auto *name=label(group->name,"section");
+        name->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+        name->setToolTip(group->name.toHtmlEscaped());
+        row->addWidget(name,1);
+        row->addWidget(label(text("%1 profiles","%1 个节点").arg(group->Profiles().size()),"caption"));
+        row->addSpacing(9);
+        auto *edit=button(text("Edit","编辑"),"subEdit","light");
+        auto *view=button(text("View profiles","查看节点"),"subView","secondary","arrow");
+        view->setProperty("groupId",gid);
+        row->addWidget(edit);row->addWidget(view);
+        stack->addLayout(row);
+        connect(view,&QPushButton::clicked,this,[this,gid]{chooseGroup(gid);go(Overview);});
+        connect(edit,&QPushButton::clicked,this,[this,gid]{
+            chooseGroup(gid);
+            if(Configs::dataManager->settingsRepo->current_group==gid)ui->actionEdit_Group->trigger();
+        });
+        auto *meta=new QHBoxLayout;
+        auto &info=group->sub_info;
+        auto date=[](qint64 secs,const QString &fmt) {return QDateTime::fromSecsSinceEpoch(secs).toString(fmt);};
+        if(group->url.isEmpty()) {
+            meta->addWidget(label(text("Local group","本地分组"),"caption"));
+        } else {
+            const bool known=info.valid && info.has_quota;
+            meta->addWidget(label(known ? text("Used   %1","已用   %1").arg(QuotaUsage(info.used(),info.total))
+                                        : text("Quota unavailable","未提供流量信息"),"detail"));
+            if(known && info.total>0) {
+                meta->addSpacing(6);
+                meta->addWidget(label(QString::number(qRound(info.percentUsed()))+"%","accent"));
+            }
+            meta->addStretch();
+            if(info.expire>0)
+                meta->addWidget(label(text("Expires   %1","到期   %1").arg(date(info.expire,"yyyy.MM.dd")),info.isExpired()?"error":"caption"));
+            if (known && info.total>0) {
+                auto *usage=new QProgressBar;
+                usage->setObjectName("quota");usage->setFixedHeight(6);
+                usage->setRange(0,1000);usage->setTextVisible(false);
+                usage->setValue(qRound(info.percentUsed()*10));
+                stack->addLayout(meta);meta=new QHBoxLayout;
+                stack->addWidget(usage);
+            }
+            if(group->sub_last_update>0) {
+                auto *stamp=label(text("Updated   %1","上次更新   %1").arg(date(group->sub_last_update,"MM.dd  HH:mm")),"caption");
+                stamp->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+                meta->addWidget(stamp,1);
+            } else meta->addStretch();
+            auto *refresh=button(text("Refresh","更新订阅"),"subUpdate","flat","sync");
+            meta->addWidget(refresh);
+            connect(refresh,&QPushButton::clicked,this,[this,gid] {
+                chooseGroup(gid);
+                if(Configs::dataManager->settingsRepo->current_group==gid)ui->menu_update_subscription->trigger();
+            });
+        }
+        stack->addLayout(meta);
+        layout->addWidget(tile);
+    }
+    layout->addStretch();
+    const int scroll=subscriptions->verticalScrollBar()->value();
+    if (auto *old=subscriptions->takeWidget())old->deleteLater();
+    subscriptions->setWidget(inner);
+    subscriptions->verticalScrollBar()->setValue(scroll);
+    for(auto *b:inner->findChildren<QPushButton*>()) {
+        auto icon=b->property("glyph").toString();
+        if(!icon.isEmpty())b->setIcon(symbol(icon,QColor(dark?"#92bafa":"#2d60ce"),Qt::white));
+    }
+}
+
+void DesktopShell::applyColors() {
+    dark=themeManager()->tokens.surface.lightness()<128;
+    const QString fg=dark?"#ecf2fd":"#182641", soft=dark?"#a4b4ce":"#62718c",
+        bg=dark?"#101724":"#f4f7fc", panel=dark?"#192335":"#ffffff",
+        border=dark?"#2a394f":"#e4eaf3", band=dark?"#202f46":"#f5f8fc",
+        accent=dark?"#91b8ff":"#245fd6", active=dark?"#233e67":"#eaf2ff",
+        hover=dark?"#283a55":"#f1f5fb";
+    QString sheet=QStringLiteral(R"QSS(
+#desktop, #deskPages, #deskOverview, #deskSubscriptions, #deskSubscriptions > QWidget > QWidget, #subBody {
+    background: @bg; border:none;
+}
+#deskRail {background:@panel; border:none; border-right:1px solid @edge;}
+#railRule {background:@edge; border:none;}
+QFrame[tile="true"] {background:@panel;border:1px solid @edge;border-radius:17px;}
+QLabel[ink] {border:0;background:transparent;color:@fg;padding:0;}
+QLabel[ink="brand"] {font-size:22px;font-weight:700;letter-spacing:-0.6px;}
+QLabel[ink="heading"] {font-size:23px;font-weight:700;}
+QLabel[ink="section"] {font-size:17px;font-weight:600;}
+QLabel[ink="profile"] {font-size:26px;font-weight:700;letter-spacing:0px;}
+QLabel[ink="caption"] {font-size:13px;color:@soft;}
+QLabel[ink="detail"] {font-size:14px;color:@soft;}
+QLabel[ink="rate"] {font-size:12px;color:@soft;padding:8px;}
+QLabel[ink="status"] {font-size:14px;color:@accent;font-weight:600;}
+QLabel[ink="accent"] {font-size:14px;color:@accent;font-weight:600;}
+QLabel[ink="error"] {color:#ec5e61;}
+QPushButton[kind] {border:1px solid @edge;background:@panel;color:@fg;border-radius:10px;
+    font-size:14px;font-weight:500;padding:0 14px;min-height:36px;}
+QPushButton[kind]:hover {background:@hover;border-color:#94b4ee;}
+QPushButton[kind]:focus {border-color:#619eff;}
+QPushButton[kind]:pressed {background:@active;border-color:#4c84f2;}
+QPushButton[kind="nav"] {padding:0 14px;border:1px solid transparent;text-align:left;border-radius:11px;
+    font-weight:500;color:@soft;font-size:15px;background:transparent;}
+QPushButton[kind="nav"]:hover {background:@hover;color:@fg;}
+QPushButton[kind="nav"]:checked {background:@active;color:@accent;font-weight:600;}
+QPushButton[kind="nav"]:focus {border:1px solid @active;}
+QPushButton[kind="nav"][mini="true"] {padding:0;text-align:center;}
+QPushButton[kind="primary"] {color:#fff;background:#306cf1;border:1px solid #306cf1;padding:0 18px;}
+QPushButton[kind="primary"]:hover {background:#225bd7;border-color:#225bd7;}
+QPushButton[kind="primary"]:pressed {background:#194dbd;}
+QPushButton[kind="primary"]:disabled {color:#f4f8ff;background:#8ba3ca;border-color:#8ba3ca;}
+QPushButton[kind="light"], QPushButton[kind="flat"], QPushButton[kind="secondary"] {
+    font-size:13px;border:1px solid transparent;min-height:31px;background:@band;color:@soft;padding:0 12px;border-radius:8px;
+}
+QPushButton[kind="flat"] {background:transparent;color:@accent;padding:0 2px;min-height:23px;}
+QPushButton[kind="secondary"] {background:@active;color:@accent;}
+QPushButton[kind="light"]:hover, QPushButton[kind="flat"]:hover, QPushButton[kind="secondary"]:hover {color:@accent;background:@hover;}
+QPushButton#deskTheme {padding:0;}
+QPushButton#deskPower {font-weight:600;font-size:15px;border-radius:11px;}
+#deskGroups {background:transparent;border:none;}
+#deskGroups::tab {border:none;padding:8px 13px;margin-right:3px;background:transparent;border-radius:9px;color:@soft;font-size:14px;}
+#deskGroups::tab:hover {background:@hover;}
+#deskGroups::tab:selected {background:@active;color:@accent;font-weight:600;}
+#deskTable, #deskTable QHeaderView {background:@panel;border:0;color:@fg;font-size:14px;outline:0;}
+#deskTable QHeaderView::section {border:0;background:@band;color:@soft;padding:0 12px;font-size:13px;font-weight:500;}
+#deskTable QHeaderView::section:first {padding-left:42px;}
+#deskTable QHeaderView::section:hover {color:@accent;}
+#desktop QScrollBar:vertical {width:9px;background:transparent;margin:0;}
+#desktop QScrollBar::handle:vertical {background:@edge;border-radius:4px;min-height:32px;}
+#desktop QScrollBar::handle:vertical:hover {background:@soft;}
+#desktop QScrollBar::add-line:vertical,#desktop QScrollBar::sub-line:vertical {height:0;}
+#desktop QScrollBar::add-page:vertical,#desktop QScrollBar::sub-page:vertical {background:transparent;}
+QProgressBar#quota {background:@edge;border:0;border-radius:3px;}
+QProgressBar#quota::chunk {background:#427cf3;border-radius:3px;}
+QWidget#centralwidget {border:1px solid @edge;border-radius:16px;background:@panel;}
+#centralwidget #RuntimeStatsWidget, #centralwidget #runtime_tab, #centralwidget #down_tab, #centralwidget #stats_widget, #centralwidget #tabWidget {background:@panel;}
+#RuntimeStatsWidget QGroupBox {background:@band; border:1px solid @edge; border-radius:12px; margin-top:10px; padding:19px 10px 8px 10px; color:@accent; font-weight:600;}
+#RuntimeStatsWidget QGroupBox::title {subcontrol-origin:margin; subcontrol-position:top left; left:14px; top:0; padding:0 6px; background:@panel;}
+#centralwidget #profilesTableView {selection-background-color:@active;selection-color:@accent; font-size:14px; outline:0;}
+#centralwidget #profilesTableView QHeaderView::section {padding:7px 3px; color:@soft; font-size:13px; background:@band;}
+#centralwidget #profilesTableView QLineEdit {border:1px solid @edge; padding:2px 4px; background:@panel;color:@fg; border-radius:4px;}
+#centralwidget #profilesTableView QLineEdit:focus {border-color:@accent;}
+#centralwidget QTabWidget::pane {border:1px solid @edge;border-radius:8px;background:@panel;}
+#centralwidget QTabBar::tab {color:@soft;background:transparent;border:none;border-bottom:2px solid transparent;padding:9px 14px;}
+#centralwidget QTabBar::tab:selected {color:@accent;font-weight:600;border-bottom:2px solid @accent;}
+#centralwidget QTabBar::tab:hover {background:@hover;}
+#centralwidget QTableView, #centralwidget QTreeView, #masterLogBrowser {
+    background:@panel;alternate-background-color:@band;color:@fg;gridline-color:@edge;border:none;
+}
+#centralwidget QHeaderView::section {border:0;background:@band;color:@soft;padding:5px;}
+#centralwidget QSplitter::handle {background:@bg;height:6px;}
+#centralwidget QToolButton {border:1px solid transparent;background:transparent;border-radius:8px;color:@fg;}
+#centralwidget QToolButton:hover {background:@hover;border:1px solid @edge;}
+#centralwidget QToolButton:checked {background:@active;}
+#centralwidget QCheckBox,#centralwidget QLabel {color:@fg;background:transparent;}
+)QSS");
+    sheet.replace("@panel",panel).replace("@bg",bg).replace("@edge",border).replace("@soft",soft)
+         .replace("@fg",fg).replace("@accent",accent).replace("@active",active).replace("@hover",hover).replace("@band",band);
+    setStyleSheet(sheet);
+    theme->setProperty("glyph",dark?"sun":"moon");
+    theme->setToolTip(dark?text("Use light theme","切换至浅色"):text("Use dark theme","切换至深色"));
+    theme->setAccessibleName(theme->toolTip());
+    for (auto *b: findChildren<QPushButton*>()) {
+        const auto glyph=b->property("glyph").toString();
+        if(glyph.isEmpty())continue;
+        const auto kind=b->property("kind").toString();
+        b->setIcon(symbol(glyph,QColor(kind=="primary"?"#ffffff":kind=="flat" || kind=="secondary"?accent:soft),QColor(accent)));
+    }
+    for(QWidget *part:{home->findChild<QWidget*>("deskScene"),static_cast<QWidget*>(proxy),
+                      static_cast<QWidget*>(tun),static_cast<QWidget*>(table)}) {
+        part->setProperty("night",dark);
+        part->update();
+    }
+    ui->profilesTableView->verticalHeader()->setDefaultSectionSize(qMax(42,fontMetrics().height()+14));
+    ui->profilesTableView->setShowGrid(false);
+    table->viewport()->update();
+    fitWindow();
+}
+
+void DesktopShell::fitWindow() {
+    if(!home)return;
+    compact=width()<990;
+    const bool tight=height()<718;
+    rail->setFixedWidth(compact ? 76 : (GuiStartup::TranslationLocale().startsWith("zh") ? 188 : 208));
+    body->setContentsMargins(compact?16:26,tight?14:23,compact?16:26,tight?14:23);
+    body->setSpacing(tight?12:19);
+    wordmark->setVisible(!compact);version->setVisible(!compact);
+    rate->setVisible(!compact && !rate->text().isEmpty());
+    for(auto *b:rail->findChildren<QPushButton*>()){
+        b->setText(compact ? QString() : QStringLiteral("  ")+b->property("fullText").toString());
+        if(b->property("mini").toBool()!=compact) {
+            b->setProperty("mini",compact);b->style()->unpolish(b);b->style()->polish(b);
+        }
+    }
+    const int widthAvailable=width()-rail->width()-body->contentsMargins().left()*2;
+    home->findChild<QWidget*>("deskScene")->setFixedHeight(tight?182:205);
+    home->findChild<QWidget*>("deskModes")->setMinimumWidth(compact?208:250);
+    table->setColumnHidden(Model::ColSpeed,widthAvailable<750);
+    table->setColumnHidden(Model::ColExitIP,widthAvailable<585);
+    table->setColumnWidth(Model::ColType,widthAvailable<840?128:156);
+    table->setColumnWidth(Model::ColExitIP,widthAvailable<840?149:180);
+    table->setColumnWidth(Model::ColSpeed,widthAvailable<840?138:161);
+    table->setColumnWidth(Model::ColLatency,114);
+    table->verticalHeader()->setDefaultSectionSize(tight?39:48);
+}
+
+void DesktopShell::resizeEvent(QResizeEvent *e) {
+    QWidget::resizeEvent(e);
+    fitWindow();
+}

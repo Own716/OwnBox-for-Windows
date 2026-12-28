@@ -9,7 +9,7 @@ import (
 	"strings"
 	"syscall"
 
-	"ThroneCore/internal/pfctl"
+	"OwnBoxCore/internal/pfctl"
 )
 
 // CleanupStale flushes the pf anchors of guards that died without disarming (SIGKILL, crash, power loss).

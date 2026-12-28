@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	"ThroneCore/gen"
-	"ThroneCore/internal/amnezia"
-	"ThroneCore/internal/warp"
+	"OwnBoxCore/gen"
+	"OwnBoxCore/internal/amnezia"
+	"OwnBoxCore/internal/warp"
 )
 
 const (
