@@ -54,6 +54,7 @@ public:
 
     // The ticked ids, in the definitions' order; the given list until they load.
     [[nodiscard]] QStringList chosenIds() const;
+    [[nodiscard]] bool isReady() const { return loaded_; }
     [[nodiscard]] QSize sizeHint() const override;
 
 signals:

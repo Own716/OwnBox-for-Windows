@@ -52,6 +52,9 @@ namespace Configs
     }
 
     QString Profile::DisplaySpeed() const {
+        // A failed run has no measurements, even in download-only mode.
+        if (dl_speed == QStringLiteral("N/A") && ul_speed == QStringLiteral("N/A"))
+            return QObject::tr("Speed test failed");
         QString result;
         if (!dl_speed.isEmpty()) result = QStringLiteral("↓") + dl_speed;
         if (!ul_speed.isEmpty()) {

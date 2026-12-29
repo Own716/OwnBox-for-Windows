@@ -1,4 +1,5 @@
 #include "include/ui/mainwindow.h"
+#include "include/ui/mainWindow/DesktopShell.h"
 
 #include <QActionGroup>
 #include <QCoreApplication>
@@ -66,7 +67,7 @@ namespace {
 }
 
 void MainWindow::showProfilesContextMenu(const QPoint &pos) {
-    auto *view = ui->profilesTableView;
+    auto *view = desktop ? desktop->activeNodeTable() : ui->profilesTableView;
     const QPoint globalPos = view->viewport()->mapToGlobal(pos);
     const QModelIndex index = view->indexAt(pos);
     if (!index.isValid()) {

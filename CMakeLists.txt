@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(OwnBox VERSION 1.0.1)
+project(OwnBox VERSION 1.0.2)
 
 if(NOT DEFINED INPUT_VERSION AND "$ENV{INPUT_VERSION}" STREQUAL "")
     set(INPUT_VERSION "${PROJECT_VERSION}")
@@ -773,7 +773,7 @@ set(PROJECT_SOURCES
         src/ui/app/dialog_update.cpp
 )
 
-if (NOT APPLE AND Qt6_VERSION VERSION_GREATER_EQUAL 6.9.0)
+if (NOT APPLE AND Qt6_VERSION VERSION_GREATER_EQUAL 6.8.0)
     list(APPEND PROJECT_SOURCES res/EmojiFont.qrc)
     if (WIN32)
         list(APPEND PROJECT_SOURCES res/EmojiFontWin.qrc)

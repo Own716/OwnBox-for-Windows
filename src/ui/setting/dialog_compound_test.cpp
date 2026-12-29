@@ -5,6 +5,7 @@
 
 #include <QCheckBox>
 #include <QDialogButtonBox>
+#include <QFrame>
 #include <QLabel>
 #include <QPushButton>
 #include <QStyle>
@@ -15,14 +16,27 @@ DialogCompoundTest::DialogCompoundTest(QWidget *parent) : QDialog(parent) {
     const auto &settings = Configs::dataManager->settingsRepo;
 
     auto *layout = new QVBoxLayout(this);
-    layout->setSizeConstraint(QLayout::SetFixedSize);
+    layout->setContentsMargins(20,18,20,18);
+    layout->setSpacing(12);
+    auto *title = new QLabel(windowTitle(), this);
+    title->setObjectName("testHeading");
+    layout->addWidget(title);
     auto *intro = new QLabel(tr("Each step tests only the profiles that passed the one before."), this);
     intro->setTextFormat(Qt::PlainText);
+    intro->setObjectName("testDescription");
+    intro->setWordWrap(true);
     layout->addWidget(intro);
+    auto *card = new QFrame(this);
+    card->setObjectName("testSteps");
+    card->setMinimumWidth(340);
+    auto *steps = new QVBoxLayout(card);
+    steps->setContentsMargins(16,14,16,14);
+    steps->setSpacing(10);
+    layout->addWidget(card);
 
     url_ = new QCheckBox(tr("URL test"), this);
     url_->setChecked(settings->compound_test_url);
-    layout->addWidget(url_);
+    steps->addWidget(url_);
     const int indent = style()->pixelMetric(QStyle::PM_IndicatorWidth, nullptr, url_)
                        + style()->pixelMetric(QStyle::PM_CheckBoxLabelSpacing, nullptr, url_);
 
@@ -32,25 +46,27 @@ DialogCompoundTest::DialogCompoundTest(QWidget *parent) : QDialog(parent) {
     auto *urlBox = new QVBoxLayout;
     urlBox->setContentsMargins(indent, 0, 0, 0);
     urlBox->addWidget(removeUnavailable_);
-    layout->addLayout(urlBox);
+    steps->addLayout(urlBox);
 
     services_ = new QCheckBox(tr("Service check"), this);
     services_->setToolTip(tr("A profile passes only if it reaches every chosen service."));
     services_->setChecked(settings->compound_test_services);
-    layout->addWidget(services_);
+    steps->addWidget(services_);
 
     servicePicker_ = new ServiceCheckPicker(settings->compound_test_service_ids, this);
     auto *servicesBox = new QVBoxLayout;
     servicesBox->setContentsMargins(indent, 0, 0, 0);
     servicesBox->addWidget(servicePicker_);
-    layout->addLayout(servicesBox);
+    steps->addLayout(servicesBox);
 
     speed_ = new QCheckBox(tr("Speed test"), this);
     speed_->setChecked(settings->compound_test_speed);
-    layout->addWidget(speed_);
+    steps->addWidget(speed_);
+    layout->addStretch();
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     start_ = buttons->button(QDialogButtonBox::Ok);
+    start_->setDefault(true);
     start_->setText(tr("Start"));
     layout->addWidget(buttons);
 
@@ -72,6 +88,7 @@ Engine::TestRunner::CompoundPlan DialogCompoundTest::plan() const {
 }
 
 void DialogCompoundTest::accept() {
+    if (!start_->isEnabled()) return;
     const auto &settings = Configs::dataManager->settingsRepo;
     settings->compound_test_url = url_->isChecked();
     settings->compound_test_remove_unavailable = removeUnavailable_->isChecked();
@@ -85,7 +102,8 @@ void DialogCompoundTest::accept() {
 void DialogCompoundTest::updateState() {
     removeUnavailable_->setEnabled(url_->isChecked());
     const bool services = services_->isChecked();
-    servicePicker_->setEnabled(services);
+    servicePicker_->setEnabled(services && servicePicker_->isReady());
     const bool anyStep = url_->isChecked() || services || speed_->isChecked();
-    start_->setEnabled(anyStep && (!services || !servicePicker_->chosenIds().isEmpty()));
+    const bool ready = servicePicker_->isReady() && !servicePicker_->chosenIds().isEmpty();
+    start_->setEnabled(anyStep && (!services || ready));
 }

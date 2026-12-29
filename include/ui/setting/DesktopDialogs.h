@@ -14,6 +14,9 @@ QDialog QLabel, QDialog QCheckBox, QDialog QRadioButton {
 QDialog QLabel:disabled, QDialog QCheckBox:disabled, QDialog QRadioButton:disabled {
     color:@off;
 }
+QDialog QLabel#testHeading {font-size:18px; font-weight:600; color:@fg;}
+QDialog QLabel#testDescription, QDialog QLabel#otpEmpty {color:@soft;}
+QDialog QFrame#testSteps {background:@panel; border:1px solid @edge; border-radius:12px;}
 QDialog QCheckBox, QDialog QRadioButton {spacing:6px; padding:1px 0;}
 QDialog QCheckBox::indicator, QDialog QGroupBox::indicator {
     width:14px; height:14px; background:@field; border:1px solid @soft; border-radius:4px;
@@ -91,7 +94,7 @@ QDialog QPushButton:pressed, QDialog QPushButton:checked {background-color:@acti
 QDialogButtonBox QPushButton {min-width:52px;}
 QDialogButtonBox QPushButton:default,
 QDialog QPushButton#new_route, QDialog QPushButton#new_list, QDialog QPushButton#otp_import,
-QDialog#DialogManageGroups QPushButton#add, QDialog QPushButton#mobileImport {
+QDialog#DialogManageGroups QPushButton#add {
     background-color:#2d68db; border-color:#2d68db; color:#ffffff; font-weight:600;
 }
 QDialogButtonBox QPushButton:default:hover,
@@ -104,6 +107,11 @@ QDialog QPushButton#delete_route:hover, QDialog QPushButton#remove:hover {
     border-color:@red; background-color:@danger; color:@red;
 }
 QDialog QPushButton:disabled, QDialog QDialogButtonBox QPushButton:disabled {background-color:@band; color:@off; border-color:@edge;}
+QDialog QPushButton#new_route:disabled, QDialog QPushButton#new_list:disabled, QDialog QPushButton#remove:disabled,
+QDialog QPushButton#delete_route:disabled,
+QDialog QPushButton#otp_import:disabled, QDialog#DialogManageGroups QPushButton#add:disabled {
+    background-color:@band; color:@off; border-color:@edge;
+}
 QDialog QToolButton {border:1px solid transparent; background:transparent; color:@accent; border-radius:6px; padding:3px;}
 QDialog QToolButton:hover, QDialog QToolButton:checked {background:@active; border-color:@edge;}
 QDialog QToolButton:disabled {color:@off;}

@@ -28,7 +28,9 @@ public:
     explicit ProfilesTableFilterHeader(QWidget *parent = nullptr)
         : QHeaderView(Qt::Horizontal, parent), m_subCard(new SubscriptionInfoCard(parent)) {
         setSectionsClickable(true);
-        setDefaultAlignment(Qt::AlignHCenter | Qt::AlignTop);
+        setDefaultAlignment(Qt::AlignLeft | Qt::AlignTop);
+        setMinimumSectionSize(qMax(82, fontMetrics().horizontalAdvance(QStringLiteral("000000")) + 24));
+        setSectionResizeMode(QHeaderView::Interactive);
 
         // Clicks on the band must not reach QHeaderView, which would sort by the section under them.
         m_subCard->setAttribute(Qt::WA_NoMousePropagation, true);
@@ -180,7 +182,12 @@ protected:
         const int bandHeight = m_subCard->isHidden() ? 0 : m_subCard->height();
         const QRect sectionRect = rect.adjusted(0, bandHeight, 0, 0);
         QHeaderView::paintSection(painter, sectionRect, logicalIndex);
-        if (logicalIndex == m_sortSection) HeaderSortArrow::paint(this, painter, sectionRect, logicalIndex, m_sortDescending);
+        if (logicalIndex == m_sortSection) {
+            auto labelRect = sectionRect;
+            const int label = fontMetrics().horizontalAdvance(model()->headerData(logicalIndex, Qt::Horizontal).toString());
+            labelRect.setWidth(qMin(labelRect.width(), label + 16));
+            HeaderSortArrow::paint(this, painter, labelRect, logicalIndex, m_sortDescending);
+        }
     }
 
     void updateGeometries() override {

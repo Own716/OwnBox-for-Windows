@@ -24,6 +24,7 @@ public:
     void syncGroups();
     void setProgress(const DataViewContent &content);
     void showProfiles();
+    QTableView *activeNodeTable() const;
     void updateRate(const QString &text);
 
 protected:
@@ -41,6 +42,8 @@ private:
     void syncRows();
     void chooseGroup(int gid);
     void updateSelection();
+    int switchTarget() const;
+    void fitQuickColumns();
 
     MainWindow *host;
     Ui::MainWindow *ui;
@@ -48,7 +51,10 @@ private:
     QFrame *rail = nullptr;
     QVBoxLayout *body = nullptr;
     QStackedWidget *pages = nullptr;
-    QWidget *home = nullptr;
+    QWidget *home = nullptr, *overviewPanel = nullptr;
+    QFrame *quickList = nullptr;
+    QPushButton *details = nullptr, *disconnectNode = nullptr;
+    bool quickWidthsEdited = false, adjustingQuickWidths = false;
     QScrollArea *subscriptions = nullptr;
     QLabel *heading = nullptr, *wordmark = nullptr, *version = nullptr;
     QLabel *profile = nullptr, *status = nullptr, *detail = nullptr, *inbound = nullptr, *rate = nullptr;

@@ -5,6 +5,8 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QFontDatabase>
+#include <QTextLayout>
+#include "include/global/CountryHelper.hpp"
 #include <QIcon>
 #include <QLocale>
 #include <QLocalSocket>
@@ -159,7 +161,7 @@ namespace GuiStartup {
     }
 
     void LoadEmojiFont() {
-#if !defined(Q_OS_MACOS) && (QT_VERSION >= QT_VERSION_CHECK(6,9,0))
+#if !defined(Q_OS_MACOS) && (QT_VERSION >= QT_VERSION_CHECK(6,8,0))
 #ifdef Q_OS_WIN
         // Windows 7/8: DirectWrite has no colour fonts before 8.1, and Twemoji's plain glyphs are empty.
         if (!WinVersion::IsBuildNumGreaterOrEqual(BuildNumber::Windows_8_1)) return;
@@ -170,7 +172,21 @@ namespace GuiStartup {
         if (fontId >= 0)
         {
             QStringList fontFamilies = QFontDatabase::applicationFontFamilies(fontId);
+#if QT_VERSION >= QT_VERSION_CHECK(6,9,0)
             QFontDatabase::setApplicationEmojiFontFamilies(fontFamilies);
+#else
+            // Regional indicators use the Common script in Qt 6.8.
+            for (const auto &family : fontFamilies)
+                QFontDatabase::addApplicationFallbackFontFamily(QChar::Script_Common, family);
+#endif
+            // Some font backends register the font but still paint two missing glyphs.
+            QTextLayout probe(QStringLiteral("\U0001F1ED\U0001F1F0"), QApplication::font());
+            probe.beginLayout();
+            if (auto line = probe.createLine(); line.isValid()) line.setLineWidth(128);
+            probe.endLayout();
+            const auto runs = probe.glyphRuns();
+            SetCountryFlagFontAvailable(runs.size() == 1 && runs.first().glyphIndexes().size() == 1
+                                        && runs.first().glyphIndexes().first() != 0);
         } else
         {
             qDebug() << "could not load emoji font!";

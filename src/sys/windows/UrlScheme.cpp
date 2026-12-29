@@ -49,6 +49,14 @@ bool UrlScheme_IsCurrent(Association a) {
     for (const QString &key : commandKeys(a)) {
         QSettings s(key, QSettings::NativeFormat);
         if (s.value("shell/open/command/Default").toString() != command) return false;
+        if (a == Association::Links) return s.contains("URL Protocol");
+    }
+    QSettings app(kClasses + "\\Applications\\" + exeName(), QSettings::NativeFormat);
+    for (const QString &ext : kConfigExtensions) {
+        if (!app.contains("SupportedTypes/" + ext) ||
+            !QSettings(kClasses + "\\" + ext + "\\OpenWithProgids", QSettings::NativeFormat).contains(kProgId)) {
+            return false;
+        }
     }
     return true;
 }
@@ -95,14 +103,21 @@ void UrlScheme_Apply(Association a) {
 void UrlScheme_Remove(Association a) {
     // Removing from the parent key drops the whole subtree; QSettings::remove("") would only empty it and leave the node behind.
     QSettings classes(kClasses, QSettings::NativeFormat);
+    // A second portable installation may have taken ownership since the dialog opened.
+    const auto owned = [&](const QString &key) {
+        return classes.value(key + "/shell/open/command/Default").toString().compare(openCommand(), Qt::CaseInsensitive) == 0;
+    };
     if (a == Association::Links) {
-        classes.remove("ownbox");
+        if (owned("ownbox")) classes.remove("ownbox");
     } else {
-        classes.remove(kProgId);
-        classes.remove("Applications/" + exeName());
+        const auto appKey = "Applications/" + exeName();
+        if (owned(appKey)) classes.remove(appKey);
         // Only our own progid goes; the extension's default was never ours to touch.
-        for (const QString &ext : kConfigExtensions + kRetiredExtensions) {
-            QSettings(kClasses + "\\" + ext + "\\OpenWithProgids", QSettings::NativeFormat).remove(kProgId);
+        if (owned(kProgId)) {
+            classes.remove(kProgId);
+            for (const QString &ext : kConfigExtensions + kRetiredExtensions) {
+                QSettings(kClasses + "\\" + ext + "\\OpenWithProgids", QSettings::NativeFormat).remove(kProgId);
+            }
         }
     }
     classes.sync();

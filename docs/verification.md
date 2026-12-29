@@ -1,8 +1,25 @@
 # OwnBox for Windows · 构建与验证
 
+## 1.0.2 预览版
+
+2026 年 12 月 29 日，基于本仓库的 `v1.0.1`。Windows x64 便携程序经过交叉编译。界面截图与交互测试来自 Linux 下的 Qt 6.8.2 离屏窗口，使用临时数据库、合成备份和本机服务。系统集成项目使用隔离测试，未在原生 Windows 桌面实测。
+
+| 项目 | 验证结果 |
+| --- | --- |
+| 节点 | 在连接概览和详细列表核对选择、双击、回车、切换与右键启动的目标编号。对单选、多选、分组、排序、清除和失败重试进行回环测试。 |
+| 界面 | 在 1093 × 614 逻辑像素下检查 33 种节点编辑表单，确认和取消始终可见。另测深色模式、125% 缩放和地区字体回退。 |
+| 路由 | 连续打开 20 次，检查新增、克隆、保存、切换和删除。使用本地服务确认远程预览和获取、取消、一次性直连及保护模式。 |
+| 手机备份 | 检查 JSON、ZIP、旧节点字段、冲突列表、预览、追加与写入失败回滚。1,000 个节点保存后回读顺序与名称一致。两种格式各完成 10 次回环请求。 |
+| 更新和关联 | 本机慢响应服务验证取消检查后断开。隔离存储测试注册、注销、修复缺失项以及保留其他安装的关联。 |
+| 分发 | 主程序文件和产品版本均为 1.0.2。22 个 x64 程序和库的包内导入检查通过。主程序未签名。 |
+
+仍需在实际电脑上验证托盘、权限、注册表、开机自启、系统代理、虚拟网卡、重启升级和外部线路。未使用用户手机上的真实备份。服务选项选择与本机连通测试无法证明外部服务可用。
+
+## 1.0.1 验证环境
+
 2026 年 12 月 28 日，1.0.1 预览版。源码基于本仓库的 `v1.0.0`。界面从桌面程序的 Qt 窗口采集，使用临时数据库、示例节点和独立回环服务。Windows x64 程序经过交叉编译和文件检查，尚未在原生 Windows 桌面运行。
 
-## 本次验证
+## 1.0.1 历史验证
 
 | 项目 | 结果 |
 | --- | --- |
@@ -25,7 +42,7 @@
 ```bash
 mkdir -p build-ui
 curl -fLsS https://raw.githubusercontent.com/throneproj/routeprofiles/rule-set/srslist.h -o build-ui/srslist.h
-cmake -S . -B build-ui -G Ninja -DCMAKE_BUILD_TYPE=Release -DINPUT_VERSION=1.0.1 -DOWNBOX_UI_TEST=ON
+cmake -S . -B build-ui -G Ninja -DCMAKE_BUILD_TYPE=Release -DINPUT_VERSION=1.0.2 -DOWNBOX_UI_TEST=ON
 cmake --build build-ui --parallel 4
 export QT_QPA_PLATFORM=offscreen
 QT_SCALE_FACTOR=2 CAPTURE_DIR=shots/zh build-ui/OwnBox
@@ -33,6 +50,11 @@ EMPTY_CASE=1 CAPTURE_DIR=shots/empty build-ui/OwnBox
 EN_CASE=1 CAPTURE_DIR=shots/en build-ui/OwnBox
 ROUTE_TEST=1 ROUTE_REPEAT=50 CRUD_TEST=1 CAPTURE_DIR=shots/routes build-ui/OwnBox
 MOVE_TEST=1 CAPTURE_DIR=shots/move build-ui/OwnBox
+SELECTED_TEST_MENU=1 CAPTURE_DIR=shots/test-menu build-ui/OwnBox
+COLUMN_TEST=1 CAPTURE_DIR=shots/columns build-ui/OwnBox
+for mode in click enter double sorted switch details; do
+  NODE_ACTION_TEST="$mode" CAPTURE_DIR="shots/$mode" build-ui/OwnBox
+done
 VIDEO=1 CAPTURE_DIR=shots/video build-ui/OwnBox
 python3 -I script/check_translations.py
 ```
@@ -62,7 +84,7 @@ SCALE_TEST=1 MOBILE_TEST=1 CAPTURE_DIR=shots/scale build-ui/OwnBox
 ```powershell
 New-Item -ItemType Directory -Force build
 Invoke-WebRequest https://raw.githubusercontent.com/throneproj/routeprofiles/rule-set/srslist.h -OutFile build/srslist.h
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DINPUT_VERSION=1.0.1 -DOWNBOX_UI_TEST=OFF
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DINPUT_VERSION=1.0.2 -DOWNBOX_UI_TEST=OFF
 cmake --build build --parallel 4
 windeployqt --release build/OwnBox.exe
 ```

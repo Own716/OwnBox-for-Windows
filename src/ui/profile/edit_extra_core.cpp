@@ -25,10 +25,16 @@ void EditExtraCore::onStart(std::shared_ptr<Configs::Profile> _ent) {
     ui->config->setPlainText(outbound->extraCoreConf);
     ui->args->setText(outbound->extraCoreArgs);
     ui->no_logs->setChecked(outbound->noLogs);
+    ui->path_combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    ui->path_combo->setMinimumContentsLength(12);
+    ui->path_combo->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    connect(ui->path_combo, &QComboBox::currentTextChanged, this, [this](const QString &path) {
+        ui->path_combo->setToolTip(path.toHtmlEscaped());
+    });
     ui->path_combo->addItems(Configs::dataManager->settingsRepo->GetExtraCorePaths());
     ui->path_combo->setCurrentText(outbound->extraCorePath);
 
-    connect(ui->path_button, &QPushButton::pressed, this, [=,this]
+    connect(ui->path_button, &QPushButton::clicked, this, [this]
     {
         auto f = NativeFileDialog::getOpenFileName();
         if (f.isEmpty())
@@ -41,8 +47,6 @@ void EditExtraCore::onStart(std::shared_ptr<Configs::Profile> _ent) {
         }
         if (Configs::dataManager->settingsRepo->AddExtraCorePath(f)) ui->path_combo->addItem(f);
         ui->path_combo->setCurrentText(f);
-        ui->path_combo->setSizeAdjustPolicy(QComboBox::AdjustToContents);
-        adjustSize();
     });
 }
 

@@ -424,6 +424,10 @@ Outbound: %4</source>
 <context>
     <name>DialogBasicSettings</name>
     <message>
+        <source>Could not remove the association. Check permissions and try again.</source>
+        <translation>无法移除关联，请检查权限后重试。</translation>
+    </message>
+    <message>
         <source>Basic Settings</source>
         <translation>基本设置</translation>
     </message>
@@ -4096,6 +4100,10 @@ A domain listed with only one address family is answered NXDOMAIN for the other,
 </context>
 <context>
     <name>DialogOtpManager</name>
+    <message>
+        <source>No accounts yet. Import an account or scan a QR code.</source>
+        <translation>还没有添加账户，可从下方导入或扫描二维码。</translation>
+    </message>
     <message>
         <source>OTP Manager</source>
         <translation>OTP 管理器</translation>
@@ -10745,6 +10753,14 @@ Error: %2</source>
 <context>
     <name>QObject</name>
     <message>
+        <source>Canceled</source>
+        <translation>已取消</translation>
+    </message>
+    <message>
+        <source>Speed test failed</source>
+        <translation>测速失败</translation>
+    </message>
+    <message>
         <source>Auto Selector</source>
         <translation>自动选择器</translation>
     </message>
@@ -11396,7 +11412,7 @@ Deleted %5 Profiles:
     </message>
     <message>
         <source>Request with proxy but no profile started.</source>
-        <translation>有用代理的请求，但未启动配置档。</translation>
+        <translation>此请求需要代理，请先连接节点再重试。</translation>
     </message>
     <message>
         <source>Failed to reach the core.</source>
@@ -12789,6 +12805,18 @@ OwnBox 会在后台持续重试；重启 OwnBox 也会触发重试。</translati
 </context>
 <context>
     <name>RouteItem</name>
+    <message>
+        <source>No node connected</source>
+        <translation>尚未连接节点</translation>
+    </message>
+    <message>
+        <source>This download requires a proxy. Connect a node first, or fetch directly from %1 just this once. The server will see your network address. Your proxy settings will stay unchanged.</source>
+        <translation>已设置通过代理获取路由。请先连接节点，也可以仅本次直连 %1。直连会向对方显示你的网络出口 IP，不会更改代理设置。</translation>
+    </message>
+    <message>
+        <source>Use direct connection once</source>
+        <translation>仅本次直连</translation>
+    </message>
     <message>
         <source>Routing Profile</source>
         <translation>路由配置档</translation>
@@ -17560,7 +17588,7 @@ Remove that endpoint from this routing profile as well?</source>
     </message>
     <message>
         <source>Each step tests only the profiles that passed the one before.</source>
-        <translation>每一步只测试通过了上一步的配置档。</translation>
+        <translation>只有通过当前步骤的节点才会进入下一步。</translation>
     </message>
     <message>
         <source>URL test</source>
@@ -17568,7 +17596,7 @@ Remove that endpoint from this routing profile as well?</source>
     </message>
     <message>
         <source>Remove unavailable</source>
-        <translation>移除不可用项</translation>
+        <translation>删除未通过 URL 测试的节点</translation>
     </message>
     <message>
         <source>Deletes the profiles that fail the URL test.</source>
@@ -17797,12 +17825,12 @@ Remove that endpoint from this routing profile as well?</source>
 <context>
     <name>ServiceCheckSelector</name>
     <message>
-        <source>Loading services</source>
-        <translation>正在加载服务</translation>
+        <source>Services unavailable. Check the core and reopen this window.</source>
+        <translation>服务不可用，请检查核心后重新打开此窗口。</translation>
     </message>
     <message>
-        <source>Cannot load services: %1</source>
-        <translation>无法加载服务: %1</translation>
+        <source>Loading services</source>
+        <translation>正在加载服务</translation>
     </message>
     <message>
         <source>No services available</source>

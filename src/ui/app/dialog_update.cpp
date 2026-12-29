@@ -79,24 +79,31 @@ namespace {
         return QString::fromUtf8(GuiStartup::TranslationLocale().startsWith("zh") ? zh : en);
     }
 
-    QPointer<QProgressDialog> updateProgress(QWidget *parent, const QString &message) {
+    QPointer<QProgressDialog> updateProgress(QWidget *parent, const QString &message, const std::stop_source &cancel) {
         auto *dlg = new QProgressDialog(message, updateText("Cancel", "取消"), 0, 0, parent);
         dlg->setWindowTitle(QStringLiteral("OwnBox"));
         dlg->setWindowModality(Qt::WindowModal);
         dlg->setMinimumDuration(0);
-        QObject::connect(dlg, &QProgressDialog::canceled, dlg, &QObject::deleteLater);
+        QObject::connect(dlg, &QProgressDialog::canceled, dlg, [cancel, dlg] {
+            cancel.request_stop();
+            dlg->deleteLater();
+        });
+        QObject::connect(dlg, &QObject::destroyed, [cancel] { cancel.request_stop(); });
         dlg->show();
         return dlg;
     }
 
     void downloadRelease(QWidget *parent, const OwnBoxRelease::Release &release, const std::function<void()> &quit) {
-        const auto progress = updateProgress(parent, updateText("Downloading and verifying the update…", "正在下载并校验更新包…"));
+        const std::stop_source cancel;
+        const auto progress = updateProgress(parent, updateText("Downloading and verifying the update…", "正在下载并校验更新包…"), cancel);
         const QString dir = QCoreApplication::applicationDirPath();
         runOnNewThread([=] {
             HttpGetOptions options;
             options.strictTls = true;
             options.maxBytes = release.bytes;
+            options.cancel = cancel.get_token();
             const auto response = NetworkRequestHelper::HttpGet(release.download, options);
+            if (cancel.stop_requested()) return;
             QString name;
             if (response.status == 200 && response.error.isEmpty() && response.data.size() == release.bytes &&
                 QCryptographicHash::hash(response.data, QCryptographicHash::Sha256).toHex() == release.sha256) {
@@ -108,7 +115,7 @@ namespace {
                 }
             }
             runOnUiThread([=] {
-                if (progress && !progress->wasCanceled()) {
+                if (progress && !cancel.stop_requested() && !progress->wasCanceled()) {
                     progress->hide();
                     progress->deleteLater();
                     const QString helper = dir + "/updater.old";
@@ -130,18 +137,21 @@ namespace {
 }
 
 void DialogUpdate::check(QWidget *parent, bool previews, const std::function<void()> &quitForUpdate) {
-    const auto progress = updateProgress(parent, updateText("Checking for updates…", "正在检查更新…"));
+    const std::stop_source cancel;
+    const auto progress = updateProgress(parent, updateText("Checking for updates…", "正在检查更新…"), cancel);
     runOnNewThread([=] {
         HttpGetOptions options;
         options.strictTls = true;
         options.maxBytes = 4 * 1024 * 1024;
+        options.cancel = cancel.get_token();
         const auto response = NetworkRequestHelper::HttpGet(
             "https://api.github.com/repos/Own716/OwnBox-for-Windows/releases?per_page=50", options);
+        if (cancel.stop_requested()) return;
         const auto feed = QJsonDocument::fromJson(response.data);
         const bool ok = response.status == 200 && response.error.isEmpty() && feed.isArray();
         const auto release = OwnBoxRelease::newest(feed.array(), previews);
         runOnUiThread([=] {
-            if (!progress || progress->wasCanceled()) return;
+            if (!progress || cancel.stop_requested() || progress->wasCanceled()) return;
             progress->hide();
             progress->deleteLater();
             if (!ok) {

@@ -88,7 +88,8 @@ void ServiceCheckSelector::changeEvent(QEvent *event) {
 
 void ServiceCheckSelector::populate(const Engine::ServiceChecks::Definitions &definitions) {
     if (!definitions.error.isEmpty()) {
-        showMessage(tr("Cannot load services: %1").arg(definitions.error));
+        showMessage(tr("Services unavailable. Check the core and reopen this window."));
+        setToolTip(definitions.error.toHtmlEscaped());
         return;
     }
     if (definitions.checks.isEmpty()) {
@@ -191,7 +192,7 @@ void ServiceCheckPicker::resizeEvent(QResizeEvent *event) {
 
 void ServiceCheckPicker::populate(const Engine::ServiceChecks::Definitions &definitions) {
     if (!definitions.error.isEmpty()) {
-        showMessage(ServiceCheckSelector::tr("Cannot load services: %1").arg(definitions.error));
+        showMessage(ServiceCheckSelector::tr("Services unavailable. Check the core and reopen this window."));
         return;
     }
     if (definitions.checks.isEmpty()) {

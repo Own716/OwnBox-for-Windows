@@ -279,6 +279,10 @@ DialogBasicSettings::DialogBasicSettings(QWidget *parent)
             snapshot_.*autoRegisterKey = false;
             autoRegister->setChecked(false);
             refreshUrlSchemeStatus();
+            if (UrlScheme_IsCurrent(a)) {
+                QMessageBox::warning(this, ui->url_scheme_box->title(),
+                                     tr("Could not remove the association. Check permissions and try again."));
+            }
         });
     };
     connectAssociation(Association::Links, &Configs::SettingsValues::url_scheme_auto_register, ui->url_scheme_auto_register,

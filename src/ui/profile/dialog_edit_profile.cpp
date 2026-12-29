@@ -176,10 +176,7 @@ public:
     using QScrollArea::QScrollArea;
     QSize sizeHint() const override {
         if (!widget()) return QScrollArea::sizeHint();
-        const auto limit = screen()->availableGeometry().size() - QSize(24, 48);
-        auto wanted = widget()->sizeHint().expandedTo(widget()->minimumSizeHint());
-        if (wanted.height() > limit.height()) wanted.rwidth() += style()->pixelMetric(QStyle::PM_ScrollBarExtent);
-        return wanted.boundedTo(limit);
+        return widget()->sizeHint().expandedTo(widget()->minimumSizeHint());
     }
 protected:
     bool eventFilter(QObject *object, QEvent *event) override {
@@ -200,7 +197,12 @@ DialogEditProfile::DialogEditProfile(const QString &_type, int profileOrGroupId,
     area->setWidget(body);
     auto *wrapper = new QVBoxLayout(this);
     wrapper->setContentsMargins(0, 0, 0, 0);
-    wrapper->addWidget(area);
+    wrapper->setSpacing(0);
+    wrapper->addWidget(area, 1);
+    // Keep validation, OK and Cancel visible while the protocol form scrolls.
+    ui->left->removeItem(ui->horizontalLayout_4);
+    ui->horizontalLayout_4->setContentsMargins(16, 4, 16, 12);
+    wrapper->addLayout(ui->horizontalLayout_4);
     form = new Validation::Form(this);
     form->attachStatus(ui->buttonBox);
 
@@ -451,7 +453,10 @@ void DialogEditProfile::relayout() {
 
 void DialogEditProfile::fitToContent() {
     ui->dialog_layout->activate();
-    resize(layout()->itemAt(0)->widget()->sizeHint());
+    const auto room = screen()->availableGeometry().size() - QSize(24, 48);
+    auto want = layout()->sizeHint();
+    if (want.height() > room.height()) want.rwidth() += style()->pixelMetric(QStyle::PM_ScrollBarExtent);
+    resize(want.boundedTo(room));
     adjustPosition(mainwindow);
 }
 

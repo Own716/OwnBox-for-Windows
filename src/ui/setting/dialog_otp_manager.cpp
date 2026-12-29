@@ -148,6 +148,17 @@ void DialogOtpManager::setupOtpList() {
     connect(pasteShortcut, &QShortcut::activated, this, [this] { importOtpFromClipboard(); });
 
     ui->otp_list->setAccessibleName(tr("OTP accounts"));
+    auto *empty = new QLabel(tr("No accounts yet. Import an account or scan a QR code."), ui->otp_list->viewport());
+    empty->setObjectName("otpEmpty");
+    empty->setWordWrap(true);
+    empty->setAlignment(Qt::AlignCenter);
+    empty->setAttribute(Qt::WA_TransparentForMouseEvents);
+    auto *placeholder = new QVBoxLayout(ui->otp_list->viewport());
+    placeholder->addWidget(empty);
+    const auto showEmpty = [this,empty] { empty->setVisible(ui->otp_list->count() == 0); };
+    connect(ui->otp_list->model(), &QAbstractItemModel::rowsInserted, empty, showEmpty);
+    connect(ui->otp_list->model(), &QAbstractItemModel::rowsRemoved, empty, showEmpty);
+    connect(ui->otp_list->model(), &QAbstractItemModel::modelReset, empty, showEmpty);
     for (const auto key : {Qt::Key_Return, Qt::Key_Enter}) {
         auto *sc = new QShortcut(QKeySequence(key), ui->otp_list, nullptr, nullptr, Qt::WidgetShortcut);
         connect(sc, &QShortcut::activated, this, [this] {

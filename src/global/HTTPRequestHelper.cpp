@@ -54,6 +54,13 @@ namespace Configs_network {
         return p;
     }
 
+    bool CanOfferDirectRouteFetch() {
+        const auto &settings = Configs::dataManager->settingsRepo;
+        return (settings->net_use_proxy || settings->spmode_system_proxy)
+            && Engine::Lifecycle::RunningProfileId() < 0
+            && !settings->kill_switch && !Sys::KillSwitch::BlocksAppTraffic();
+    }
+
     bool RequestUsesMixedInbound(bool useProxy, QString *error) {
         const auto &settings = Configs::dataManager->settingsRepo;
         const bool guarded = Sys::KillSwitch::BlocksAppTraffic();
@@ -80,6 +87,7 @@ namespace Configs_network {
     }
 
     HTTPResponse NetworkRequestHelper::HttpGet(const QString &url, const HttpGetOptions &options) {
+        if (options.cancel.stop_requested()) return HTTPResponse{QObject::tr("Canceled")};
         if (!QSslSocket::isProtocolSupported(options.tlsProtocol)) {
             return HTTPResponse{QObject::tr("The selected TLS version is not supported on this system.")};
         }
@@ -89,13 +97,17 @@ namespace Configs_network {
         accessManager.setTransferTimeout(10000);
         request.setUrl(url);
         QString proxyError;
-        if (RequestUsesMixedInbound(options.useProxy, &proxyError)) accessManager.setProxy(MixedInboundProxy());
-        else if (!proxyError.isEmpty()) return HTTPResponse{proxyError};
+        // As with both proxy toggles off, leave the OS network configuration intact.
+        // Check again on the worker in case a guard was armed while the prompt was open.
+        if (!options.directRouteOnce || options.useProxy || !CanOfferDirectRouteFetch()) {
+            if (RequestUsesMixedInbound(options.useProxy, &proxyError)) accessManager.setProxy(MixedInboundProxy());
+            else if (!proxyError.isEmpty()) return HTTPResponse{proxyError};
+        }
         request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
         request.setAttribute(QNetworkRequest::Http2AllowedAttribute, options.http2);
         request.setHeader(QNetworkRequest::KnownHeaders::UserAgentHeader,
                           options.userAgent.isEmpty() ? Configs::dataManager->settingsRepo->GetUserAgent() : options.userAgent);
-        const bool insecure = Configs::dataManager->settingsRepo->net_insecure && !options.strictTls;
+        const bool insecure = Configs::dataManager->settingsRepo->net_insecure && !options.strictTls && !options.directRouteOnce;
         auto ssl = request.sslConfiguration();
         ssl.setProtocol(options.tlsProtocol);
         if (insecure) ssl.setPeerVerifyMode(QSslSocket::PeerVerifyMode::VerifyNone);
@@ -125,8 +137,14 @@ namespace Configs_network {
         });
         QEventLoop loop;
         connect(_reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
-        loop.exec();
-        body += _reply->readAll();
+        {
+            // Cancellation can originate on the UI thread. Abort on the reply's own thread.
+            std::stop_callback stop(options.cancel, [_reply] {
+                QMetaObject::invokeMethod(_reply, &QNetworkReply::abort, Qt::QueuedConnection);
+            });
+            if (!_reply->isFinished()) loop.exec();
+        }
+        if (_reply->isOpen()) body += _reply->readAll();
 
         HTTPResponse result;
         result.header = _reply->rawHeaderPairs();

@@ -34,6 +34,8 @@
 #include <QSignalBlocker>
 #include <QStackedWidget>
 #include <QStyledItemDelegate>
+#include <QStylePainter>
+#include <QStyleOptionButton>
 #include <QTabBar>
 #include <QTableView>
 #include <QVBoxLayout>
@@ -51,8 +53,30 @@ QLabel *label(const QString &value, const char *role) {
     return l;
 }
 
+// Native Windows focus rectangles outlive mouse clicks and menu popups.
+// Preserve normal focus/keyboard activation and draw a keyboard-only ring.
+class DesktopButton final : public QPushButton {
+public:
+    using QPushButton::QPushButton;
+protected:
+    void paintEvent(QPaintEvent *) override {
+        QStyleOptionButton opt;
+        initStyleOption(&opt);
+        const bool keyboard = hasFocus() && window()->testAttribute(Qt::WA_KeyboardFocusChange);
+        opt.state &= ~QStyle::State_HasFocus;
+        QStylePainter painter(this);
+        painter.drawControl(QStyle::CE_PushButton, opt);
+        if (!keyboard) return;
+        painter.setRenderHint(QPainter::Antialiasing);
+        const QColor color = property("kind") == "primary" ? QColor(Qt::white) : QColor("#4785fc");
+        painter.setPen(QPen(color, 1.5));
+        painter.setBrush(Qt::NoBrush);
+        painter.drawRoundedRect(rect().adjusted(3,3,-3,-3), 7, 7);
+    }
+};
+
 QPushButton *button(const QString &caption, const char *name, const char *kind, const char *glyph = "") {
-    auto *b = new QPushButton(caption);
+    auto *b = new DesktopButton(caption);
     b->setObjectName(name);
     b->setProperty("kind",kind);
     b->setProperty("glyph",glyph);
@@ -158,7 +182,7 @@ public:
         p.drawRoundedRect(track,11,11);
         p.setBrush(Qt::white);
         p.drawEllipse(track.center()+QPointF(isChecked()?9:-9,0),8,8);
-        if (hasFocus()) {
+        if (hasFocus() && window()->testAttribute(Qt::WA_KeyboardFocusChange)) {
             p.setPen(QPen(QColor("#4785fc"),1.5));p.setBrush(Qt::NoBrush);
             p.drawLine(0,height()-1,width(),height()-1);
         }
@@ -292,11 +316,18 @@ public:
             p->setPen(QPen(selected?blue:ink("#bbc7da","#61728b"),1.5));
             p->setBrush(Qt::NoBrush);
             p->drawEllipse(ctr,6.5,6.5);
-            if(selected) { p->setPen(Qt::NoPen);p->setBrush(blue);p->drawEllipse(ctr,3.6,3.6); }
+            if (idx.data(Model::ProfileIdRole).toInt() == o.widget->property("runningId").toInt()) {
+                p->setPen(QPen(ink("#008766","#47d6af"),2,Qt::SolidLine,Qt::RoundCap));
+                p->setBrush(Qt::NoBrush);
+                p->drawEllipse(ctr,7.5,7.5);
+                p->drawLine(ctr+QPointF(-3,0),ctr+QPointF(-1,2));
+                p->drawLine(ctr+QPointF(-1,2),ctr+QPointF(3,-2));
+            } else if(selected) { p->setPen(Qt::NoPen);p->setBrush(blue);p->drawEllipse(ctr,3.6,3.6); }
             area.setLeft(o.rect.left()+42);
         } else if(idx.column()==Model::ColLatency && !value.isEmpty()) {
             const QColor latency=idx.data(Qt::ForegroundRole).value<QColor>();
             fg=latency.isValid()?latency:fg;
+            if (dark && fg.lightness() < 150) fg.setHsl(fg.hslHue(),qMin(fg.hslSaturation(),185),183);
             f.setWeight(QFont::DemiBold);
             p->setPen(Qt::NoPen);p->setBrush(fg);
             p->drawEllipse(QPointF(area.left()+4,area.center().y()+0.5),3,3);
@@ -354,10 +385,13 @@ DesktopShell::DesktopShell(MainWindow *window, Ui::MainWindow *widgets)
         if(error) QMessageBox::warning(host,ui->menu_basic_settings->text(),error->message);
         else themeManager()->ApplyTheme(Configs::dataManager->settingsRepo->theme);
     });
+    details=button({},"nodes","tool","nodes");
+    top->addWidget(details);
+    connect(details,&QPushButton::clicked,this,[this]{go(page==Profiles ? Overview : Profiles);});
     manage=button(text("Manage groups","管理分组"),"deskManage","tool","folder");
     top->addWidget(manage);
     connect(manage,&QPushButton::clicked,this,[this] {
-        if(page==Profiles) ui->menuTesting->popup(manage->mapToGlobal(QPoint(0,manage->height()+4)));
+        if(page!=Subscriptions) ui->menuTesting->popup(manage->mapToGlobal(QPoint(0,manage->height()+4)));
         else ui->menu_manage_groups->trigger();
     });
     updateAll=button(text("Update all","全部更新"),"deskUpdate","tool","sync");
@@ -383,7 +417,9 @@ DesktopShell::DesktopShell(MainWindow *window, Ui::MainWindow *widgets)
     pages->setObjectName("deskPages");
     body->addWidget(pages,1);
     pages->addWidget(home=buildOverview());
-    pages->addWidget(classic);
+    // Detailed node management lives under the same connection card as the quick list.
+    home->layout()->addWidget(classic);
+    static_cast<QVBoxLayout*>(home->layout())->setStretchFactor(classic,1);
     subscriptions=new QScrollArea;
     subscriptions->setObjectName("deskSubscriptions");
     subscriptions->setFrameShape(QFrame::NoFrame);
@@ -426,6 +462,7 @@ void DesktopShell::buildRail() {
     const QStringList titles{text("Overview","连接概览"),text("Profiles","节点管理"),text("Subscriptions","订阅管理"),text("Activity","运行监控")};
     const char *icons[]={"home","nodes","subs","pulse"};
     for(int i=0;i<4;++i) {
+        if (i==Profiles) continue;
         auto *b=button(titles[i],icons[i],"nav",icons[i]);
         b->setCheckable(true);b->setAutoExclusive(true);
         navigation[i]=b;l->addWidget(b);
@@ -466,8 +503,11 @@ QWidget *DesktopShell::buildOverview() {
     auto *col=new QVBoxLayout(widget);
     col->setContentsMargins(0,0,0,0);
     col->setSpacing(18);
-    auto *row=new QHBoxLayout;row->setSpacing(16);
-    col->addLayout(row);
+    overviewPanel=new QWidget;
+    auto *row=new QHBoxLayout(overviewPanel);
+    row->setContentsMargins(0,0,0,0);
+    row->setSpacing(16);
+    col->addWidget(overviewPanel);
     auto *scene=new Panorama;
     scene->setObjectName("deskScene");
     auto *hero=new QVBoxLayout(scene);
@@ -484,10 +524,25 @@ QWidget *DesktopShell::buildOverview() {
     power=button({},"deskPower","primary","power");
     power->setFixedHeight(40);
     power->setMinimumWidth(118);
-    connect(power,&QPushButton::clicked,ui->toolButton_startstop,&QAbstractButton::click);
+    connect(power,&QPushButton::clicked,this,[this] {
+        const int id=switchTarget();
+        if (id>=0) host->profile_start(id);
+        else ui->toolButton_startstop->click();
+    });
     power->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(power,&QWidget::customContextMenuRequested,host,&MainWindow::show_startstop_menu);
-    hero->addWidget(power,0,Qt::AlignLeft);
+    auto *controls=new QHBoxLayout;
+    controls->setSpacing(10);
+    controls->addWidget(power);
+    disconnectNode=button(text("Disconnect","断开连接"),"deskDisconnect","tool");
+    disconnectNode->setFixedHeight(40);
+    connect(disconnectNode,&QPushButton::clicked,this,[this] {
+        if (ui->toolButton_startstop->state()==StartStopButton::State::Running)
+            host->profile_stop(false,false,true);
+    });
+    controls->addWidget(disconnectNode);
+    controls->addStretch();
+    hero->addLayout(controls);
     row->addWidget(scene,7);
     auto *modes=card("deskModes");
     auto *box=new QVBoxLayout(modes);
@@ -504,8 +559,8 @@ QWidget *DesktopShell::buildOverview() {
     box->addWidget(inbound);
     row->addWidget(modes,3);
 
-    auto *nodes=card("deskList");
-    auto *list=new QVBoxLayout(nodes);
+    quickList=card("deskList");
+    auto *list=new QVBoxLayout(quickList);
     list->setContentsMargins(16,14,16,9);list->setSpacing(10);
     auto *bar=new QHBoxLayout;
     groups=new QTabBar;
@@ -523,6 +578,13 @@ QWidget *DesktopShell::buildOverview() {
         showProfiles();
         if(!host->profileFilterButton->isChecked())host->profileFilterButton->click();
     });
+    auto *selectedTest=button(text("Test selection","单节点测试"),"deskTestSelected","secondary","pulse");
+    selectedTest->setToolTip(text("Test only the selected nodes","仅测试选中的节点，不影响同组其他节点。"));
+    bar->addWidget(selectedTest);
+    connect(selectedTest,&QPushButton::clicked,this,[this,selectedTest]{
+        if (!table->selectionModel()->hasSelection()) return;
+        ui->menu_test_selected->popup(selectedTest->mapToGlobal(QPoint(0,selectedTest->height()+3)));
+    });
     test=button(text("Group tests","分组测试"),"deskTest","light","speed");
     bar->addWidget(test);
     connect(test,&QPushButton::clicked,this,[this]{
@@ -535,8 +597,23 @@ QWidget *DesktopShell::buildOverview() {
     table->setModel(ui->profilesTableView->model());
     // One selection even for grouped or filtered tables. No duplicate profile storage.
     table->setSelectionModel(ui->profilesTableView->selectionModel());
+    const auto updateTestButton=[this,selectedTest]{
+        const auto *selection=table->selectionModel();
+        const auto ranges=selection->selection();
+        selectedTest->setEnabled(selection->hasSelection());
+        selectedTest->setText(ranges.size()>1 || (!ranges.isEmpty() && ranges.first().height()>1)
+            ? text("Test selection","测试所选") : text("Test node","单节点测试"));
+    };
+    connect(table->selectionModel(),&QItemSelectionModel::selectionChanged,this,updateTestButton);
+    connect(table->model(),&QAbstractItemModel::modelReset,this,updateTestButton);
+    updateTestButton();
     table->setSelectionBehavior(QAbstractItemView::SelectRows);
-    table->setSelectionMode(QAbstractItemView::SingleSelection);
+    table->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    table->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(table,&QWidget::customContextMenuRequested,host,&MainWindow::showProfilesContextMenu);
+    table->setToolTip(text("Double-click to connect or switch. Right-click for more actions.",
+                           "双击连接或切换节点，右键可编辑、测试和管理节点。"));
+    table->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table->setFrameShape(QFrame::NoFrame);
     table->setShowGrid(false);
@@ -549,14 +626,23 @@ QWidget *DesktopShell::buildOverview() {
     auto *head=table->horizontalHeader();
     head->setDefaultAlignment(Qt::AlignLeft|Qt::AlignVCenter);
     head->setHighlightSections(false);
-    head->setSectionResizeMode(QHeaderView::Fixed);
-    head->setSectionResizeMode(Model::ColName,QHeaderView::Stretch);
+    head->setMinimumSectionSize(98);
+    head->setSectionResizeMode(QHeaderView::Interactive);
+    head->setToolTip(text("Drag a divider to resize. Double-click a divider to reset.",
+                          "拖动列分隔线调整宽度，双击分隔线恢复自动列宽。"));
     head->setSectionsClickable(true);
     head->setFixedHeight(37);
     table->hideColumn(Model::ColAddress);
     table->hideColumn(Model::ColTraffic);
     head->moveSection(head->visualIndex(Model::ColName),0);
     head->moveSection(head->visualIndex(Model::ColLatency),head->count()-1);
+    connect(head,&QHeaderView::sectionResized,this,[this](int,int,int){
+        if (!adjustingQuickWidths) quickWidthsEdited=true;
+    });
+    connect(head,&QHeaderView::sectionHandleDoubleClicked,this,[this](int){
+        quickWidthsEdited=false;
+        fitQuickColumns();
+    });
     connect(head,&QHeaderView::sectionClicked,this,[this,head](int col){
         ui->profilesTableView->horizontalHeader()->sectionClicked(col);
         const auto group=Configs::dataManager->groupsRepo->CurrentGroup();
@@ -565,13 +651,24 @@ QWidget *DesktopShell::buildOverview() {
             head->setSortIndicatorShown(true);
         }
     });
-    connect(table,&QTableView::doubleClicked,host,&MainWindow::on_profilesTableView_doubleClicked);
+    connect(table,&QTableView::doubleClicked,this,[this](const QModelIndex &idx) {
+        if (!idx.isValid()) return;
+        if (host->select_mode) {
+            host->on_profilesTableView_doubleClicked(idx);
+            return;
+        }
+        const auto state=ui->toolButton_startstop->state();
+        if (state!=StartStopButton::State::Idle && state!=StartStopButton::State::Running) return;
+        const auto current=host->runningSnapshot();
+        const int id=idx.data(Model::ProfileIdRole).toInt();
+        if (!current || current->id!=id) host->profile_start(id);
+    });
     connect(table->model(),&QAbstractItemModel::modelReset,this,&DesktopShell::syncRows);
     connect(table->model(),&QAbstractItemModel::rowsRemoved,this,&DesktopShell::syncRows);
     connect(table->model(),&QAbstractItemModel::rowsInserted,this,&DesktopShell::syncRows);
     connect(table->model(),&QAbstractItemModel::dataChanged,this,[this](const QModelIndex &a,const QModelIndex &b) {
         int row=table->currentIndex().row();
-        if(page==Overview && row>=a.row() && row<=b.row()) updateSelection();
+        if((page==Overview || page==Profiles) && row>=a.row() && row<=b.row()) updateSelection();
     });
     list->addWidget(table,1);
     empty=label({},"caption");empty->setAlignment(Qt::AlignCenter);
@@ -591,28 +688,35 @@ QWidget *DesktopShell::buildOverview() {
     prompts->addWidget(firstAction,0,Qt::AlignCenter);
     prompts->addStretch();
     list->addWidget(welcome,1);
-    col->addWidget(nodes,1);
+    col->addWidget(quickList,1);
     return widget;
 }
 
 void DesktopShell::go(Page next) {
     page=next;
-    navigation[page]->setChecked(true);
-    heading->setText(navigation[page]->property("fullText").toString());
-    manage->setVisible(page==Subscriptions || page==Profiles);
-    manage->setText(page==Profiles ? text("Group actions","分组操作") : text("Manage groups","管理分组"));
+    auto *nav=navigation[page==Profiles ? Overview : page];
+    nav->setChecked(true);
+    heading->setText(nav->property("fullText").toString());
+    const bool dashboard=page==Overview || page==Profiles;
+    details->setText(page==Profiles ? text("Quick list","简洁列表") : text("Manage nodes","节点管理"));
+    manage->setVisible(page!=Monitor);
+    const auto groupTitle=page==Subscriptions ? text("Manage groups","管理分组") : text("Group actions","分组操作");
+    manage->setAccessibleName(groupTitle);
+    manage->setToolTip(groupTitle);
+    manage->setText(compact ? QString() : groupTitle);
     add->setText(page==Subscriptions ? text("Add subscription","添加订阅") : text("Import","导入配置"));
     add->setVisible(page!=Monitor);
     updateAll->setVisible(page!=Monitor);
     if(page==Subscriptions) rebuildSubscriptions();
+    overviewPanel->setVisible(dashboard);
+    quickList->setVisible(page==Overview);
+    ui->centralwidget->setVisible(page==Profiles || page==Monitor);
     if(page==Profiles || page==Monitor) {
-        // Give each native panel the whole content area. A previously collapsed
-        // splitter pane must be expanded before its sibling is hidden.
         if (ui->splitter->sizes().contains(0)) ui->splitter->setSizes({1,1});
         ui->tabWidget->setVisible(page==Profiles);
         ui->splitter->widget(1)->setVisible(page==Monitor);
     }
-    pages->setCurrentWidget(page==Overview ? home : page==Subscriptions ? static_cast<QWidget*>(subscriptions) : ui->centralwidget);
+    pages->setCurrentWidget(page==Subscriptions ? static_cast<QWidget*>(subscriptions) : home);
     if(page==Profiles) {
         host->refresh_proxy_list_column_size();
         ui->profilesTableView->setFocus(Qt::OtherFocusReason);
@@ -629,6 +733,10 @@ void DesktopShell::go(Page next) {
 }
 
 void DesktopShell::showProfiles() {go(Profiles);}
+
+QTableView *DesktopShell::activeNodeTable() const {
+    return page==Overview ? table : ui->profilesTableView;
+}
 
 void DesktopShell::chooseGroup(int gid) {
     auto *bar=ui->tabWidget->tabBar();
@@ -671,9 +779,17 @@ void DesktopShell::syncRows() {
     syncStatus();
 }
 
+int DesktopShell::switchTarget() const {
+    if (ui->toolButton_startstop->state()!=StartStopButton::State::Running ||
+        !table->selectionModel()->hasSelection() || host->select_mode) return -1;
+    const auto running=host->runningSnapshot();
+    const int id=host->get_profile_to_start();
+    return running && running->id!=id ? id : -1;
+}
+
 void DesktopShell::updateSelection() {
     const auto running=host->runningSnapshot();
-    const int id=running ? -1 : host->get_profile_to_start();
+    const int id=running ? switchTarget() : host->get_profile_to_start();
     const auto picked=id>=0 ? Configs::dataManager->profilesRepo->GetProfile(id) : running;
     QString title,sub;
     if(picked && picked->outbound) {
@@ -693,7 +809,7 @@ void DesktopShell::updateSelection() {
 }
 
 void DesktopShell::syncStatus() {
-    if(page!=Overview)return;
+    if(page!=Overview && page!=Profiles)return;
     using State=StartStopButton::State;
     const auto *source=ui->toolButton_startstop;
     QString state=text("Disconnected","未连接"),action=text("Connect","连接");
@@ -703,12 +819,24 @@ void DesktopShell::syncStatus() {
         case State::Disconnecting: state=MainWindow::tr("Disconnecting");action=state;break;
         default: break;
     }
+    const auto running=host->runningSnapshot();
+    const int runningId=running ? running->id : -1;
+    if (!table->property("runningId").isValid() || table->property("runningId").toInt()!=runningId) {
+        table->setProperty("runningId",runningId);
+        table->viewport()->update();
+    }
+    const bool switching=running && running->outbound && switchTarget()>=0;
+    disconnectNode->setVisible(switching);
+    if (switching) {
+        state=text("Connected to ","当前连接 · ")+running->outbound->DisplayName();
+        action=text("Switch node","切换节点");
+    }
     if(source->lock()!=StartStopButton::Lock::Hidden)
         state+="   ·   "+source->toolTip().section('\n',1,1);
     status->setText(QStringLiteral("●  ")+state);
     status->setToolTip(source->toolTip());
     power->setEnabled(source->isEnabled());power->setText(action);
-    power->setToolTip(source->toolTip());
+    power->setToolTip(switching ? text("Switch to the selected node","切换到选中的节点") : source->toolTip());
     for(auto pair : {std::pair{proxy,ui->checkBox_SystemProxy},std::pair{tun,ui->checkBox_VPN}}){
         pair.first->setEnabled(pair.second->isEnabled());
         pair.first->setChecked(pair.second->isChecked());
@@ -926,13 +1054,11 @@ QLabel[ink="error"] {color:#ec5e61;}
 QPushButton[kind] {border:1px solid @edge;background:@panel;color:@fg;border-radius:10px;
     font-size:14px;font-weight:500;padding:0 14px;min-height:36px;}
 QPushButton[kind]:hover {background:@hover;border-color:#94b4ee;}
-QPushButton[kind]:focus {border-color:#619eff;}
 QPushButton[kind]:pressed {background:@active;border-color:#4c84f2;}
 QPushButton[kind="nav"] {padding:0 14px;border:1px solid transparent;text-align:left;border-radius:11px;
     font-weight:500;color:@soft;font-size:15px;background:transparent;}
 QPushButton[kind="nav"]:hover {background:@hover;color:@fg;}
 QPushButton[kind="nav"]:checked {background:@active;color:@accent;font-weight:600;}
-QPushButton[kind="nav"]:focus {border:1px solid @active;}
 QPushButton[kind="nav"][mini="true"] {padding:0;text-align:center;}
 QPushButton[kind="primary"] {color:#fff;background:#306cf1;border:1px solid #306cf1;padding:0 18px;}
 QPushButton[kind="primary"]:hover {background:#225bd7;border-color:#225bd7;}
@@ -943,6 +1069,7 @@ QPushButton[kind="light"], QPushButton[kind="flat"], QPushButton[kind="secondary
 }
 QPushButton[kind="flat"] {background:transparent;color:@accent;padding:0 2px;min-height:23px;}
 QPushButton[kind="secondary"] {background:@active;color:@accent;}
+QPushButton[kind="secondary"]:disabled {background:@band;color:@soft;}
 QPushButton[kind="light"]:hover, QPushButton[kind="flat"]:hover, QPushButton[kind="secondary"]:hover {color:@accent;background:@hover;}
 QPushButton#deskTheme {padding:0;}
 QPushButton#deskPower {font-weight:600;font-size:15px;border-radius:11px;}
@@ -951,7 +1078,7 @@ QPushButton#deskPower {font-weight:600;font-size:15px;border-radius:11px;}
 #deskGroups::tab:hover {background:@hover;}
 #deskGroups::tab:selected {background:@active;color:@accent;font-weight:600;}
 #deskTable, #deskTable QHeaderView {background:@panel;border:0;color:@fg;font-size:14px;outline:0;}
-#deskTable QHeaderView::section {border:0;background:@band;color:@soft;padding:0 12px;font-size:13px;font-weight:500;}
+#deskTable QHeaderView::section {border:0;border-right:1px solid @edge;background:@band;color:@soft;padding:0 12px;font-size:13px;font-weight:500;}
 #deskTable QHeaderView::section:first {padding-left:42px;}
 #deskTable QHeaderView::section:hover {color:@accent;}
 #desktop QScrollBar:vertical {width:9px;background:transparent;margin:0;}
@@ -966,7 +1093,7 @@ QWidget#centralwidget {border:1px solid @edge;border-radius:16px;background:@pan
 #RuntimeStatsWidget QGroupBox {background:@band; border:1px solid @edge; border-radius:12px; margin-top:10px; padding:19px 10px 8px 10px; color:@accent; font-weight:600;}
 #RuntimeStatsWidget QGroupBox::title {subcontrol-origin:margin; subcontrol-position:top left; left:14px; top:0; padding:0 6px; background:@panel;}
 #centralwidget #profilesTableView {selection-background-color:@active;selection-color:@accent; font-size:14px; outline:0;}
-#centralwidget #profilesTableView QHeaderView::section {padding:7px 3px; color:@soft; font-size:13px; background:@band;}
+#centralwidget #profilesTableView QHeaderView::section {padding:7px 4px; border-right:1px solid @edge; color:@soft; font-size:13px; background:@band;}
 #centralwidget #profilesTableView QLineEdit {border:1px solid @edge; padding:2px 4px; background:@panel;color:@fg; border-radius:4px;}
 #centralwidget #profilesTableView QLineEdit:focus {border-color:@accent;}
 #centralwidget QTabWidget::pane {border:none; background:@panel;}
@@ -1014,6 +1141,7 @@ void DesktopShell::fitWindow() {
     body->setContentsMargins(compact?16:26,tight?14:23,compact?16:26,tight?14:23);
     body->setSpacing(tight?12:19);
     wordmark->setVisible(!compact);version->setVisible(!compact);
+    manage->setText(compact ? QString() : manage->accessibleName());
     rate->setVisible(!compact && !rate->text().isEmpty());
     for(auto *b:rail->findChildren<QPushButton*>()){
         b->setText(compact ? QString() : QStringLiteral("  ")+b->property("fullText").toString());
@@ -1021,16 +1149,26 @@ void DesktopShell::fitWindow() {
             b->setProperty("mini",compact);b->style()->unpolish(b);b->style()->polish(b);
         }
     }
-    const int widthAvailable=width()-rail->width()-body->contentsMargins().left()*2;
     home->findChild<QWidget*>("deskScene")->setFixedHeight(tight?182:205);
     home->findChild<QWidget*>("deskModes")->setMinimumWidth(compact?208:250);
-    table->setColumnHidden(Model::ColSpeed,widthAvailable<750);
-    table->setColumnHidden(Model::ColExitIP,widthAvailable<585);
-    table->setColumnWidth(Model::ColType,widthAvailable<840?128:156);
-    table->setColumnWidth(Model::ColExitIP,widthAvailable<840?149:180);
-    table->setColumnWidth(Model::ColSpeed,widthAvailable<840?138:161);
-    table->setColumnWidth(Model::ColLatency,114);
     table->verticalHeader()->setDefaultSectionSize(tight?39:48);
+    fitQuickColumns();
+}
+
+void DesktopShell::fitQuickColumns() {
+    if (quickWidthsEdited || adjustingQuickWidths) return;
+    adjustingQuickWidths=true;
+    const int w=width()-rail->width()-body->contentsMargins().left()*2-46;
+    table->setColumnHidden(Model::ColSpeed,w<704);
+    table->setColumnHidden(Model::ColExitIP,w<540);
+    table->setColumnWidth(Model::ColType,w<794?128:148);
+    table->setColumnWidth(Model::ColExitIP,w<794?149:168);
+    table->setColumnWidth(Model::ColSpeed,w<794?138:147);
+    table->setColumnWidth(Model::ColLatency,114);
+    const int others=table->columnWidth(Model::ColType)+table->columnWidth(Model::ColExitIP)
+        +table->columnWidth(Model::ColSpeed)+table->columnWidth(Model::ColLatency);
+    table->setColumnWidth(Model::ColName,qMax(180,w-others));
+    adjustingQuickWidths=false;
 }
 
 void DesktopShell::resizeEvent(QResizeEvent *e) {

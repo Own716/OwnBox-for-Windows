@@ -409,6 +409,10 @@ Outbound: %4</source>
 <context>
     <name>DialogBasicSettings</name>
     <message>
+        <source>Could not remove the association. Check permissions and try again.</source>
+        <translation>تعذّرت إزالة الاقتران. تحقّق من الأذونات وحاول مجددًا.</translation>
+    </message>
+    <message>
         <source>Basic Settings</source>
         <translation>الإعدادات الأساسية</translation>
     </message>
@@ -4154,6 +4158,10 @@ A domain listed with only one address family is answered NXDOMAIN for the other,
 </context>
 <context>
     <name>DialogOtpManager</name>
+    <message>
+        <source>No accounts yet. Import an account or scan a QR code.</source>
+        <translation>لا توجد حسابات بعد. استورد حسابًا أو امسح رمز QR.</translation>
+    </message>
     <message>
         <source>OTP Manager</source>
         <translation>مدير OTP</translation>
@@ -10399,6 +10407,14 @@ Error: %2</source>
 <context>
     <name>QObject</name>
     <message>
+        <source>Canceled</source>
+        <translation>أُلغي</translation>
+    </message>
+    <message>
+        <source>Speed test failed</source>
+        <translation>فشل اختبار السرعة</translation>
+    </message>
+    <message>
         <source>Auto Selector</source>
         <translation>محدِّد تلقائي</translation>
     </message>
@@ -12448,6 +12464,18 @@ OwnBox keeps retrying in the background, and restarting OwnBox retries as well.<
 </context>
 <context>
     <name>RouteItem</name>
+    <message>
+        <source>No node connected</source>
+        <translation>لا توجد عقدة متصلة</translation>
+    </message>
+    <message>
+        <source>This download requires a proxy. Connect a node first, or fetch directly from %1 just this once. The server will see your network address. Your proxy settings will stay unchanged.</source>
+        <translation>يتطلب هذا التنزيل وكيلا. اتصل بعقدة أولا أو نزّل من %1 مباشرة لهذه المرة فقط. سيرى الخادم عنوان شبكتك. ستبقى إعدادات الوكيل دون تغيير.</translation>
+    </message>
+    <message>
+        <source>Use direct connection once</source>
+        <translation>اتصال مباشر لهذه المرة فقط</translation>
+    </message>
     <message>
         <source>Routing Profile</source>
         <translation>ملف تعريف التوجيه</translation>
@@ -17381,12 +17409,12 @@ Remove that endpoint from this routing profile as well?</source>
 <context>
     <name>ServiceCheckSelector</name>
     <message>
-        <source>Loading services</source>
-        <translation>جارٍ تحميل الخدمات</translation>
+        <source>Services unavailable. Check the core and reopen this window.</source>
+        <translation>الخدمات غير متاحة. تحقّق من النواة ثم أعد فتح هذه النافذة.</translation>
     </message>
     <message>
-        <source>Cannot load services: %1</source>
-        <translation>تعذّر تحميل الخدمات: %1</translation>
+        <source>Loading services</source>
+        <translation>جارٍ تحميل الخدمات</translation>
     </message>
     <message>
         <source>No services available</source>

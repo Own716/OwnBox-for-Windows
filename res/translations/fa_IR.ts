@@ -388,6 +388,10 @@
 <context>
     <name>DialogOtpManager</name>
     <message>
+        <source>No accounts yet. Import an account or scan a QR code.</source>
+        <translation>هنوز حسابی ندارید. یک حساب وارد کنید یا کد QR را اسکن کنید.</translation>
+    </message>
+    <message>
         <source>All as JSON file</source>
         <translation>همه به‌صورت فایل JSON</translation>
     </message>
@@ -639,6 +643,14 @@
 </context>
 <context>
     <name>QObject</name>
+    <message>
+        <source>Canceled</source>
+        <translation>لغو شد</translation>
+    </message>
+    <message>
+        <source>Speed test failed</source>
+        <translation>آزمون سرعت ناموفق بود</translation>
+    </message>
     <message>
         <source>Request with proxy but no profile started.</source>
         <translation type="unfinished">درخواست با پروکسی اما هیچ نمایه‌ای شروع نشده است.</translation>
@@ -1107,6 +1119,10 @@ OwnBox در پس‌زمینه دوباره تلاش می‌کند و راه‌ا
 </context>
 <context>
     <name>DialogBasicSettings</name>
+    <message>
+        <source>Could not remove the association. Check permissions and try again.</source>
+        <translation>حذف پیوند ممکن نشد. مجوزها را بررسی و دوباره تلاش کنید.</translation>
+    </message>
     <message>
         <source>Basic Settings</source>
         <translation>تنظیمات پایه</translation>
@@ -5494,6 +5510,18 @@ Error: %2</source>
 <context>
     <name>RouteItem</name>
     <message>
+        <source>No node connected</source>
+        <translation>هیچ گره‌ای متصل نیست</translation>
+    </message>
+    <message>
+        <source>This download requires a proxy. Connect a node first, or fetch directly from %1 just this once. The server will see your network address. Your proxy settings will stay unchanged.</source>
+        <translation>این دریافت به پراکسی نیاز دارد. ابتدا به یک گره وصل شوید یا فقط این بار مستقیماً از %1 دریافت کنید. سرور نشانی شبکه شما را می‌بیند. تنظیمات پراکسی تغییر نمی‌کند.</translation>
+    </message>
+    <message>
+        <source>Use direct connection once</source>
+        <translation>اتصال مستقیم فقط این بار</translation>
+    </message>
+    <message>
         <source>Routing Profile</source>
         <translation>نمایهٔ مسیریابی</translation>
     </message>
@@ -8427,12 +8455,12 @@ Remove that endpoint from this routing profile as well?</source>
 <context>
     <name>ServiceCheckSelector</name>
     <message>
-        <source>Loading services</source>
-        <translation>در حال بارگذاری سرویس‌ها</translation>
+        <source>Services unavailable. Check the core and reopen this window.</source>
+        <translation>سرویس‌ها در دسترس نیستند. هسته را بررسی و پنجره را دوباره باز کنید.</translation>
     </message>
     <message>
-        <source>Cannot load services: %1</source>
-        <translation>بارگذاری سرویس‌ها ممکن نشد: %1</translation>
+        <source>Loading services</source>
+        <translation>در حال بارگذاری سرویس‌ها</translation>
     </message>
     <message>
         <source>No services available</source>

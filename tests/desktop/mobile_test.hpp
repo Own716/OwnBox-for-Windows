@@ -171,6 +171,20 @@ static void run(MainWindow *w,const QString &output) {
     auto root=QJsonDocument::fromJson(json).object();
     const auto encode=[](const QJsonObject &obj){return QJsonDocument(obj).toJson(QJsonDocument::Compact);};
     {
+        auto legacy=root;
+        legacy.insert("proxies",legacy.take("profiles"));
+        MobileBackup old(true), conflict(true);
+        require(old.read(encode(legacy)) && old.summary()==first.summary() && old.details()==first.details(),
+                "legacy mobile node key has the same preview");
+        legacy.insert("profiles",QJsonArray{});
+        require(!conflict.read(encode(legacy)) && !conflict.commit() && snapshot()==before,
+                "ambiguous mobile node arrays rejected without changes");
+        auto upper=zip;
+        upper.replace(".json",".JSON");
+        MobileBackup capitalized(true);
+        require(capitalized.read(upper) && capitalized.summary()==first.summary(),"case-insensitive JSON entry in ZIP");
+    }
+    {
         auto badZip=zip;
         badZip[badZip.size()/2]^=1;
         auto invalid=root;

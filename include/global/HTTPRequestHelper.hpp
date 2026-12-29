@@ -3,6 +3,7 @@
 #include <QObject>
 #include <QSsl>
 #include <functional>
+#include <stop_token>
 
 class QNetworkProxy;
 
@@ -33,12 +34,16 @@ namespace Configs_network {
         bool http2 = true;
         // Verifies the certificate even when net_insecure is on.
         bool strictTls = false;
+        // Only a user-confirmed, individual remote routing profile request.
+        bool directRouteOnce = false;
+        std::stop_token cancel;
     };
 
     // Whether an app request goes through the mixed inbound. With net_use_proxy, the system proxy mode, useProxy or an armed
     // kill switch it needs a running profile, and without the mixed inbound a running Tun Mode captures the request instead.
     // False with *error set when nothing can proxy it.
     bool RequestUsesMixedInbound(bool useProxy, QString *error);
+    bool CanOfferDirectRouteFetch();
 
     // The proxy to set when RequestUsesMixedInbound says yes.
     QNetworkProxy MixedInboundProxy();

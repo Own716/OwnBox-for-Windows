@@ -129,7 +129,7 @@ QByteArray unpack(const QByteArray &bytes) {
     const auto len = u16(c+28);
     check(c+46+len+u16(c+30)+u16(c+32) == e);
     const auto name = bytes.mid(c+46, len);
-    check(name.endsWith(".json") && !name.contains('/') && !name.contains('\\') && !name.contains('\0'));
+    check(name.right(5).toLower() == ".json" && !name.contains('/') && !name.contains('\\') && !name.contains('\0'));
     const auto method = u16(c+10);
     const auto compressed = u32(c+20), size = u32(c+24);
     check(!(u16(c+8) & ~0x80e) && size > 0 && size <= MobileBackup::MaxBytes);
@@ -744,8 +744,11 @@ bool MobileBackup::read(const QByteArray &bytes) {
             check(!o.contains(key) || (o[key].isArray() && o[key].toArray().size() <= limit));
             return o[key].toArray();
         };
-        check(o.contains("groups") == o.contains("profiles"));
-        p.readGroups(array("groups", 1000), array("profiles", 50000));
+        // Older mobile backups called this array "proxies". Never merge two node lists.
+        check(!o.contains("profiles") || !o.contains("proxies"));
+        const char *profileKey = o.contains("profiles") ? "profiles" : "proxies";
+        check(o.contains("groups") == o.contains(profileKey));
+        p.readGroups(array("groups", 1000), array(profileKey, 50000));
         p.readRules(array("rules", 10000));
         p.readSettings(array("settings", 4096));
         if (p.route->Rules.isEmpty() && !p.route->customDns) p.route.reset();

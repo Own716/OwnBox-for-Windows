@@ -3,6 +3,8 @@
 #include "include/configs/common/Protocols.h"
 #include "include/configs/generate.h"
 #include "include/configs/sub/RouteUpdater.hpp"
+#include "include/configs/RuleSetMirror.h"
+#include "include/global/HTTPRequestHelper.hpp"
 #include "include/database/ProfilesRepo.h"
 #include "include/global/Configs.hpp"
 #include "include/ui/setting/RouteDnsEditor.h"
@@ -285,6 +287,22 @@ void RouteItem::fetchRemote(bool applyToChain) {
         }
     }
 
+    auto mode = RouteUpdate::FetchMode::Configured;
+    if (Configs_network::CanOfferDirectRouteFetch()) {
+        const auto host = QUrl(Configs::get_jsdelivr_link(url)).host();
+        QMessageBox prompt(QMessageBox::Question, tr("No node connected"),
+            tr("This download requires a proxy. Connect a node first, or fetch directly from %1 just this once. "
+               "The server will see your network address. Your proxy settings will stay unchanged.").arg(host),
+            QMessageBox::Cancel, this);
+        prompt.setTextFormat(Qt::PlainText);
+        auto *direct = prompt.addButton(tr("Use direct connection once"), QMessageBox::AcceptRole);
+        direct->setObjectName("remoteDirectOnce");
+        prompt.setDefaultButton(QMessageBox::Cancel);
+        prompt.setEscapeButton(QMessageBox::Cancel);
+        prompt.exec();
+        if (prompt.clickedButton() != direct) return;
+        mode = RouteUpdate::FetchMode::DirectOnce;
+    }
     ui->remotePreviewBtn->setEnabled(false);
     ui->remoteFetchBtn->setEnabled(false);
     const QString origFetch = ui->remoteFetchBtn->text();
@@ -301,7 +319,7 @@ void RouteItem::fetchRemote(bool applyToChain) {
 
     runOnNewThread([=, this] {
         QString warnings;
-        const QString err = RouteUpdate::UpdateProfile(target, &warnings);
+        const QString err = RouteUpdate::UpdateProfile(target, &warnings, mode);
         runOnUiThread([=, this] {
             if (self.isNull()) return;
             ui->remotePreviewBtn->setEnabled(true);

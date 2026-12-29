@@ -7,7 +7,9 @@
 
 namespace RouteUpdate {
     // Blocks on the network (worker thread only); returns an error string, empty on success.
-    QString UpdateProfile(const std::shared_ptr<Configs::RouteProfile>& profile, QString* warnings = nullptr);
+    enum class FetchMode { Configured, DirectOnce };
+    QString UpdateProfile(const std::shared_ptr<Configs::RouteProfile>& profile, QString* warnings = nullptr,
+                          FetchMode mode = FetchMode::Configured);
 
     // A subscription's routing profile (Happ "happ://routing/add/<base64>", its bare JSON, or ownbox://route/...),
     // cut down to proxy/direct/block rules with no DNS or endpoints. Null with *error empty when nothing is provided ("off").

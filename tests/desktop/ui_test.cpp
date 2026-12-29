@@ -1,5 +1,16 @@
 #include "include/ui/app/OwnBoxRelease.h"
+#include "include/ui/setting/dialog_compound_test.h"
+#include "include/ui/profile/dialog_edit_profile.h"
+#include "include/global/HTTPRequestHelper.hpp"
+#include <QDialogButtonBox>
+#include <QScrollArea>
 #include <QApplication>
+#include <QHeaderView>
+#include <QMenu>
+#include "include/global/CountryHelper.hpp"
+#include <QScrollBar>
+#include "include/engine/connection/ConnectionManager.h"
+#include "include/engine/connection/EngineState.h"
 #include "NkrVersion.h"
 #include <QTemporaryDir>
 #include <QTabBar>
@@ -158,7 +169,7 @@ int main(int argc,char**argv){
     s->show_config_security=false;
     GuiStartup::SetupIconTheme();GuiStartup::LoadTranslator();
     API::defaultClient=new API::Client();
-    Engine::EngineHost::create(); // UI tests do not launch a core, proxy, tray or local server.
+    auto *engine=Engine::EngineHost::create(); // UI tests do not launch a core, proxy, tray or local server.
     fixture();
     auto *w=UI_InitMainWindow();
     w->resize(1200,800);
@@ -252,6 +263,145 @@ int main(int argc,char**argv){
         click(quick->viewport(),quick->visualRect(idx).center());
         require(view->selectionModel()->isRowSelected(row) && name->text().contains(idx.data().toString()),"selected row reflected on both pages");
     };
+    if (qEnvironmentVariableIsSet("SELECTED_TEST_MENU")) {
+        {
+            Configs_network::HttpGetOptions options;
+            std::stop_source cancel;
+            options.cancel = cancel.get_token();
+            cancel.request_stop();
+            const auto reply = Configs_network::NetworkRequestHelper::HttpGet("http://127.0.0.1:1", options);
+            require(reply.error == QObject::tr("Canceled"), "canceled update does not start a download");
+        }
+        {
+            s->compound_test_services = true;
+            s->compound_test_service_ids = QStringList{"stale"};
+            DialogCompoundTest compound(w);
+            auto *box = compound.findChild<QDialogButtonBox *>();
+            require(box && !box->button(QDialogButtonBox::Ok)->isEnabled(), "cached ids cannot start an unloaded check");
+            compound.accept();
+            require(compound.result() != QDialog::Accepted, "enter cannot bypass the service check");
+        }
+        {
+            DialogEditProfile editor("wireguard", s->current_group, w);
+            editor.show();
+            QTest::qWait(180);
+            editor.resize(editor.width(), 450);
+            QTest::qWait(80);
+            auto *box = editor.findChild<QDialogButtonBox *>("buttonBox");
+            auto *area = editor.findChild<QScrollArea *>();
+            require(box && area && !area->isAncestorOf(box), "edit actions are outside the scrolling form");
+            for (auto id : {QDialogButtonBox::Ok, QDialogButtonBox::Cancel}) {
+                auto *b = box->button(id);
+                require(b && b->isVisible() && editor.rect().contains(b->mapTo(&editor, b->rect().center())),
+                        "editor actions stay visible in short windows");
+            }
+            editor.reject();
+        }
+        auto *single=button("deskTestSelected");
+        auto *group=button("deskTest");
+        require(single && group && single->isVisible() && group->isVisible(),"both test scopes available");
+        quick->clearSelection();
+        require(!single->isEnabled() && group->isEnabled(),"no accidental group test on empty selection");
+        choose(2);
+        auto *speed=w->findChild<QAction*>("actionSpeedtest_Selected");
+        auto *batch=w->findChild<QAction*>("actionSpeedtest_Group");
+        require(single->isEnabled() && speed && batch && speed->isEnabled(),"single test ready");
+        for (auto *b : {single,group}) {
+            click(b);
+            auto *menu=qobject_cast<QMenu*>(QApplication::activePopupWidget());
+            require(menu && menu->actions().contains(b==single ? speed : batch)
+                    && !menu->actions().contains(b==single ? batch : speed),"selected and group actions are separate");
+            QTest::keyClick(menu,Qt::Key_Escape);
+        }
+        require(quick->selectionModel()->isRowSelected(2),"closing the test menu preserves selection");
+        const auto row=quick->model()->index(4,ProfilesTableModel::ColName);
+        QTest::mouseClick(quick->viewport(),Qt::LeftButton,Qt::ControlModifier,quick->visualRect(row).center());
+        require(quick->selectionModel()->selectedRows(0).size()==2 && single->isEnabled(),"multi-selection available");
+        require(CountryCodeToFlag("ZZ")=="ZZ" && CountryCodeToFlag("J").isEmpty()
+                && CountryCodeToFlag("🇯🇵").isEmpty(),"invalid region input does not produce broken symbols");
+        SetCountryFlagFontAvailable(false);
+        require(CountryCodeToFlag(" jp ")=="JP" && CountryCodeToFlag("HK")=="HK","readable country fallback");
+        Configs::Profile sample;
+        require(sample.DisplaySpeed().isEmpty(), "no speed before a test");
+        sample.dl_speed = sample.ul_speed = QStringLiteral("N/A");
+        require(sample.DisplaySpeed() == QObject::tr("Speed test failed"), "failed test has no misleading arrows");
+        sample.dl_speed = QStringLiteral("8 Mbps");
+        sample.ul_speed.clear();
+        require(sample.DisplaySpeed() == QStringLiteral("↓8 Mbps"), "download-only speed retained");
+        QDir::setCurrent(output);
+        tmp.remove();
+        std::_Exit(0);
+    }
+    if (const auto action=qEnvironmentVariable("NODE_ACTION_TEST"); !action.isEmpty()) {
+        auto *manager=engine->connection();
+        const auto idAt=[quick](int row) {
+            return quick->model()->index(row,0).data(ProfilesTableModel::ProfileIdRole).toInt();
+        };
+        const bool switching=action=="switch" || action=="details";
+        if (switching) {
+            manager->state()->setRunning(Configs::dataManager->profilesRepo->GetProfile(idAt(0)),false);
+            w->refresh_status();
+        }
+        if (action=="sorted") {
+            const int before=idAt(2);
+            auto *header=quick->horizontalHeader();
+            const int col=ProfilesTableModel::ColLatency;
+            click(header->viewport(),QPoint(header->sectionViewportPosition(col)+20,header->height()/2));
+            require(header->sortIndicatorSection()==col && idAt(2)!=before,"latency sort changes row order");
+        }
+        const int target=idAt(2);
+        auto *table=quick;
+        if (action=="details") {
+            click(button("nodes"));
+            table=view;
+        }
+        const auto index=table->model()->index(2,ProfilesTableModel::ColName);
+        click(table->viewport(),table->visualRect(index).center());
+        require(name->text().contains(index.data().toString()),"card shows selected profile");
+        require(button("deskDisconnect")->isVisible()==switching,"separate disconnect while switching");
+        shot("selected");
+        // End before starting the external core. Assert the actual ID dispatched by the engine.
+        QObject::connect(manager,&Engine::ConnectionManager::startDispatching,w,[&](quint64,int id) {
+            require(id==target,"dispatch selected profile "+QString::number(target)+" via "+action);
+            QDir::setCurrent(output);
+            tmp.remove();
+            std::_Exit(0);
+        },Qt::DirectConnection);
+        if (action=="double") QTest::mouseDClick(table->viewport(),Qt::LeftButton,{},table->visualRect(index).center());
+        else if (action=="enter") QTest::keyClick(table,Qt::Key_Return);
+        else click(button("deskPower"));
+        QTest::qWait(400);
+        require(false,"start dispatch not received");
+    }
+    if(qEnvironmentVariableIsSet("COLUMN_TEST")) {
+        w->resize(820,640);
+        QTest::qWait(265);
+        for(auto *table : {quick,static_cast<QTableView*>(view)}) {
+            if(table==view)click(button("nodes"));
+            auto *header=table->horizontalHeader();
+            const int col=table==quick ? ProfilesTableModel::ColName : ProfilesTableModel::ColAddress;
+            const int original=header->sectionSize(col);
+            const QPoint handle(header->sectionViewportPosition(col)+original-1,header->height()-7);
+            QTest::mouseMove(header->viewport(),handle);
+            QTest::mousePress(header->viewport(),Qt::LeftButton,{},handle);
+            QTest::mouseMove(header->viewport(),handle+QPoint(60,0),30);
+            QTest::mouseRelease(header->viewport(),Qt::LeftButton,{},handle+QPoint(60,0));
+            QTest::qWait(370);
+            require(header->sectionSize(col)>original+45,"dragging the divider changes column width");
+            require(table->horizontalScrollBar()->maximum()>0,"overflow remains reachable");
+            for(int n=0;n<header->count();++n) {
+                if(header->isSectionHidden(n))continue;
+                require(header->sectionSize(n)>=80 && header->sectionViewportPosition(n)==table->columnViewportPosition(n),
+                        "readable header aligned with cells "+QString::number(n));
+            }
+            shot(table==quick ? "resized" : "detailed");
+            table->horizontalScrollBar()->setValue(table->horizontalScrollBar()->maximum());
+            shot(table==quick ? "end" : "details-end");
+        }
+        QDir::setCurrent(output);
+        tmp.remove();
+        std::_Exit(0);
+    }
     if(qEnvironmentVariableIsSet("EMPTY_CASE")) {
         require(!quick->model()->rowCount() && !quick->isVisible(),"empty database");
         require(!button("deskPower")->isEnabled(),"connect disabled until a profile is available");

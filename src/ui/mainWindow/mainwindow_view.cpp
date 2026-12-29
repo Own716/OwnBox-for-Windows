@@ -595,9 +595,9 @@ void MainWindow::refresh_proxy_list_column_size() {
         if (!group->column_width.isEmpty() && group->column_width.size() != columnCount) {
             group->column_width.clear();
         }
+        ui->profilesTableView->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
         if (group->column_width.isEmpty()) {
             // Widths are set, never left to Stretch or ResizeToContents: those resize later, outside m_adjustingColumns.
-            ui->profilesTableView->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
             std::array<int, columnCount> widths{};
             int pinnedWidth = 0;
             const auto *measured = static_cast<const QAbstractItemView *>(ui->profilesTableView);
@@ -605,7 +605,7 @@ void MainWindow::refresh_proxy_list_column_size() {
             for (int col : {ProfilesTableModel::ColType, ProfilesTableModel::ColLatency, ProfilesTableModel::ColExitIP,
                             ProfilesTableModel::ColSpeed, ProfilesTableModel::ColTraffic}) {
                 if (hHeader->isSectionHidden(col)) continue;
-                const int content = qMax(measured->sizeHintForColumn(col), hHeader->sectionSizeHint(col));
+                const int content = qMax(measured->sizeHintForColumn(col) + 12, hHeader->sectionSizeHint(col));
                 widths[col] = qBound(hHeader->minimumSectionSize(), qMax(content, group->calculated_column_width.value(col)),
                                      hHeader->maximumSectionSize());
                 pinnedWidth += widths[col];
@@ -621,7 +621,11 @@ void MainWindow::refresh_proxy_list_column_size() {
             if (const int count = static_cast<int>(stretched.size()); count > 0) {
                 const int room = qMax(0, hHeader->viewport()->width() - pinnedWidth);
                 int remainder = room % count;
-                for (const int col : stretched) widths[col] = qMax(room / count, hHeader->minimumSectionSize()) + (remainder-- > 0 ? 1 : 0);
+                for (const int col : stretched) {
+                    // A long address or name must stay reachable even if the pinned columns take the entire viewport.
+                    const int floor = col == ProfilesTableModel::ColAddress ? 172 : 142;
+                    widths[col] = qMax(qMax(floor, hHeader->sectionSizeHint(col)), room / count + (remainder-- > 0 ? 1 : 0));
+                }
             }
             group->clearCalculatedColumnWidth();
             for (int i = 0; i < columnCount; i++) {
@@ -637,7 +641,6 @@ void MainWindow::refresh_proxy_list_column_size() {
                 if (width > 0) hHeader->resizeSection(i, width);
                 else ui->profilesTableView->resizeColumnToContents(i);
             }
-            ui->profilesTableView->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
         }
         hHeader->adjustPositions();
         vBar->blockSignals(vBarBlocked);

@@ -458,6 +458,10 @@ Outbound: %4</translation>
 <context>
     <name>DialogBasicSettings</name>
     <message>
+        <source>Could not remove the association. Check permissions and try again.</source>
+        <translation>Не удалось удалить ассоциацию. Проверьте права и повторите попытку.</translation>
+    </message>
+    <message>
         <source>Basic Settings</source>
         <translation>Основные настройки</translation>
     </message>
@@ -4164,6 +4168,10 @@ A domain listed with only one address family is answered NXDOMAIN for the other,
 </context>
 <context>
     <name>DialogOtpManager</name>
+    <message>
+        <source>No accounts yet. Import an account or scan a QR code.</source>
+        <translation>Пока нет аккаунтов. Импортируйте аккаунт или отсканируйте QR-код.</translation>
+    </message>
     <message>
         <source>OTP Manager</source>
         <translation>Менеджер OTP</translation>
@@ -10774,6 +10782,14 @@ Error: %2</source>
 <context>
     <name>QObject</name>
     <message>
+        <source>Canceled</source>
+        <translation>Отменено</translation>
+    </message>
+    <message>
+        <source>Speed test failed</source>
+        <translation>Тест скорости не удался</translation>
+    </message>
+    <message>
         <source>The selected TLS version is not supported on this system.</source>
         <translation>Выбранная версия TLS не поддерживается в этой системе.</translation>
     </message>
@@ -12851,6 +12867,18 @@ OwnBox продолжает попытки в фоне; перезапуск Own
 </context>
 <context>
     <name>RouteItem</name>
+    <message>
+        <source>No node connected</source>
+        <translation>Нет подключения к узлу</translation>
+    </message>
+    <message>
+        <source>This download requires a proxy. Connect a node first, or fetch directly from %1 just this once. The server will see your network address. Your proxy settings will stay unchanged.</source>
+        <translation>Для загрузки требуется прокси. Подключитесь к узлу или один раз загрузите данные с %1 напрямую. Сервер увидит ваш сетевой адрес. Настройки прокси останутся без изменений.</translation>
+    </message>
+    <message>
+        <source>Use direct connection once</source>
+        <translation>Напрямую только в этот раз</translation>
+    </message>
     <message>
         <source>Routing Profile</source>
         <translation>Профиль маршрутизации</translation>
@@ -18061,12 +18089,12 @@ Remove that endpoint from this routing profile as well?</source>
 <context>
     <name>ServiceCheckSelector</name>
     <message>
-        <source>Loading services</source>
-        <translation>Загрузка сервисов</translation>
+        <source>Services unavailable. Check the core and reopen this window.</source>
+        <translation>Сервисы недоступны. Проверьте ядро и снова откройте окно.</translation>
     </message>
     <message>
-        <source>Cannot load services: %1</source>
-        <translation>Не удалось загрузить сервисы: %1</translation>
+        <source>Loading services</source>
+        <translation>Загрузка сервисов</translation>
     </message>
     <message>
         <source>No services available</source>
