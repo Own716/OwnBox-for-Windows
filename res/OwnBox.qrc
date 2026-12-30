@@ -76,4 +76,14 @@
     <qresource prefix="/schema">
         <file alias="sing-box.json">schema/sing-box.json</file>
     </qresource>
+    <qresource prefix="/routing">
+        <file alias="Bypass_China">routing/Bypass_China</file>
+        <file alias="Bypass_Iran">routing/Bypass_Iran</file>
+        <file alias="Bypass_Russia">routing/Bypass_Russia</file>
+        <file alias="Profile_China">routing/Profile_China</file>
+        <file alias="Profile_Iran">routing/Profile_Iran</file>
+        <file alias="Profile_Russia">routing/Profile_Russia</file>
+        <file alias="Proxy_China_Blocked">routing/Proxy_China_Blocked</file>
+        <file alias="Proxy_Russia_Blocked">routing/Proxy_Russia_Blocked</file>
+    </qresource>
 </RCC>

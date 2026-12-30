@@ -73,7 +73,6 @@
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QFormLayout>
-#include <QHBoxLayout>
 #include <QVBoxLayout>
 #include <QScrollArea>
 #include <QScrollBar>
@@ -152,17 +151,12 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
             dialog_message_impl(cmd, args);
         });
     });
-    MW_handle_deeplink = [=,this](const QString &url) {
-        runOnUiThread([=,this]
-        {
-            handle_deeplink_impl(url);
-        });
+    // From the event loop and with the group open on arrival: the question about a link would hold up the files that came with it.
+    MW_handle_deeplink = [this](const QString &url) {
+        QTimer::singleShot(0, this, [this, url, gid = Configs::dataManager->settingsRepo->current_group] { handle_deeplink_impl(url, gid); });
     };
-    MW_import_files = [=,this](const QStringList &paths) {
-        runOnUiThread([=,this]
-        {
-            importFromFiles(paths);
-        });
+    MW_import_files = [this](const QStringList &paths) {
+        QTimer::singleShot(0, this, [this, paths, gid = Configs::dataManager->settingsRepo->current_group] { importFromFiles(paths, gid); });
     };
 
     // Menu mirrors of settings that the API can change as well.
@@ -174,6 +168,13 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
         ui->actionAllow_LAN->setChecked(QStringList{"::", "0.0.0.0"}.contains(settings->inbound_address));
     };
 
+    const auto shownTabOrder = [this] {
+        const auto *tabBar = ui->tabWidget->tabBar();
+        QList<int> order;
+        for (int i = 0; i < tabBar->count(); i++) order << tabBar->tabData(i).toInt();
+        return order;
+    };
+
     // AutoConnection, like the old runOnUiThread hop: direct for emits on the main thread, queued from workers.
     auto *engineEvents = Engine::EngineEvents::instance();
     connect(engineEvents, &Engine::EngineEvents::subscriptionNewGroup, this, [this](int gid) {
@@ -181,7 +182,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
         // Focused on creation, not when the download ends: by then the user may have moved to another tab.
         if (Configs::dataManager->groupsRepo->GetGroupsTabOrder().contains(gid)) ui->tabWidget->setCurrentIndex(groupId2TabIndex(gid));
     });
-    connect(engineEvents, &Engine::EngineEvents::subscriptionFinished, this, [this](int, bool) { refresh_proxy_list({}, true); });
+    connect(engineEvents, &Engine::EngineEvents::subscriptionFinished, this, [this] { refresh_proxy_list({}, true); });
     connect(engineEvents, &Engine::EngineEvents::subscriptionDiff, this, [](const QString &title, const QString &body) {
         MessageBoxScrollable(title, body);
     });
@@ -191,6 +192,10 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     connect(engineEvents, &Engine::EngineEvents::groupsChanged, this, [this] {
         refresh_groups();
         profilesTableModel->invalidateAddresses();
+    });
+    connect(engineEvents, &Engine::EngineEvents::groupTabOrderChanged, this, [this, shownTabOrder] {
+        // Also emitted while a tab is being dragged, which a rebuild would interrupt.
+        if (shownTabOrder() != Configs::dataManager->groupsRepo->GetGroupsTabOrder()) refresh_groups();
     });
     connect(engineEvents, &Engine::EngineEvents::profilesRemoved, this, [this](const QList<int> &) {
         refresh_proxy_list({}, true, RefreshAnchor::Removal);
@@ -279,7 +284,6 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
         qApp->setFont(font);
     }
 
-    parallelCoreCallPool->setMaxThreadCount(10);
     ui->menu_start->setShortcuts({QKeySequence(Qt::Key_Return), QKeySequence(Qt::Key_Enter)});
     connect(ui->menu_start, &QAction::triggered, this, [=,this]() { profile_start(); });
     connect(ui->menu_stop, &QAction::triggered, this, [=,this]() { profile_stop(false, false, true); });
@@ -292,11 +296,11 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     ui->toolButton_startstop->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(ui->toolButton_startstop, &QWidget::customContextMenuRequested, this, [this] { show_startstop_menu(); });
     connect(ui->tabWidget->tabBar(), &QTabBar::tabMoved, this, [=,this](int from, int to) {
-        QList<int> tabOrder;
-        for (int i = 0; i < ui->tabWidget->tabBar()->count(); i++) {
-            tabOrder += ui->tabWidget->tabBar()->tabData(i).toInt();
+        if (Engine::GroupService::Reorder(shownTabOrder())) {
+            // A tab stands for the group at its place in the stored order.
+            QTimer::singleShot(0, this, &MainWindow::refresh_groups);
+            return;
         }
-        Configs::dataManager->groupsRepo->SetGroupsTabOrder(tabOrder);
         on_tabWidget_currentChanged(ui->tabWidget->tabBar()->currentIndex());
     });
     // Carries profile names and the exit lookup service's answer; as AutoText a tag on the first line renders it all as HTML.
@@ -331,27 +335,10 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     connect(static_cast<ProfilesTableFilterHeader*>(ui->profilesTableView->horizontalHeader()), &ProfilesTableFilterHeader::closeRequested,
             btnFilter, [btnFilter] { btnFilter->setChecked(false); });
     profileFilterButton = btnFilter;
-    groupListButton = new QToolButton(this);
-    groupListButton->setIcon(ThemedIcon(QStringLiteral("folders")));
-    groupListButton->setContextMenuPolicy(Qt::PreventContextMenu);
-    groupListButton->hide();
-    const auto syncGroupListTip = [this] {
-        const QString keys = ui->actionGo_to_Group->shortcut().toString(QKeySequence::NativeText);
-        groupListButton->setToolTip(keys.isEmpty() ? tr("All groups") : QString("%1 (%2)").arg(tr("All groups"), keys));
-    };
-    syncGroupListTip();
-    connect(ui->actionGo_to_Group, &QAction::changed, this, syncGroupListTip);
     connect(ui->actionGo_to_Group, &QAction::triggered, this, [this] { show_group_list(); });
-    connect(groupListButton, &QToolButton::clicked, this, [this] { show_group_list(); });
-    auto *groupsCorner = new QWidget(this);
-    groupsCorner->setContextMenuPolicy(Qt::PreventContextMenu);
-    auto *groupsCornerLayout = new QHBoxLayout(groupsCorner);
-    groupsCornerLayout->setContentsMargins(0, 0, 0, 0);
-    groupsCornerLayout->setSpacing(2);
-    groupsCornerLayout->addWidget(groupListButton);
-    groupsCornerLayout->addWidget(btnFilter);
-    ui->tabWidget->setCornerWidget(groupsCorner, Qt::TopRightCorner);
+    ui->tabWidget->setCornerWidget(btnFilter, Qt::TopRightCorner);
     ui->tabWidget->tabBar()->installEventFilter(this);
+    setup_group_tab_scrolling();
     RegisterHotkey(false);
     auto last_size = Configs::dataManager->settingsRepo->mw_size.split("x");
     if (last_size.length() == 2) {
@@ -417,7 +404,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     connect(ui->actionUpdate_Rule_Sets, &QAction::triggered, this, [] {
         Engine::AssetUpdates::UpdateRuleSets([](const Engine::AssetUpdates::RuleSetResult &result) {
             if (!result.coreReachable) {
-                MessageBoxWarning(tr("Update rule-sets"), result.error);
+                MessageBoxWarning(tr("Update rule-sets"), tr("The core did not answer."));
                 return;
             }
             QStringList problems = result.failures;
@@ -431,12 +418,29 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
         });
     });
     setupConnectionList();
+    int statsTabSlot = 0;
+    for (const auto &name : Configs::dataManager->settingsRepo->stats_tab_order) {
+        for (int from = statsTabSlot; from < ui->stats_widget->count(); ++from) {
+            if (ui->stats_widget->widget(from)->objectName() != name) continue;
+            ui->stats_widget->tabBar()->moveTab(from, statsTabSlot++);
+            break;
+        }
+    }
     ui->stats_widget->tabBar()->setCurrentIndex(Configs::dataManager->settingsRepo->stats_tab);
     connect(ui->stats_widget->tabBar(), &QTabBar::currentChanged, this, [=,this](int index)
     {
         Configs::dataManager->settingsRepo->stats_tab = ui->stats_widget->tabBar()->currentIndex();
         Configs::dataManager->settingsRepo->Save();
         syncConnectionViewState();
+    });
+    connect(ui->stats_widget->tabBar(), &QTabBar::tabMoved, this, [this] {
+        auto *settings = Configs::dataManager->settingsRepo.get();
+        QStringList order;
+        for (int i = 0; i < ui->stats_widget->count(); ++i) order << ui->stats_widget->widget(i)->objectName();
+        settings->stats_tab_order = order;
+        // Moving the current tab shifts its index without a currentChanged.
+        settings->stats_tab = ui->stats_widget->currentIndex();
+        settings->Save();
     });
     syncConnectionViewState();
 
@@ -502,13 +506,13 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
             return;
         }
         // Asked once the drop has returned, outside the platform's drag loop.
-        QTimer::singleShot(0, this, [this, group, displayed, pins = group->pinned, sort = group->sort, move] {
+        QTimer::singleShot(0, this, [this, group, displayed, pins = group->Pins(), sort = group->sort, move] {
             if (QMessageBox::question(this, tr("Confirmation"),
                                       tr("Changing the order will prevent you from restoring the order before sorting. Are you sure you want to change the order?"),
                                       QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) return;
             // The dialog's event loop can deliver test results or refreshes that move the rows.
             if (group != Configs::dataManager->groupsRepo->CurrentGroup() || profilesFilterModel->hasActiveFilter()
-                || group->DisplayedProfiles() != displayed || group->pinned != pins || group->sort != sort) return;
+                || group->DisplayedProfiles() != displayed || group->Pins() != pins || group->sort != sort) return;
             move();
         });
     };
@@ -885,7 +889,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
         dialog->deleteLater();
 
         if (ret == QDialog::Accepted) {
-            if (const auto error = Engine::GroupService::Add(ent)) MW_show_log(error->message);
+            if (const auto error = Engine::GroupService::Add(ent)) MessageBoxWarning(software_name, SaveRefusalText(*error));
         }
     });
 
@@ -895,10 +899,10 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
         auto dialog = new DialogEditGroup(ent, this);
         connect(dialog, &QDialog::finished, this, [=,this] {
             if (dialog->result() == QDialog::Accepted) {
-                if (!Engine::GroupService::Save(ent, dialog->RestartNeeded())) {
-                    if (dialog->RefreshNeeded()) Subscription::updater()->RefreshGroup(ent->id, nullptr, true);
-                } else {
-                    MessageBoxWarning(tr("Edit group"), tr("This group was deleted while you were editing it."));
+                if (const auto error = Engine::GroupService::Save(ent, dialog->RestartNeeded())) {
+                    MessageBoxWarning(tr("Edit group"), SaveRefusalText(*error, tr("This group was deleted while you were editing it.")));
+                } else if (dialog->RefreshNeeded()) {
+                    Subscription::updater()->RefreshGroup(ent->id, Subscription::GroupUpdater::Surface::Diff);
                 }
             }
             dialog->deleteLater();
@@ -906,14 +910,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
         dialog->show();
     });
 
-    connect(ui->actionDelete_Group, &QAction::triggered, this, [=,this]{
-        if (Configs::dataManager->groupsRepo->GetAllGroupIds().size() <= 1) return;
-        const auto group = Configs::dataManager->groupsRepo->CurrentGroup();
-        if (group == nullptr) return;
-        if (QMessageBox::question(this, tr("Confirmation"), tr("Remove %1?").arg(group->name) + HopReferenceWarning(group->Profiles(), group->id)) ==
-            QMessageBox::StandardButton::Yes) {
-            delete_group(group->id, tr("Delete group"));
-        }
+    connect(ui->actionDelete_Group, &QAction::triggered, this, [this] {
+        if (const auto group = Configs::dataManager->groupsRepo->CurrentGroup()) DeleteGroupInteractive(this, group);
     });
 
     connect(ui->actionUpdate_All_Subscriptions, &QAction::triggered, this, [=,this]{
@@ -1006,14 +1004,6 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
         // StopTests is a blocking RPC.
         runOnNewThread([runner = tests()] { runner->stop(); });
     });
-    auto set_selected_or_group = [=,this](int mode) {
-        // 0=group 1=select 2=unknown(menu is hide)
-        ui->menu_server->setProperty("selected_or_group", mode);
-    };
-    connect(ui->menu_server, &QMenu::aboutToHide, this, [=,this] {
-        setTimeout([=,this] { set_selected_or_group(2); }, this, 200);
-    });
-    set_selected_or_group(2);
     connect(ui->menu_share_item, &QMenu::aboutToShow, this, [=,this] {
         QString name;
         auto selected = get_now_selected_list();
@@ -1050,6 +1040,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     });
     connect(ui->actionAdd_profile_from_File, &QAction::triggered, this, [=,this]()
     {
+        const int gid = Configs::dataManager->settingsRepo->current_group;
         // QFileDialog defaults to the first filter; config files routinely carry no extension.
         const auto filters = QStringList{
             tr("All files (*)"),
@@ -1058,7 +1049,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
         };
         const auto paths = NativeFileDialog::getOpenFileNames(this, tr("Select profile files"), QString(), filters.join(";;"));
         if (paths.isEmpty()) return;
-        importFromFiles(paths);
+        importFromFiles(paths, gid);
     });
 
     connect(qApp, &QGuiApplication::commitDataRequest, this, &MainWindow::on_commitDataRequest);

@@ -28,6 +28,7 @@ public:
             auto canvas = w->grab();
             auto *modal = QApplication::activeModalWidget();
             auto *popup = QApplication::activePopupWidget();
+            if (!modal) modal = qobject_cast<QDialog *>(QApplication::activeWindow());
             if (!modal) modal = w->findChild<QDialog*>("DialogManageRoutes");
             QPainter paint(&canvas);
             for (auto *widget : {modal,popup}) {

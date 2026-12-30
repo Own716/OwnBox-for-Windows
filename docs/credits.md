@@ -6,6 +6,8 @@ OwnBox for Windows 从 [Throne 1.4.7](https://github.com/throneproj/Throne/relea
 
 桌面端的信息分区参考了 [Bettbox](https://github.com/appshubcc/Bettbox) 的使用体验。日夜山景和界面布局以 Qt 自行绘制，四柱图标来自 OwnBox 品牌设计。
 
+本项目 1.0.3 预览版同步了 [Throne 1.5.0 的桌面更新](https://github.com/throneproj/Throne/commit/b9d36f308872e0772bc337edc1c3743613ba856b)。保留 OwnBox 的主窗口、节点表格样式、手机备份导入与更新通道。随附路由预设来自[上游路由项目](https://github.com/throneproj/routeprofiles/tree/profile)，以资源形式内嵌，保留原有分享格式兼容性。
+
 ## 第三方项目
 
 以下项目按各自的许可提供。

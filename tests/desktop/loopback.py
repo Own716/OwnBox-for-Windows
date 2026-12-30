@@ -14,7 +14,7 @@ ADDR = "127.0.0.1"
 FEED = 19287
 HOP = 19099
 INBOUND = 19100
-counts = {"subscription": 0, "origin": 0, "hop": 0}
+counts = {"profile": 0, "subscription": 0, "origin": 0, "hop": 0}
 
 
 class Origin(http.server.BaseHTTPRequestHandler):
@@ -24,6 +24,11 @@ class Origin(http.server.BaseHTTPRequestHandler):
             print("User-Agent from migrated group", self.headers.get("User-Agent"), flush=True)
             content = (b"socks5://127.0.0.1:19099#Loopback-A\n"
                        b"socks5://127.0.0.1:19098#Loopback-B\n")
+        elif self.path == "/profile":
+            counts["profile"] += 1
+            content = (pathlib.Path(__file__).resolve().parents[2] / "res/routing/Bypass_China").read_bytes()
+            # The live preset uses the legacy link scheme. Exercise the same parser offline.
+            content = content.replace(b"ownbox://route/", b"throne://route/", 1)
         elif self.path == "/probe":
             counts["origin"] += 1
             content = b"OwnBox-loopback-ok\n"
@@ -107,7 +112,7 @@ def main():
             request()
         print("10 successful requests in %.2f ms" % (1000*(time.perf_counter()-started)))
         print(counts)
-        assert counts == {"subscription":1,"hop":10,"origin":10}
+        assert counts == {"profile":4,"subscription":1,"hop":10,"origin":10}
     finally:
         core.terminate()
         core.wait(10)

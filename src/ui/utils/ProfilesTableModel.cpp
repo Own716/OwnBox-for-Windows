@@ -34,6 +34,7 @@ namespace {
             case LatencyGrade::Good:        return text.success;
             case LatencyGrade::Fair:        return text.warning;
             case LatencyGrade::Slow:        return text.danger;
+            case LatencyGrade::Stalled:     return text.danger;
         }
         return {};
     }
@@ -176,6 +177,9 @@ QVariant ProfilesTableModel::data(const QModelIndex &index, int role) const {
         if (index.column() == ColSpeed) return profile->DisplaySpeed().toHtmlEscaped();
         if (index.column() == ColLatency && profile->latency == Configs::kLatencyInconclusive) {
             return tr("The network was down during the test, so it says nothing about this profile.");
+        }
+        if (index.column() == ColLatency && profile->latency == Configs::kLatencyStalled) {
+            return tr("Passes the test, but freezes once data flows.");
         }
         return {};
     }

@@ -88,14 +88,38 @@ func TestPackage(t *testing.T) {
 		t.Skip("no release zip supplied")
 	}
 	dir := t.TempDir()
-	data, err := os.ReadFile(path)
-	if err != nil {
+	apply := func(src string) {
+		t.Helper()
+		data, err := os.ReadFile(src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "release.zip"), data, 0600); err != nil {
+			t.Fatal(err)
+		}
+		if err := install(dir, "release.zip", fmt.Sprintf("%x", sha256.Sum256(data))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if old := os.Getenv("OWNBOX_OLD_PACKAGE"); old != "" {
+		apply(old)
+	}
+	if err := os.MkdirAll(filepath.Join(dir, "config"), 0700); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "release.zip"), data, 0600); err != nil {
+	config := filepath.Join(dir, "config", "ownbox.db")
+	if err := os.WriteFile(config, []byte("saved user data"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if err := install(dir, "release.zip", fmt.Sprintf("%x", sha256.Sum256(data))); err != nil {
-		t.Fatal(err)
+	apply(path)
+	data, err := os.ReadFile(config)
+	if err != nil || string(data) != "saved user data" {
+		t.Fatalf("configuration lost: %v", err)
+	}
+	for _, file := range []string{"OwnBox.exe", "OwnBoxCore.exe", "Qt6Widgets.dll", "platforms/qwindows.dll", "wintun.dll", "libcronet.dll", "rule-sets/geoip-cn.srs"} {
+		stat, err := os.Stat(filepath.Join(dir, file))
+		if err != nil || !stat.Mode().IsRegular() || stat.Size() == 0 {
+			t.Fatalf("missing %s: %v", file, err)
+		}
 	}
 }

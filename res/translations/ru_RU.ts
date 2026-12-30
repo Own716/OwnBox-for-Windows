@@ -165,6 +165,34 @@ Outbound: %4</translation>
         <source>Click to sort by speed; right-click to choose total/down/up</source>
         <translation>Нажмите, чтобы отсортировать по скорости; ПКМ — выбор: всего/скачивание/отдача</translation>
     </message>
+    <message>
+        <source>Closed</source>
+        <translation>Закрыто</translation>
+    </message>
+    <message>
+        <source>Recently closed: %1</source>
+        <translation>Недавно закрыто: %1</translation>
+    </message>
+    <message>
+        <source>Closed %1 s ago</source>
+        <translation>Закрыто %1 с назад</translation>
+    </message>
+    <message>
+        <source>Lifetime: %1</source>
+        <translation>Время жизни: %1</translation>
+    </message>
+    <message>
+        <source>Longest lifetime: %1</source>
+        <translation>Наибольшее время жизни: %1</translation>
+    </message>
+    <message>
+        <source>Close connection</source>
+        <translation>Закрыть подключение</translation>
+    </message>
+    <message>
+        <source>Close all connections (%1)</source>
+        <translation>Закрыть все подключения (%1)</translation>
+    </message>
 </context>
 <context>
     <name>DiagnosticsTab</name>
@@ -266,38 +294,6 @@ Outbound: %4</translation>
     <message>
         <source>Unknown</source>
         <translation>Неизвестно</translation>
-    </message>
-</context>
-<context>
-    <name>DialogUpdate</name>
-    <message>
-        <source>Update (Pre-release)</source>
-        <translation>Обновление (предварительная версия)</translation>
-    </message>
-    <message>
-        <source>Update</source>
-        <translation>Обновление</translation>
-    </message>
-    <message>
-        <source>OwnBox %1 is available, you are using %2.</source>
-        <translation>Доступна версия OwnBox %1, у вас установлена %2.</translation>
-    </message>
-    <message>
-        <source>Release notes are unavailable.</source>
-        <translation>Список изменений недоступен.</translation>
-    </message>
-    <message>
-        <source>Update</source>
-        <comment>button</comment>
-        <translation>Обновить</translation>
-    </message>
-    <message>
-        <source>Open in browser</source>
-        <translation>Открыть в браузере</translation>
-    </message>
-    <message>
-        <source>Close</source>
-        <translation>Закрыть</translation>
     </message>
 </context>
 <context>
@@ -454,13 +450,17 @@ Outbound: %4</translation>
         <source>Using tier %1: %2.</source>
         <translation>Используется уровень %1: %2.</translation>
     </message>
+    <message>
+        <source>%1 (routing rules)</source>
+        <translation>%1 (правила маршрутизации)</translation>
+    </message>
+    <message>
+        <source>Only routing rules use this selector, so it keeps up with %1 profiles at a time and moves on to the next ones when all of them fail.</source>
+        <translation>Этот автовыбор используют только правила маршрутизации, поэтому он следит сразу за %1 профилями и переходит к следующим, когда все они перестают работать.</translation>
+    </message>
 </context>
 <context>
     <name>DialogBasicSettings</name>
-    <message>
-        <source>Could not remove the association. Check permissions and try again.</source>
-        <translation>Не удалось удалить ассоциацию. Проверьте права и повторите попытку.</translation>
-    </message>
     <message>
         <source>Basic Settings</source>
         <translation>Основные настройки</translation>
@@ -508,6 +508,10 @@ Outbound: %4</translation>
     <message>
         <source>Hide main window at startup</source>
         <translation>Скрывать главное окно при запуске</translation>
+    </message>
+    <message>
+        <source>Start minimized to the tray.</source>
+        <translation>Запускать свёрнутым в трей.</translation>
     </message>
     <message>
         <source>Max log lines</source>
@@ -798,22 +802,6 @@ Outbound: %4</translation>
         <translation>Отображать безопасность профилей</translation>
     </message>
     <message>
-        <source>Table style</source>
-        <translation>Стиль таблицы</translation>
-    </message>
-    <message>
-        <source>Refined marks the running row with a band and aligns numbers right.</source>
-        <translation>«Улучшенный» выделяет работающую строку полосой и выравнивает числа по правому краю.</translation>
-    </message>
-    <message>
-        <source>Classic</source>
-        <translation>Классический</translation>
-    </message>
-    <message>
-        <source>Refined</source>
-        <translation>Улучшенный</translation>
-    </message>
-    <message>
         <source>Show the connection status icon in the dock or taskbar.</source>
         <translation>Показывать иконку статуса подключения в доке или на панели задач.</translation>
     </message>
@@ -992,6 +980,14 @@ Outbound: %4</translation>
     <message>
         <source>URL test timeout in ms; multiplexed profiles need more time.</source>
         <translation>Таймаут теста задержки в мс; профилям с мультиплексированием нужно больше времени.</translation>
+    </message>
+    <message>
+        <source>After a passed test, load 32 KB: some networks freeze a connection after about 16 KB.</source>
+        <translation>После успешного теста загружать 32 КБ: некоторые сети замораживают соединение примерно после 16 КБ.</translation>
+    </message>
+    <message>
+        <source>Detect stalling servers</source>
+        <translation>Выявлять зависающие серверы</translation>
     </message>
     <message>
         <source>Select png icons</source>
@@ -1582,6 +1578,70 @@ OwnBox will restart to complete the restore.</source>
         <translation>Строки, совпадающие с этим регулярным выражением, отбрасываются до попадания в журнал.</translation>
     </message>
     <message>
+        <source>Log Files</source>
+        <translation>Файлы логов</translation>
+    </message>
+    <message>
+        <source>Max total size</source>
+        <translation>Макс. общий размер</translation>
+    </message>
+    <message>
+        <source>The oldest log files are deleted to stay within this size.</source>
+        <translation>Самые старые файлы логов удаляются, чтобы не превысить этот размер.</translation>
+    </message>
+    <message>
+        <source>Max file size</source>
+        <translation>Макс. размер файла</translation>
+    </message>
+    <message>
+        <source>A new log file is started when this size is reached.</source>
+        <translation>По достижении этого размера начинается новый файл лога.</translation>
+    </message>
+    <message>
+        <source>Max files</source>
+        <translation>Макс. кол-во файлов</translation>
+    </message>
+    <message>
+        <source>The oldest log files are deleted to stay within this number.</source>
+        <translation>Самые старые файлы логов удаляются, чтобы не превысить это количество.</translation>
+    </message>
+    <message>
+        <source>New file every</source>
+        <translation>Новый файл каждые</translation>
+    </message>
+    <message>
+        <source>A new log file is also started each time OwnBox starts.</source>
+        <translation>Новый файл лога также начинается при каждом запуске OwnBox.</translation>
+    </message>
+    <message>
+        <source>Only when full</source>
+        <translation>Только при заполнении</translation>
+    </message>
+    <message>
+        <source> h</source>
+        <translation> ч</translation>
+    </message>
+    <message>
+        <source>Delete after</source>
+        <translation>Удалять через</translation>
+    </message>
+    <message>
+        <source>Log files, crash logs included, are deleted this long after their last line.</source>
+        <translation>Файлы логов, включая логи сбоев, удаляются по прошествии этого времени с последней записи.</translation>
+    </message>
+    <message>
+        <source> d</source>
+        <translation> д</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>Никогда</translation>
+    </message>
+    <message>
+        <source>A log file cannot be larger than the total size.</source>
+        <translation>Файл лога не может быть больше общего размера.</translation>
+    </message>
+    <message>
         <source>System</source>
         <translation>Системный</translation>
     </message>
@@ -1592,6 +1652,73 @@ OwnBox will restart to complete the restore.</source>
     <message>
         <source>TLS engine</source>
         <translation>Движок TLS</translation>
+    </message>
+    <message>
+        <source>Some routing profiles used a profile that could not be found on this device. The proxy is used instead, and such endpoints were removed.</source>
+        <translation>Некоторые профили маршрутизации использовали профиль, который не найден на этом устройстве. Вместо него используется прокси, а такие конечные точки удалены.</translation>
+    </message>
+    <message>
+        <source>Some profiles used an IP list or an OTP entry that could not be found on this device. Choose them again in the profiles&apos; settings.</source>
+        <translation>Некоторые профили использовали список IP или запись OTP, которые не найдены на этом устройстве. Выберите их снова в настройках профилей.</translation>
+    </message>
+    <message>
+        <source>Could not remove the association. Check permissions and try again.</source>
+        <translation>Не удалось удалить ассоциацию. Проверьте права и повторите попытку.</translation>
+    </message>
+    <message>
+        <source>Table style</source>
+        <translation>Стиль таблицы</translation>
+    </message>
+    <message>
+        <source>Refined marks the running row with a band and aligns numbers right.</source>
+        <translation>«Улучшенный» выделяет работающую строку полосой и выравнивает числа по правому краю.</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <translation>Классический</translation>
+    </message>
+    <message>
+        <source>Refined</source>
+        <translation>Улучшенный</translation>
+    </message>
+</context>
+<context>
+    <name>DialogCompoundTest</name>
+    <message>
+        <source>Compound test</source>
+        <translation>Комплексный тест</translation>
+    </message>
+    <message>
+        <source>Each step tests only the profiles that passed the one before.</source>
+        <translation>Каждый шаг проверяет только профили, прошедшие предыдущий.</translation>
+    </message>
+    <message>
+        <source>URL test</source>
+        <translation>Тест задержки</translation>
+    </message>
+    <message>
+        <source>Remove unavailable</source>
+        <translation>Удалить недоступные</translation>
+    </message>
+    <message>
+        <source>Deletes the profiles that fail the URL test.</source>
+        <translation>Удаляет профили, не прошедшие тест задержки.</translation>
+    </message>
+    <message>
+        <source>Service check</source>
+        <translation>Проверка сервисов</translation>
+    </message>
+    <message>
+        <source>A profile passes only if it reaches every chosen service.</source>
+        <translation>Профиль проходит, только если ему доступны все выбранные сервисы.</translation>
+    </message>
+    <message>
+        <source>Speed test</source>
+        <translation>Тест скорости</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Запустить</translation>
     </message>
 </context>
 <context>
@@ -2040,6 +2167,10 @@ OwnBox will restart to complete the restore.</source>
         <translation>Snell</translation>
     </message>
     <message>
+        <source>Sudoku</source>
+        <translation>Sudoku</translation>
+    </message>
+    <message>
         <source>TUIC</source>
         <translation>TUIC</translation>
     </message>
@@ -2062,6 +2193,18 @@ OwnBox will restart to complete the restore.</source>
     <message>
         <source>WireGuard / AmneziaWG</source>
         <translation>WireGuard / AmneziaWG</translation>
+    </message>
+    <message>
+        <source>SSTP</source>
+        <translation>SSTP</translation>
+    </message>
+    <message>
+        <source>Tailscale</source>
+        <translation>Tailscale</translation>
+    </message>
+    <message>
+        <source>NetBird</source>
+        <translation>NetBird</translation>
     </message>
 </context>
 <context>
@@ -2943,24 +3086,8 @@ OwnBox will restart to complete the restore.</source>
         <translation>Дополнительно (Extra)</translation>
     </message>
     <message>
-        <source>Handshake</source>
-        <translation>Рукопожатие</translation>
-    </message>
-    <message>
-        <source>Handshake + Records</source>
-        <translation>Рукопожатие + записи</translation>
-    </message>
-    <message>
-        <source>Handshake splits the ClientHello into TCP segments, Records into TLS records. Keep default: Preset Settings.</source>
-        <translation>«Рукопожатие» разбивает ClientHello на TCP-сегменты, «Записи» — на TLS-записи. «По умолчанию» — как в предустановленных настройках.</translation>
-    </message>
-    <message>
         <source>No extra settings are set. Available keys:</source>
         <translation>Дополнительные настройки не заданы. Доступные ключи:</translation>
-    </message>
-    <message>
-        <source>Records</source>
-        <translation>Записи</translation>
     </message>
     <message>
         <source>XHTTP extra settings as JSON: padding, upload tuning, session keys, xmux and downloadSettings.</source>
@@ -2977,6 +3104,14 @@ OwnBox will restart to complete the restore.</source>
     <message>
         <source>allowInsecure: skip the certificate check; a pinned certificate or name still applies.</source>
         <translation>allowInsecure: не проверять сертификат; закрепленный сертификат или имя по-прежнему проверяются.</translation>
+    </message>
+    <message>
+        <source>TCP Fast Open is ignored while TLS fragment is Disorder.</source>
+        <translation>TCP Fast Open игнорируется, пока фрагментация TLS — «Перестановка».</translation>
+    </message>
+    <message>
+        <source>How to split the ClientHello; Disorder needs a direct connection.</source>
+        <translation>Как разбивать ClientHello; «Перестановке» нужно прямое подключение.</translation>
     </message>
 </context>
 <context>
@@ -3097,8 +3232,8 @@ OwnBox will restart to complete the restore.</source>
         <translation>Не удалось зарегистрировать эти глобальные горячие клавиши:</translation>
     </message>
     <message>
-        <source>Open Routing Settings</source>
-        <translation>Открыть настройки маршрутизации</translation>
+        <source>Open Network Settings</source>
+        <translation>Открыть настройки сети</translation>
     </message>
     <message>
         <source>Manage groups</source>
@@ -3544,6 +3679,10 @@ OwnBox will restart to complete the restore.</source>
     <message>
         <source>Default DNS server</source>
         <translation>DNS-сервер по умолчанию</translation>
+    </message>
+    <message>
+        <source>auto: direct for a profile that proxies only listed sites, otherwise remote.</source>
+        <translation>auto: direct для профиля, который направляет через прокси только сайты из списков, иначе remote.</translation>
     </message>
     <message>
         <source>Disable cache</source>
@@ -4066,16 +4205,12 @@ A domain listed with only one address family is answered NXDOMAIN for the other,
         <translation>Стратегия доменов</translation>
     </message>
     <message>
-        <source>Exit</source>
-        <translation>Выход</translation>
+        <source>Config</source>
+        <translation>Конфигурация</translation>
     </message>
     <message>
         <source>Enable</source>
         <translation>Включить</translation>
-    </message>
-    <message>
-        <source>Exit through</source>
-        <translation>Выход через</translation>
     </message>
     <message>
         <source>Interval (minute, invalid if less than 30)</source>
@@ -4090,24 +4225,16 @@ A domain listed with only one address family is answered NXDOMAIN for the other,
         <translation>Маршрутизация</translation>
     </message>
     <message>
-        <source>Routing Settings</source>
-        <translation>Настройки маршрутизации</translation>
+        <source>Network Settings</source>
+        <translation>Настройки сети</translation>
     </message>
     <message>
         <source>Routing profiles auto update</source>
         <translation>Автообновление профилей маршрутизации</translation>
     </message>
     <message>
-        <source>Selected profile</source>
-        <translation>Выбранный профиль</translation>
-    </message>
-    <message>
         <source>Servers</source>
         <translation>Серверы</translation>
-    </message>
-    <message>
-        <source>Traffic leaves through the profile you started.</source>
-        <translation>Трафик выходит через запущенный профиль.</translation>
     </message>
     <message>
         <source>Updates</source>
@@ -4126,8 +4253,8 @@ A domain listed with only one address family is answered NXDOMAIN for the other,
         </translation>
     </message>
     <message>
-        <source>Exit Through</source>
-        <translation>Выход через</translation>
+        <source>Enable WARP</source>
+        <translation>Включить WARP</translation>
     </message>
     <message>
         <source>Import Routing Profile</source>
@@ -4138,20 +4265,8 @@ A domain listed with only one address family is answered NXDOMAIN for the other,
         <translation>%1 в разделе «Дополнительно»</translation>
     </message>
     <message>
-        <source>Handshake</source>
-        <translation>Рукопожатие</translation>
-    </message>
-    <message>
-        <source>Handshake + Records</source>
-        <translation>Рукопожатие + записи</translation>
-    </message>
-    <message>
         <source>Keys, MASQUE options, registration domains and TLS fragmentation</source>
         <translation>Ключи, параметры MASQUE, домены регистрации и фрагментация TLS</translation>
-    </message>
-    <message>
-        <source>Records</source>
-        <translation>Записи</translation>
     </message>
     <message>
         <source>IP Lists</source>
@@ -4168,10 +4283,6 @@ A domain listed with only one address family is answered NXDOMAIN for the other,
 </context>
 <context>
     <name>DialogOtpManager</name>
-    <message>
-        <source>No accounts yet. Import an account or scan a QR code.</source>
-        <translation>Пока нет аккаунтов. Импортируйте аккаунт или отсканируйте QR-код.</translation>
-    </message>
     <message>
         <source>OTP Manager</source>
         <translation>Менеджер OTP</translation>
@@ -4342,6 +4453,10 @@ A domain listed with only one address family is answered NXDOMAIN for the other,
         <source>OTP accounts</source>
         <translation>Учётные записи OTP</translation>
     </message>
+    <message>
+        <source>No accounts yet. Import an account or scan a QR code.</source>
+        <translation>Пока нет аккаунтов. Импортируйте аккаунт или отсканируйте QR-код.</translation>
+    </message>
 </context>
 <context>
     <name>DialogPresetSettings</name>
@@ -4370,10 +4485,6 @@ A domain listed with only one address family is answered NXDOMAIN for the other,
         <translation>Реализация</translation>
     </message>
     <message>
-        <source>TLS fragmentation used by profiles: built-in (sing-box) or custom (Hiddify).</source>
-        <translation>Какую фрагментацию TLS используют профили: built-in (sing-box) или custom (Hiddify).</translation>
-    </message>
-    <message>
         <source>Size</source>
         <translation>Размер</translation>
     </message>
@@ -4388,10 +4499,6 @@ A domain listed with only one address family is answered NXDOMAIN for the other,
     <message>
         <source>Custom only: milliseconds between fragment bursts, as min-max (e.g. 2-5).</source>
         <translation>Только для custom: миллисекунды между отправками фрагментов, в виде мин-макс (например, 2-5).</translation>
-    </message>
-    <message>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Fragment profiles whose Fragment setting is left on &amp;quot;Keep default&amp;quot;.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Применять фрагментацию к профилям, у которых параметр «Фрагментация» оставлен в значении &amp;quot;По умолчанию&amp;quot;.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>TLS Tricks</source>
@@ -4480,6 +4587,361 @@ A domain listed with only one address family is answered NXDOMAIN for the other,
     <message>
         <source>Not applied to XHTTP, which pools connections itself.</source>
         <translation>Не применяется к XHTTP: он сам управляет пулом соединений.</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>По умолчанию</translation>
+    </message>
+    <message>
+        <source>How Segment splits: built-in (sing-box) or custom (Hiddify).</source>
+        <translation>Как разбивает «Сегмент»: built-in (sing-box) или custom (Hiddify).</translation>
+    </message>
+    <message>
+        <source>Method for profiles left on &quot;Keep default&quot;. Disorder needs a direct connection.</source>
+        <translation>Метод для профилей, оставленных на «По умолчанию». «Перестановке» нужно прямое подключение.</translation>
+    </message>
+</context>
+<context>
+    <name>DialogRuleTester</name>
+    <message numerus="yes">
+        <source>%n endpoint rule(s) were skipped: they need a running profile.</source>
+        <translation>
+            <numerusform>%n правило для конечной точки пропущено: ему нужен запущенный профиль.</numerusform>
+            <numerusform>%n правила для конечных точек пропущены: им нужен запущенный профиль.</numerusform>
+            <numerusform>%n правил для конечных точек пропущено: им нужен запущенный профиль.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>1.1.1.1 or 2606:4700::1111</source>
+        <translation>1.1.1.1 или 2606:4700::1111</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>Действие</translation>
+    </message>
+    <message>
+        <source>AdBlock</source>
+        <translation>AdBlock</translation>
+    </message>
+    <message>
+        <source>Addresses: %1</source>
+        <translation>Адреса: %1</translation>
+    </message>
+    <message>
+        <source>Auto (by port)</source>
+        <translation>Авто (по порту)</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>Блокировать</translation>
+    </message>
+    <message>
+        <source>Block the rest (OwnBox)</source>
+        <translation>Блокировать остальное (OwnBox)</translation>
+    </message>
+    <message>
+        <source>Built with %1</source>
+        <translation>Собрано с профилем %1</translation>
+    </message>
+    <message>
+        <source>Bypass</source>
+        <translation>Обход</translation>
+    </message>
+    <message>
+        <source>Bypass to %1</source>
+        <translation>Обход: %1</translation>
+    </message>
+    <message>
+        <source>Choose from running programs and the ones seen connecting, or browse for a file.</source>
+        <translation>Выбрать из запущенных программ и тех, что уже подключались, или указать файл.</translation>
+    </message>
+    <message>
+        <source>Could not build the configuration: %1</source>
+        <translation>Не удалось собрать конфигурацию: %1</translation>
+    </message>
+    <message>
+        <source>DNS hijack (OwnBox)</source>
+        <translation>Перехват DNS (OwnBox)</translation>
+    </message>
+    <message>
+        <source>DNS inbound guard (OwnBox)</source>
+        <translation>Защита DNS inbound (OwnBox)</translation>
+    </message>
+    <message>
+        <source>Destination: %1</source>
+        <translation>Пункт назначения: %1</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>Подробности</translation>
+    </message>
+    <message>
+        <source>Direct</source>
+        <translation>Напрямую</translation>
+    </message>
+    <message>
+        <source>Direct (L3 bridge)</source>
+        <translation>Напрямую (L3-мост)</translation>
+    </message>
+    <message>
+        <source>Domain</source>
+        <translation>Домен</translation>
+    </message>
+    <message>
+        <source>Domain resolve (OwnBox)</source>
+        <translation>Разрешение доменов (OwnBox)</translation>
+    </message>
+    <message>
+        <source>Domain: %1</source>
+        <translation>Домен: %1</translation>
+    </message>
+    <message>
+        <source>Endpoint: %1</source>
+        <translation>Конечная точка: %1</translation>
+    </message>
+    <message>
+        <source>Enter a process, a domain or an IP address.</source>
+        <translation>Введите процесс, домен или IP-адрес.</translation>
+    </message>
+    <message>
+        <source>Error: %1</source>
+        <translation>Ошибка: %1</translation>
+    </message>
+    <message>
+        <source>Extra Core goes direct (OwnBox)</source>
+        <translation>Доп. ядро напрямую (OwnBox)</translation>
+    </message>
+    <message>
+        <source>Found %1, domain %2</source>
+        <translation>Найден %1, домен %2</translation>
+    </message>
+    <message>
+        <source>Found %1, no domain</source>
+        <translation>Найден %1, без домена</translation>
+    </message>
+    <message>
+        <source>Found nothing</source>
+        <translation>Ничего не найдено</translation>
+    </message>
+    <message>
+        <source>Handled as DNS</source>
+        <translation>Обработано как DNS</translation>
+    </message>
+    <message>
+        <source>Handled as DNS by %1</source>
+        <translation>Обработано как DNS: %1</translation>
+    </message>
+    <message>
+        <source>Hijack DNS</source>
+        <translation>Перехват DNS</translation>
+    </message>
+    <message>
+        <source>IP address</source>
+        <translation>IP-адрес</translation>
+    </message>
+    <message>
+        <source>Inbound: %1</source>
+        <translation>Inbound: %1</translation>
+    </message>
+    <message>
+        <source>L3 bridge copy of %1</source>
+        <translation>Копия для L3-моста: %1</translation>
+    </message>
+    <message>
+        <source>L3 bridge direct (OwnBox)</source>
+        <translation>L3-мост напрямую (OwnBox)</translation>
+    </message>
+    <message>
+        <source>Matched %1</source>
+        <translation>Совпадение: %1</translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation>Сеть</translation>
+    </message>
+    <message>
+        <source>No rule matched: the default outbound applies.</source>
+        <translation>Ни одно правило не совпало: применяется outbound по умолчанию.</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Нет</translation>
+    </message>
+    <message>
+        <source>Nothing is running, so the test builds the configuration this routing profile would start with. Outbounds are not dialed, endpoint rules are skipped and domains resolve with the system resolver.</source>
+        <translation>Ничего не запущено, поэтому для проверки собирается конфигурация, с которой запустился бы этот профиль маршрутизации. Подключения к outbound не устанавливаются, правила для конечных точек пропускаются, а домены разрешаются системным резолвером.</translation>
+    </message>
+    <message>
+        <source>Pick</source>
+        <translation>Выбрать</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>Порт</translation>
+    </message>
+    <message>
+        <source>Process</source>
+        <translation>Процесс</translation>
+    </message>
+    <message>
+        <source>Raw rule %1</source>
+        <translation>Raw-правило %1</translation>
+    </message>
+    <message>
+        <source>Reject</source>
+        <translation>Отклонить</translation>
+    </message>
+    <message>
+        <source>Rejected</source>
+        <translation>Отклонено</translation>
+    </message>
+    <message>
+        <source>Rejected by %1</source>
+        <translation>Отклонено: %1</translation>
+    </message>
+    <message>
+        <source>Resolve</source>
+        <translation>Разрешение домена</translation>
+    </message>
+    <message>
+        <source>Resolved to %1</source>
+        <translation>Разрешено в %1</translation>
+    </message>
+    <message>
+        <source>Route</source>
+        <translation>Маршрут</translation>
+    </message>
+    <message>
+        <source>Route options</source>
+        <translation>Параметры маршрута</translation>
+    </message>
+    <message>
+        <source>Route to %1</source>
+        <translation>Маршрут: %1</translation>
+    </message>
+    <message>
+        <source>Routing profile</source>
+        <translation>Профиль маршрутизации</translation>
+    </message>
+    <message>
+        <source>Rule</source>
+        <translation>Правило</translation>
+    </message>
+    <message>
+        <source>Rule %1</source>
+        <translation>Правило %1</translation>
+    </message>
+    <message>
+        <source>Select a routing profile to test.</source>
+        <translation>Выберите профиль маршрутизации для проверки.</translation>
+    </message>
+    <message>
+        <source>Sniff</source>
+        <translation>Сниффинг</translation>
+    </message>
+    <message>
+        <source>Sniff (OwnBox)</source>
+        <translation>Сниффинг (OwnBox)</translation>
+    </message>
+    <message>
+        <source>Sniffed protocol</source>
+        <translation>Распознанный протокол</translation>
+    </message>
+    <message>
+        <source>System DNS (OwnBox)</source>
+        <translation>Системный DNS (OwnBox)</translation>
+    </message>
+    <message>
+        <source>Test</source>
+        <translation>Проверить</translation>
+    </message>
+    <message>
+        <source>Testing the running configuration, routing profile “%1”.</source>
+        <translation>Проверяется текущая конфигурация, профиль маршрутизации «%1».</translation>
+    </message>
+    <message>
+        <source>Testing the running configuration.</source>
+        <translation>Проверяется текущая конфигурация.</translation>
+    </message>
+    <message>
+        <source>Testing the running configuration. It is a custom configuration, so rules are shown as sing-box describes them.</source>
+        <translation>Проверяется текущая конфигурация. Это пользовательская конфигурация, поэтому правила показаны так, как их описывает sing-box.</translation>
+    </message>
+    <message>
+        <source>Testing…</source>
+        <translation>Проверка…</translation>
+    </message>
+    <message>
+        <source>The connection would be closed: %1</source>
+        <translation>Соединение было бы закрыто: %1</translation>
+    </message>
+    <message>
+        <source>The test failed: %1</source>
+        <translation>Проверка не удалась: %1</translation>
+    </message>
+    <message>
+        <source>Tunnel gate (OwnBox)</source>
+        <translation>Фильтр туннеля (OwnBox)</translation>
+    </message>
+    <message>
+        <source>Unknown outbound</source>
+        <translation>Неизвестный outbound</translation>
+    </message>
+    <message>
+        <source>What a sniff rule finds in the connection&apos;s first packets.</source>
+        <translation>Что правило сниффинга находит в первых пакетах соединения.</translation>
+    </message>
+    <message>
+        <source>Xray bridge (OwnBox)</source>
+        <translation>Мост Xray (OwnBox)</translation>
+    </message>
+    <message>
+        <source>a protocol</source>
+        <translation>протокол</translation>
+    </message>
+    <message>
+        <source>chrome.exe or full path</source>
+        <translation>chrome.exe или полный путь</translation>
+    </message>
+    <message>
+        <source>example.com</source>
+        <translation>example.com</translation>
+    </message>
+    <message>
+        <source>raw rule %1</source>
+        <translation>raw-правило %1</translation>
+    </message>
+    <message>
+        <source>rule %1</source>
+        <translation>правило %1</translation>
+    </message>
+    <message>
+        <source>the core did not answer</source>
+        <translation>ядро не ответило</translation>
+    </message>
+    <message>
+        <source>unknown error</source>
+        <translation>неизвестная ошибка</translation>
+    </message>
+    <message>
+        <source>“%1”</source>
+        <translation>«%1»</translation>
+    </message>
+    <message>
+        <source>“%1” is an IP address: enter it under IP address.</source>
+        <translation>«%1» — это IP-адрес: введите его в поле «IP-адрес».</translation>
+    </message>
+    <message>
+        <source>“%1” is not a valid domain.</source>
+        <translation>«%1» — недопустимый домен.</translation>
+    </message>
+    <message>
+        <source>“%1” is not an IP address.</source>
+        <translation>«%1» — не IP-адрес.</translation>
+    </message>
+    <message>
+        <source>Route Lookup</source>
+        <translation>Поиск маршрута</translation>
     </message>
 </context>
 <context>
@@ -4807,6 +5269,38 @@ Close without saving?</source>
     </message>
 </context>
 <context>
+    <name>DialogUpdate</name>
+    <message>
+        <source>Update (Pre-release)</source>
+        <translation>Обновление (предварительная версия)</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Обновление</translation>
+    </message>
+    <message>
+        <source>OwnBox %1 is available, you are using %2.</source>
+        <translation>Доступна версия OwnBox %1, у вас установлена %2.</translation>
+    </message>
+    <message>
+        <source>Release notes are unavailable.</source>
+        <translation>Список изменений недоступен.</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <comment>button</comment>
+        <translation>Обновить</translation>
+    </message>
+    <message>
+        <source>Open in browser</source>
+        <translation>Открыть в браузере</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+</context>
+<context>
     <name>DialogVPNSettings</name>
     <message>
         <source>Tun Settings</source>
@@ -4855,6 +5349,14 @@ Close without saving?</source>
     <message>
         <source>Auto redirect</source>
         <translation>Автоматическое перенаправление</translation>
+    </message>
+    <message>
+        <source>Bind core traffic to the default interface, ignoring other VPNs&apos; routes.</source>
+        <translation>Привязывать трафик ядра к интерфейсу по умолчанию, игнорируя маршруты других VPN.</translation>
+    </message>
+    <message>
+        <source>Force auto detect interface</source>
+        <translation>Принудительное автоопределение интерфейса</translation>
     </message>
     <message>
         <source>Forward bypassed UDP and ICMP straight out, keeping NAT intact for games.</source>
@@ -4951,6 +5453,22 @@ Close without saving?</source>
         <source>Submitting...</source>
         <translation>Отправка...</translation>
     </message>
+    <message>
+        <source>Get a new code</source>
+        <translation>Получить новый код</translation>
+    </message>
+    <message>
+        <source>Sign in at the address below. This window closes once the server accepts it.</source>
+        <translation>Войдите по адресу ниже. Это окно закроется, как только сервер примет вход.</translation>
+    </message>
+    <message>
+        <source>The sign-in code expired.</source>
+        <translation>Срок действия кода входа истек.</translation>
+    </message>
+    <message>
+        <source>Code: %1</source>
+        <translation>Код: %1</translation>
+    </message>
 </context>
 <context>
     <name>DialogWarpFinder</name>
@@ -5046,10 +5564,6 @@ Close without saving?</source>
 <context>
     <name>DnsServerListEdit</name>
     <message>
-        <source>Drag to reorder</source>
-        <translation>Перетащите, чтобы изменить порядок</translation>
-    </message>
-    <message>
         <source>Remove</source>
         <translation>Удалить</translation>
     </message>
@@ -5080,6 +5594,18 @@ Close without saving?</source>
     <message>
         <source>Add at least one server.</source>
         <translation>Добавьте хотя бы один сервер.</translation>
+    </message>
+    <message>
+        <source>Edit as text</source>
+        <translation>Редактировать как текст</translation>
+    </message>
+    <message>
+        <source>One server per line</source>
+        <translation>По одному серверу в строке</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Готово</translation>
     </message>
 </context>
 <context>
@@ -5377,8 +5903,16 @@ Close without saving?</source>
         <translation>TLS Tricks</translation>
     </message>
     <message>
-        <source>Wait between handshake fragments when the round trip cannot be measured, e.g. on Windows without administrator rights.</source>
-        <translation>Пауза между фрагментами рукопожатия, когда время приема-передачи нельзя измерить, например в Windows без прав администратора.</translation>
+        <source>A local address, or a prefix to use a random address from it for each connection.</source>
+        <translation>Локальный адрес или префикс, из которого для каждого подключения берётся случайный адрес.</translation>
+    </message>
+    <message>
+        <source>TCP Fast Open is ignored while TLS fragment is Disorder.</source>
+        <translation>TCP Fast Open игнорируется, пока фрагментация TLS — «Перестановка».</translation>
+    </message>
+    <message>
+        <source>Wait between segments when the round trip cannot be measured.</source>
+        <translation>Пауза между сегментами, когда время приема-передачи нельзя измерить.</translation>
     </message>
 </context>
 <context>
@@ -5451,8 +5985,8 @@ Close without saving?</source>
         <translation>Перестать отдавать предпочтение этому профилю и позволить автовыбору снова выбирать на основе измерений.</translation>
     </message>
     <message>
-        <source>Advanced ▾</source>
-        <translation>Дополнительно ▾</translation>
+        <source>Advanced</source>
+        <translation>Дополнительно</translation>
     </message>
     <message>
         <source>Show or hide the advanced settings.</source>
@@ -5465,6 +5999,14 @@ Close without saving?</source>
     <message>
         <source>Only countries</source>
         <translation>Только страны</translation>
+    </message>
+    <message>
+        <source>Only reaching</source>
+        <translation>Только с доступом к</translation>
+    </message>
+    <message>
+        <source>Judged by the last service check; unchecked profiles are skipped.</source>
+        <translation>По последней проверке сервисов; непроверенные профили пропускаются.</translation>
     </message>
     <message>
         <source>Run the best</source>
@@ -5577,10 +6119,6 @@ Close without saving?</source>
     <message>
         <source>Per connection</source>
         <translation>На каждое подключение</translation>
-    </message>
-    <message>
-        <source>Advanced ▴</source>
-        <translation>Дополнительно ▴</translation>
     </message>
     <message>
         <source>Name cannot be empty.</source>
@@ -5846,6 +6384,10 @@ Close without saving?</source>
         <translation>Подключено</translation>
     </message>
     <message>
+        <source>Stalls</source>
+        <translation>Зависает</translation>
+    </message>
+    <message>
         <source>%1 ms</source>
         <translation>%1 мс</translation>
     </message>
@@ -5872,6 +6414,10 @@ Close without saving?</source>
     <message>
         <source>Works through every hop above it.</source>
         <translation>Работает через все звенья выше.</translation>
+    </message>
+    <message>
+        <source>Passes the test, but freezes once data flows.</source>
+        <translation>Проходит тест, но зависает при передаче данных.</translation>
     </message>
     <message>
         <source>Not reached</source>
@@ -5922,6 +6468,10 @@ Close without saving?</source>
         <translation>Все звенья работают, но выходной прокси группы недоступен.</translation>
     </message>
     <message>
+        <source>Every hop works, but the group&apos;s landing proxy stalls.</source>
+        <translation>Все звенья работают, но выходной прокси группы зависает.</translation>
+    </message>
+    <message>
         <source>Every hop works through the ones above it.</source>
         <translation>Каждое звено работает через звенья выше.</translation>
     </message>
@@ -5940,6 +6490,22 @@ Close without saving?</source>
     <message>
         <source>Another test is running; try again when it finishes.</source>
         <translation>Выполняется другая проверка; повторите, когда она завершится.</translation>
+    </message>
+    <message>
+        <source>Hop %1 uses TLS fragment Disorder, which works only on the top hop.</source>
+        <translation>Звено %1 использует фрагментацию TLS «Перестановка», которая работает только на верхнем звене.</translation>
+    </message>
+    <message>
+        <source>A chain cannot be a hop of another chain.</source>
+        <translation>Цепочка не может быть звеном другой цепочки.</translation>
+    </message>
+    <message>
+        <source>An auto selector cannot be used as a hop; it is not a fixed server.</source>
+        <translation>Автовыбор нельзя использовать как звено: это не постоянный сервер.</translation>
+    </message>
+    <message>
+        <source>A Direct profile can only be the final hop; move it to the top of the list.</source>
+        <translation>Профиль «Напрямую» может быть только последним звеном; переместите его в начало списка.</translation>
     </message>
 </context>
 <context>
@@ -6207,6 +6773,14 @@ Close without saving?</source>
     <message>
         <source>HTTP Version</source>
         <translation>Версия HTTP</translation>
+    </message>
+    <message>
+        <source>Connection Rotation Interval</source>
+        <translation>Интервал смены соединения</translation>
+    </message>
+    <message>
+        <source>Open a fresh connection for new streams after this long, such as 10m.</source>
+        <translation>Открывать новое соединение для новых потоков по истечении этого времени, например 10m.</translation>
     </message>
 </context>
 <context>
@@ -6522,10 +7096,6 @@ Close without saving?</source>
         <translation>Строго</translation>
     </message>
     <message>
-        <source>Already set</source>
-        <translation>Уже задано</translation>
-    </message>
-    <message>
         <source>Advanced: %1</source>
         <translation>Дополнительно: %1</translation>
     </message>
@@ -6711,6 +7281,10 @@ Close without saving?</source>
         <source>Search for a WARP endpoint that works on this network.</source>
         <translation>Найти конечную точку WARP, которая работает в этой сети.</translation>
     </message>
+    <message>
+        <source>Works only with HTTP/3.</source>
+        <translation>Работает только с HTTP/3.</translation>
+    </message>
 </context>
 <context>
     <name>EditMasqueClient</name>
@@ -6805,6 +7379,14 @@ Close without saving?</source>
     <message>
         <source>Extra request headers as Name=&quot;value&quot; pairs.</source>
         <translation>Доп. заголовки запроса в виде пар Name=&quot;value&quot;.</translation>
+    </message>
+    <message>
+        <source>Connection Rotation Interval</source>
+        <translation>Интервал смены соединения</translation>
+    </message>
+    <message>
+        <source>Open a fresh connection for new streams after this long, such as 10m.</source>
+        <translation>Открывать новое соединение для новых потоков по истечении этого времени, например 10m.</translation>
     </message>
 </context>
 <context>
@@ -7031,6 +7613,117 @@ Close without saving?</source>
         <source>Default</source>
         <translation>По умолчанию</translation>
     </message>
+    <message>
+        <source>Stream Receive Window</source>
+        <translation>Окно приема потока</translation>
+    </message>
+    <message>
+        <source>Connection Receive Window</source>
+        <translation>Окно приема соединения</translation>
+    </message>
+    <message>
+        <source>Connection Rotation Interval</source>
+        <translation>Интервал смены соединения</translation>
+    </message>
+    <message>
+        <source>Flow-control window per stream, such as 8m. Empty: default.</source>
+        <translation>Окно управления потоком для каждого потока, например 8m. Пусто: по умолчанию.</translation>
+    </message>
+    <message>
+        <source>Flow-control window per connection, such as 16m. Empty: default.</source>
+        <translation>Окно управления потоком для каждого соединения, например 16m. Пусто: по умолчанию.</translation>
+    </message>
+    <message>
+        <source>Open a fresh connection for new streams after this long, such as 10m.</source>
+        <translation>Открывать новое соединение для новых потоков по истечении этого времени, например 10m.</translation>
+    </message>
+</context>
+<context>
+    <name>EditNetBird</name>
+    <message>
+        <source>Management URL</source>
+        <translation>URL сервера управления</translation>
+    </message>
+    <message>
+        <source>Setup key</source>
+        <translation>Ключ установки</translation>
+    </message>
+    <message>
+        <source>Empty: sign in through the browser.</source>
+        <translation>Пусто: вход через браузер.</translation>
+    </message>
+    <message>
+        <source>Hostname</source>
+        <translation>Имя хоста</translation>
+    </message>
+    <message>
+        <source>Exit node</source>
+        <translation>Выходной узел</translation>
+    </message>
+    <message>
+        <source>Network ID, or a peer&apos;s name or address. Empty: the one the server applies.</source>
+        <translation>ID сети либо имя или адрес узла. Пусто: узел, который назначает сервер.</translation>
+    </message>
+    <message>
+        <source>Tunnel DNS</source>
+        <translation>DNS туннеля</translation>
+    </message>
+    <message>
+        <source>How DNS uses the resolvers the management server pushes.</source>
+        <translation>Как DNS использует резолверы, которые передает сервер управления.</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Доп. настройки</translation>
+    </message>
+    <message>
+        <source>Pre-shared key</source>
+        <translation>Общий ключ (PSK)</translation>
+    </message>
+    <message>
+        <source>Must be the same on every peer.</source>
+        <translation>Должен совпадать на всех узлах.</translation>
+    </message>
+    <message>
+        <source>Post-quantum</source>
+        <translation>Постквантовая защита</translation>
+    </message>
+    <message>
+        <source>Preferred also connects to peers without it.</source>
+        <translation>«Предпочтительно» подключается и к узлам без нее.</translation>
+    </message>
+    <message>
+        <source>Extra DNS labels</source>
+        <translation>Дополнительные DNS-имена</translation>
+    </message>
+    <message>
+        <source>More DNS names for this device, comma-separated.</source>
+        <translation>Другие DNS-имена этого устройства через запятую.</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Нет</translation>
+    </message>
+    <message>
+        <source>Prefer</source>
+        <translation>Предпочитать</translation>
+    </message>
+    <message>
+        <source>Strict</source>
+        <translation>Строго</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Выкл.</translation>
+    </message>
+    <message>
+        <source>Preferred</source>
+        <translation>Предпочтительно</translation>
+    </message>
+    <message>
+        <source>Required</source>
+        <translation>Обязательно</translation>
+    </message>
 </context>
 <context>
     <name>EditOpenConnect</name>
@@ -7169,10 +7862,6 @@ Close without saving?</source>
     <message>
         <source>%1 is replaced at connect time</source>
         <translation>%1 заменяется при подключении</translation>
-    </message>
-    <message>
-        <source>Already set</source>
-        <translation>Уже задано</translation>
     </message>
     <message>
         <source>This protocol does not accept the reported OS &quot;%1&quot; set under Advanced.</source>
@@ -7841,10 +8530,6 @@ Close without saving?</source>
         <translation>Ключ защиты управляющего канала</translation>
     </message>
     <message>
-        <source>Already set</source>
-        <translation>Уже задано</translation>
-    </message>
-    <message>
         <source>Control Channel Wrap Type</source>
         <translation>Тип защиты управляющего канала</translation>
     </message>
@@ -7914,6 +8599,168 @@ Close without saving?</source>
     <message>
         <source>Choose file</source>
         <translation>Выбрать файл</translation>
+    </message>
+</context>
+<context>
+    <name>EditSSTP</name>
+    <message>
+        <source>Advanced</source>
+        <translation>Дополнительно</translation>
+    </message>
+    <message>
+        <source>Advanced: %1</source>
+        <translation>Дополнительно: %1</translation>
+    </message>
+    <message>
+        <source>Authentication</source>
+        <translation>Аутентификация</translation>
+    </message>
+    <message>
+        <source>Block traffic outside the subnets the VPN server advertises.</source>
+        <translation>Блокировать трафик вне подсетей, объявленных VPN-сервером.</translation>
+    </message>
+    <message>
+        <source>Client Certificate</source>
+        <translation>Сертификат клиента</translation>
+    </message>
+    <message>
+        <source>Client Key</source>
+        <translation>Ключ клиента</translation>
+    </message>
+    <message>
+        <source>Host</source>
+        <translation>Хост (Host)</translation>
+    </message>
+    <message>
+        <source>How DNS uses the resolvers the VPN server pushes.</source>
+        <translation>Как DNS использует резолверы, которые передает VPN-сервер.</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Нет</translation>
+    </message>
+    <message>
+        <source>Not set</source>
+        <translation>Не задано</translation>
+    </message>
+    <message>
+        <source>Only route advertised network</source>
+        <translation>Только объявленные сервером сети</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Пароль</translation>
+    </message>
+    <message>
+        <source>Prefer</source>
+        <translation>Предпочитать</translation>
+    </message>
+    <message>
+        <source>Strict</source>
+        <translation>Строго</translation>
+    </message>
+    <message>
+        <source>Tunnel DNS</source>
+        <translation>DNS туннеля</translation>
+    </message>
+    <message>
+        <source>Unencrypted client private key in PEM.</source>
+        <translation>Незашифрованный закрытый ключ клиента в формате PEM.</translation>
+    </message>
+    <message>
+        <source>Username</source>
+        <translation>Имя пользователя</translation>
+    </message>
+    <message>
+        <source>Client certificate chain in PEM, for EAP-TLS.</source>
+        <translation>Цепочка клиентских сертификатов в формате PEM для EAP-TLS.</translation>
+    </message>
+    <message>
+        <source>EAP Identity</source>
+        <translation>Идентификатор EAP</translation>
+    </message>
+    <message>
+        <source>EAP identity. Empty: the username, else taken from the client certificate.</source>
+        <translation>Идентификатор EAP. Пусто: имя пользователя, иначе берётся из клиентского сертификата.</translation>
+    </message>
+    <message>
+        <source>Host header of the SSTP request. Empty: the TLS server name or address.</source>
+        <translation>Заголовок Host запроса SSTP. Пусто: имя сервера TLS или адрес.</translation>
+    </message>
+</context>
+<context>
+    <name>EditSSTPAdvanced</name>
+    <message>
+        <source>Allow insecure</source>
+        <translation>Не проверять сертификат (Allow insecure)</translation>
+    </message>
+    <message>
+        <source>Already set</source>
+        <translation>Уже задано</translation>
+    </message>
+    <message>
+        <source>Connection</source>
+        <translation>Соединение</translation>
+    </message>
+    <message>
+        <source>MTU</source>
+        <translation>MTU</translation>
+    </message>
+    <message>
+        <source>Not set</source>
+        <translation>Не задано</translation>
+    </message>
+    <message>
+        <source>Server Name</source>
+        <translation>Имя сервера</translation>
+    </message>
+    <message>
+        <source>Also encrypt packets with MPPE inside TLS, for servers that require it.</source>
+        <translation>Дополнительно шифровать пакеты MPPE внутри TLS — для серверов, которые этого требуют.</translation>
+    </message>
+    <message>
+        <source>CA Certificate</source>
+        <translation>Сертификат CA</translation>
+    </message>
+    <message>
+        <source>CA certificate in PEM for the inner TLS. Empty: the system store.</source>
+        <translation>Сертификат CA в формате PEM для внутреннего TLS. Пусто: системное хранилище.</translation>
+    </message>
+    <message>
+        <source>Inner TLS</source>
+        <translation>Внутренний TLS</translation>
+    </message>
+    <message>
+        <source>MPPE encryption</source>
+        <translation>Шифрование MPPE</translation>
+    </message>
+    <message>
+        <source>Name the inner TLS certificate must match. Empty: the TLS server name or address.</source>
+        <translation>Имя, которому должен соответствовать сертификат внутреннего TLS. Пусто: имя сервера TLS или адрес.</translation>
+    </message>
+    <message>
+        <source>None checked: every method the credentials allow.</source>
+        <translation>Ничего не отмечено: все методы, которые допускают учётные данные.</translation>
+    </message>
+    <message>
+        <source>SSTP Advanced</source>
+        <translation>Дополнительные параметры SSTP</translation>
+    </message>
+    <message>
+        <source>Sign-in Methods</source>
+        <translation>Методы входа</translation>
+    </message>
+    <message>
+        <source>Skip the inner TLS certificate and hostname checks (unsafe).</source>
+        <translation>Пропускать проверку сертификата и имени хоста внутреннего TLS (небезопасно).</translation>
+    </message>
+    <message>
+        <source>Tunnel MTU. Empty: 1500.</source>
+        <translation>MTU туннеля. Пусто: 1500.</translation>
+    </message>
+    <message>
+        <source>Used by PEAP and EAP-TLS. Until one of these or a client certificate is set, the TLS settings apply.</source>
+        <translation>Используется PEAP и EAP-TLS. Пока не задано одно из этих полей или клиентский сертификат, действуют настройки TLS.</translation>
     </message>
 </context>
 <context>
@@ -8037,6 +8884,81 @@ Close without saving?</source>
     </message>
 </context>
 <context>
+    <name>EditSudoku</name>
+    <message>
+        <source>Private Key</source>
+        <translation>Приватный ключ (Private Key)</translation>
+    </message>
+    <message>
+        <source>Server Public Key</source>
+        <translation>Публичный ключ сервера</translation>
+    </message>
+    <message>
+        <source>With the HTTP mask, UDP goes inside it and QUIC means HTTP/3.</source>
+        <translation>С HTTP-маскировкой UDP идёт внутри неё, а QUIC означает HTTP/3.</translation>
+    </message>
+    <message>
+        <source>UDP Mode</source>
+        <translation>Режим UDP</translation>
+    </message>
+    <message>
+        <source>UDP over QUIC</source>
+        <translation>UDP через QUIC</translation>
+    </message>
+    <message>
+        <source>Everything over TCP</source>
+        <translation>Всё через TCP</translation>
+    </message>
+    <message>
+        <source>Everything over QUIC</source>
+        <translation>Всё через QUIC</translation>
+    </message>
+    <message>
+        <source>Carries the traffic in HTTP requests; the server must have it enabled.</source>
+        <translation>Передаёт трафик в HTTP-запросах; должно быть включено и на сервере.</translation>
+    </message>
+    <message>
+        <source>HTTP mask</source>
+        <translation>HTTP-маскировка</translation>
+    </message>
+    <message>
+        <source>Host header, and the TLS name if SNI is unset. Empty: the server.</source>
+        <translation>Заголовок Host и имя TLS, если SNI не задан. Пусто: сервер.</translation>
+    </message>
+    <message>
+        <source>HTTP Mask Host</source>
+        <translation>Хост HTTP-маскировки</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Дополнительно</translation>
+    </message>
+    <message>
+        <source>TCP connections that share the traffic. Empty: 2.</source>
+        <translation>Число TCP-соединений, между которыми делится трафик. Пусто: 2.</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Соединения</translation>
+    </message>
+    <message>
+        <source>Padding added to the traffic, from 0 to 1; at most 0.2 is recommended.</source>
+        <translation>Доля дополнения в трафике, от 0 до 1; рекомендуется не больше 0.2.</translation>
+    </message>
+    <message>
+        <source>Padding Rate</source>
+        <translation>Доля дополнения (Padding)</translation>
+    </message>
+    <message>
+        <source>How the encrypted bytes look on the wire; the server accepts both.</source>
+        <translation>Как выглядят зашифрованные байты в сети; сервер принимает оба варианта.</translation>
+    </message>
+    <message>
+        <source>Table Type</source>
+        <translation>Тип таблицы</translation>
+    </message>
+</context>
+<context>
     <name>EditTailScale</name>
     <message>
         <source>Auth key</source>
@@ -8085,6 +9007,34 @@ Close without saving?</source>
     <message>
         <source>Global DNS</source>
         <translation>Глобальный DNS</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Доп. настройки</translation>
+    </message>
+    <message>
+        <source>ID of the relay region to use. Empty: the nearest one.</source>
+        <translation>ID региона ретрансляции. Пусто: ближайший.</translation>
+    </message>
+    <message>
+        <source>DERP region</source>
+        <translation>Регион DERP</translation>
+    </message>
+    <message>
+        <source>Your own relay servers as host or host:port, comma-separated.</source>
+        <translation>Собственные серверы ретрансляции в виде host или host:port, через запятую.</translation>
+    </message>
+    <message>
+        <source>DERP servers</source>
+        <translation>Серверы DERP</translation>
+    </message>
+    <message>
+        <source>Never relay through the servers the control server lists.</source>
+        <translation>Не использовать для ретрансляции серверы из списка управляющего сервера.</translation>
+    </message>
+    <message>
+        <source>Ignore the control server&apos;s DERP servers</source>
+        <translation>Игнорировать серверы DERP управляющего сервера</translation>
     </message>
 </context>
 <context>
@@ -8544,6 +9494,33 @@ Close without saving?</source>
     </message>
 </context>
 <context>
+    <name>EndpointRulePanel</name>
+    <message>
+        <source>The Endpoints tab adds and removes this rule. Here you can only move it, to choose which rules run before it.</source>
+        <translation>Это правило добавляется и удаляется на вкладке «Конечные точки». Здесь его можно только перемещать, чтобы выбрать, какие правила проверяются раньше него.</translation>
+    </message>
+    <message>
+        <source>Then</source>
+        <translation>Действие</translation>
+    </message>
+    <message>
+        <source>Open the Endpoints tab</source>
+        <translation>Открыть вкладку «Конечные точки»</translation>
+    </message>
+    <message>
+        <source>%1 endpoint, from the Endpoints tab</source>
+        <translation>Конечная точка %1 с вкладки «Конечные точки»</translation>
+    </message>
+    <message>
+        <source>Traffic to the networks this endpoint advertises goes into its tunnel.</source>
+        <translation>Трафик в сети, которые объявляет эта конечная точка, идет в ее туннель.</translation>
+    </message>
+    <message>
+        <source>An inner hop of %1.</source>
+        <translation>Внутреннее звено конечной точки «%1».</translation>
+    </message>
+</context>
+<context>
     <name>Engine::ConnectionManager</name>
     <message>
         <source>A background OwnBox (PID %1) owns Tun on this computer; stop it or use thronectl.</source>
@@ -8635,14 +9612,6 @@ Close without saving?</source>
         <translation>Последнее обновление: %1</translation>
     </message>
     <message>
-        <source>Confirmation</source>
-        <translation>Подтверждение</translation>
-    </message>
-    <message>
-        <source>Remove %1?</source>
-        <translation>Удалить %1?</translation>
-    </message>
-    <message>
         <source>This group was deleted while you were editing it.</source>
         <translation>Эта группа была удалена, пока вы её редактировали.</translation>
     </message>
@@ -8656,6 +9625,25 @@ Close without saving?</source>
     <message>
         <source>A background OwnBox (PID %1) is running on this computer (data directory: %2). Tun mode is unavailable here while it runs; stop it or use thronectl.</source>
         <translation>На этом компьютере работает фоновый OwnBox (PID %1, каталог данных: %2). Пока он работает, режим Tun здесь недоступен; остановите его или используйте thronectl.</translation>
+    </message>
+</context>
+<context>
+    <name>HandshakePicker</name>
+    <message>
+        <source>Proxy handshake through</source>
+        <translation>Рукопожатие через</translation>
+    </message>
+    <message>
+        <source>Select a profile</source>
+        <translation>Выберите профиль</translation>
+    </message>
+    <message>
+        <source>Select the profile that carries the handshake.</source>
+        <translation>Выберите профиль, через который пойдет рукопожатие.</translation>
+    </message>
+    <message>
+        <source>Only the handshake goes through that profile; the traffic goes straight to the server.</source>
+        <translation>Через этот профиль идет только рукопожатие, а трафик идет на сервер напрямую.</translation>
     </message>
 </context>
 <context>
@@ -8914,8 +9902,8 @@ Close without saving?</source>
         <translation>Остановить</translation>
     </message>
     <message>
-        <source>Routing Settings</source>
-        <translation>Настройки маршрутизации</translation>
+        <source>Network Settings</source>
+        <translation>Настройки сети</translation>
     </message>
     <message>
         <source>Integration Settings</source>
@@ -9054,8 +10042,8 @@ Close without saving?</source>
         <translation>Перейти к запущенному профилю</translation>
     </message>
     <message>
-        <source>All groups</source>
-        <translation>Все группы</translation>
+        <source>Right-click for all groups</source>
+        <translation>Щёлкните правой кнопкой, чтобы открыть все группы</translation>
     </message>
     <message>
         <source>Filter groups</source>
@@ -9202,12 +10190,12 @@ Close without saving?</source>
         <translation>Обновить все подписки?</translation>
     </message>
     <message>
-        <source>Block ads</source>
-        <translation>Блокировать рекламу</translation>
+        <source>Enable ad blocker</source>
+        <translation>Включить блокировщик рекламы</translation>
     </message>
     <message>
-        <source>Toggle WARP</source>
-        <translation>Переключить WARP</translation>
+        <source>Enable WARP</source>
+        <translation>Включить WARP</translation>
     </message>
     <message>
         <source>Add this subscription?
@@ -9360,12 +10348,12 @@ URL: %2</translation>
         <translation>Недоступен</translation>
     </message>
     <message>
-        <source>Exit IP test finished!</source>
-        <translation>Тест выходного IP завершен!</translation>
+        <source>Stalls</source>
+        <translation>Зависает</translation>
     </message>
     <message>
-        <source>Failed to build batch test config: </source>
-        <translation>Не удалось собрать тестовую конфигурацию для пакета профилей: </translation>
+        <source>Exit IP test finished!</source>
+        <translation>Тест выходного IP завершен!</translation>
     </message>
     <message>
         <source>a required category</source>
@@ -9676,6 +10664,10 @@ Error: %1</source>
         <translation>Перезапустить от имени администратора</translation>
     </message>
     <message>
+        <source>Start core again</source>
+        <translation>Запустить ядро снова</translation>
+    </message>
+    <message>
         <source>Retry</source>
         <translation>Повторить</translation>
     </message>
@@ -9770,10 +10762,6 @@ Please try again.</source>
     <message>
         <source>Try to start the config, but the core has not listened to the RPC port, so restart it...</source>
         <translation>Попытка запустить конфигурацию, но ядро не слушает порт RPC — перезапуск ядра...</translation>
-    </message>
-    <message>
-        <source>Stop return error</source>
-        <translation>Ошибка остановки</translation>
     </message>
     <message>
         <source>Copy</source>
@@ -9920,10 +10908,6 @@ Name: %1</source>
     <message>
         <source>Failed to close connections: %1</source>
         <translation>Не удалось закрыть подключения: %1</translation>
-    </message>
-    <message>
-        <source>IPC error</source>
-        <translation>Ошибка IPC</translation>
     </message>
     <message>
         <source>Collapse all</source>
@@ -10100,8 +11084,8 @@ Name: %1</source>
         <translation>Показать/скрыть главное окно</translation>
     </message>
     <message>
-        <source>Open Routing Settings</source>
-        <translation>Открыть настройки маршрутизации</translation>
+        <source>Open Network Settings</source>
+        <translation>Открыть настройки сети</translation>
     </message>
     <message>
         <source>Proxy mode</source>
@@ -10230,10 +11214,10 @@ Grant them once with a Windows confirmation; OwnBox itself keeps running as a st
     <message>
         <source>The core did not get administrator rights, although they were granted. The log shows why.
 
-Restart OwnBox as administrator to use Tun mode and the kill switch.</source>
+Start the core again, or restart OwnBox as administrator to use Tun mode and the kill switch.</source>
         <translation>Ядро не получило права администратора, хотя они были предоставлены. Причина указана в журнале.
 
-Перезапустите OwnBox от имени администратора, чтобы использовать режим Tun и kill switch.</translation>
+Запустите ядро снова или перезапустите OwnBox от имени администратора, чтобы использовать режим Tun и kill switch.</translation>
     </message>
     <message>
         <source>OwnBox can restart as administrator instead.</source>
@@ -10280,16 +11264,16 @@ Restart OwnBox as administrator to use Tun mode and the kill switch.</source>
         <translation>Открыто окно настроек; закройте его и повторите попытку.</translation>
     </message>
     <message>
-        <source>Routing Settings is open; close it and try again.</source>
-        <translation>Открыты настройки маршрутизации; закройте их и повторите попытку.</translation>
+        <source>Network Settings is open; close it and try again.</source>
+        <translation>Открыты настройки сети; закройте их и повторите попытку.</translation>
     </message>
     <message>
         <source>One of the profiles to delete is open in an editor. Close it first.</source>
         <translation>Один из удаляемых профилей открыт в редакторе. Сначала закройте его.</translation>
     </message>
     <message>
-        <source>WARP has no config yet: click Generate WARP config in Routing Settings &gt; Exit.</source>
-        <translation>У WARP еще нет конфигурации: нажмите «Сгенерировать конфигурацию WARP» в разделе «Настройки маршрутизации &gt; Выход».</translation>
+        <source>WARP has no config yet: click Generate WARP config in Network Settings &gt; WARP.</source>
+        <translation>У WARP еще нет конфигурации: нажмите «Сгенерировать конфигурацию WARP» в разделе «Настройки сети &gt; WARP».</translation>
     </message>
     <message>
         <source>Another test is still running. Wait for it to finish, or stop it first.</source>
@@ -10300,8 +11284,8 @@ Restart OwnBox as administrator to use Tun mode and the kill switch.</source>
         <translation>Китай</translation>
     </message>
     <message>
-        <source>Close Routing Settings before switching the routing profile.</source>
-        <translation>Закройте настройки маршрутизации, прежде чем переключать профиль маршрутизации.</translation>
+        <source>Close Network Settings before switching the routing profile.</source>
+        <translation>Закройте настройки сети, прежде чем переключать профиль маршрутизации.</translation>
     </message>
     <message>
         <source>Disabled</source>
@@ -10336,6 +11320,10 @@ Restart OwnBox as administrator to use Tun mode and the kill switch.</source>
         <translation>Выполняется тест задержки</translation>
     </message>
     <message>
+        <source>Checking for stalls</source>
+        <translation>Проверка на зависание</translation>
+    </message>
+    <message>
         <source>Running service check</source>
         <translation>Выполняется проверка сервисов</translation>
     </message>
@@ -10360,12 +11348,20 @@ Restart OwnBox as administrator to use Tun mode and the kill switch.</source>
         <translation>%1 ок</translation>
     </message>
     <message>
+        <source>%1 stall</source>
+        <translation>%1 с зависанием</translation>
+    </message>
+    <message>
         <source>%1 failed</source>
         <translation>%1 с ошибкой</translation>
     </message>
     <message>
         <source>%1 under 100 ms · %2 under 300 ms · %3 slower · %4 failed</source>
         <translation>%1 до 100 мс · %2 до 300 мс · %3 медленнее · %4 с ошибкой</translation>
+    </message>
+    <message>
+        <source>%1 under 100 ms · %2 under 300 ms · %3 slower · %4 stall · %5 failed</source>
+        <translation>%1 до 100 мс · %2 до 300 мс · %3 медленнее · %4 с зависанием · %5 с ошибкой</translation>
     </message>
     <message>
         <source>URL test done</source>
@@ -10450,10 +11446,6 @@ Restart OwnBox as administrator to use Tun mode and the kill switch.</source>
     <message>
         <source>Move to group</source>
         <translation>Переместить в группу</translation>
-    </message>
-    <message>
-        <source>Selected profile</source>
-        <translation>Выбранный профиль</translation>
     </message>
     <message>
         <source>Edit current profile</source>
@@ -10546,6 +11538,18 @@ Error: %2</source>
     <message>
         <source>Export Config</source>
         <translation>Экспортировать конфиг</translation>
+    </message>
+    <message>
+        <source>Cannot write to: %1</source>
+        <translation>Не удается записать файл: %1</translation>
+    </message>
+    <message>
+        <source>Connection list options</source>
+        <translation>Параметры списка подключений</translation>
+    </message>
+    <message>
+        <source>Show recently closed connections</source>
+        <translation>Показывать недавно закрытые подключения</translation>
     </message>
     <message>
         <source>Graph options</source>
@@ -10655,6 +11659,81 @@ Error: %2</source>
         <source>Search logs</source>
         <translation>Поиск по логам</translation>
     </message>
+    <message>
+        <source>Domains are already being resolved; try again when that finishes.</source>
+        <translation>Домены уже разрешаются; повторите попытку после завершения.</translation>
+    </message>
+    <message>
+        <source>The %1 list is turned off in this routing profile; turn it on and try again.</source>
+        <translation>Список «%1» отключён в этом профиле маршрутизации; включите его и повторите попытку.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Routing rules use %n auto selector(s), %1 with a working profile</source>
+        <translation>
+            <numerusform>Правила маршрутизации используют %n автовыбор, с рабочим профилем: %1</numerusform>
+            <numerusform>Правила маршрутизации используют %n автовыбора, с рабочим профилем: %1</numerusform>
+            <numerusform>Правила маршрутизации используют %n автовыборов, с рабочим профилем: %1</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>MuxSettingsWidget</name>
+    <message>
+        <source>Cap streams per connection, or the number of connections.</source>
+        <translation>Ограничить число потоков на соединение или число соединений.</translation>
+    </message>
+    <message>
+        <source>Use TCP Brutal at the speeds below; the server must support it.</source>
+        <translation>Использовать TCP Brutal с указанными ниже скоростями; сервер должен его поддерживать.</translation>
+    </message>
+    <message>
+        <source>Custom Multiplex</source>
+        <translation>Настройка мультиплексирования</translation>
+    </message>
+    <message>
+        <source>Download (Mb/s)</source>
+        <translation>Приём (Мбит/с)</translation>
+    </message>
+    <message>
+        <source>Max Connections</source>
+        <translation>Макс. соединений</translation>
+    </message>
+    <message>
+        <source>Max Streams</source>
+        <translation>Макс. потоков</translation>
+    </message>
+    <message>
+        <source>Min Streams</source>
+        <translation>Мин. потоков</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Режим</translation>
+    </message>
+    <message>
+        <source>Padding</source>
+        <translation>Дополнение (Padding)</translation>
+    </message>
+    <message>
+        <source>Protocol</source>
+        <translation>Протокол</translation>
+    </message>
+    <message>
+        <source>TCP Brutal</source>
+        <translation>TCP Brutal</translation>
+    </message>
+    <message>
+        <source>Upload (Mb/s)</source>
+        <translation>Отдача (Мбит/с)</translation>
+    </message>
+    <message>
+        <source>Max connections</source>
+        <translation>Макс. соединений</translation>
+    </message>
+    <message>
+        <source>Max streams</source>
+        <translation>Макс. потоков</translation>
+    </message>
 </context>
 <context>
     <name>OtpItem</name>
@@ -10677,6 +11756,240 @@ Error: %2</source>
     <message>
         <source>%1s</source>
         <translation>%1 сек.</translation>
+    </message>
+</context>
+<context>
+    <name>PemDialog</name>
+    <message>
+        <source>Choose file</source>
+        <translation>Выбрать файл</translation>
+    </message>
+    <message>
+        <source>Certificates and keys (*.pem *.crt *.cer *.der *.key);;All files (*)</source>
+        <translation>Сертификаты и ключи (*.pem *.crt *.cer *.der *.key);;Все файлы (*)</translation>
+    </message>
+    <message>
+        <source>This file holds no certificate.</source>
+        <translation>В этом файле нет сертификата.</translation>
+    </message>
+    <message>
+        <source>This file holds no private key.</source>
+        <translation>В этом файле нет закрытого ключа.</translation>
+    </message>
+    <message>
+        <source>This file holds no OpenVPN key.</source>
+        <translation>В этом файле нет ключа OpenVPN.</translation>
+    </message>
+</context>
+<context>
+    <name>ProcessPicker</name>
+    <message>
+        <source>%1 holds many other programs, and the rule catches all of them.</source>
+        <translation>%1 содержит много других программ, и правило охватит их все.</translation>
+    </message>
+    <message>
+        <source>%1 is a script: what connects is the interpreter that runs it, which other scripts share.</source>
+        <translation>%1 — это скрипт: подключается интерпретатор, который его запускает, а им пользуются и другие скрипты.</translation>
+    </message>
+    <message>
+        <source>%1 runs many unrelated programs, so the rule catches all of them.</source>
+        <translation>%1 запускает много не связанных между собой программ, поэтому правило охватит их все.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n d ago</source>
+        <translation>
+            <numerusform>%n дн. назад</numerusform>
+            <numerusform>%n дн. назад</numerusform>
+            <numerusform>%n дн. назад</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n h ago</source>
+        <translation>
+            <numerusform>%n ч. назад</numerusform>
+            <numerusform>%n ч. назад</numerusform>
+            <numerusform>%n ч. назад</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n min ago</source>
+        <translation>
+            <numerusform>%n мин. назад</numerusform>
+            <numerusform>%n мин. назад</numerusform>
+            <numerusform>%n мин. назад</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Activity</source>
+        <translation>Активность</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Добавить</translation>
+    </message>
+    <message>
+        <source>Add Programs</source>
+        <translation>Добавление программ</translation>
+    </message>
+    <message>
+        <source>Adds: %1</source>
+        <translation>Будут добавлены: %1</translation>
+    </message>
+    <message>
+        <source>App folder</source>
+        <translation>Папка приложения</translation>
+    </message>
+    <message>
+        <source>Applications (*.app);;All files (*)</source>
+        <translation>Приложения (*.app);;Все файлы (*)</translation>
+    </message>
+    <message>
+        <source>Apps like %1 often connect from helper programs inside the bundle; match by app folder to catch them too.</source>
+        <translation>Приложения вроде %1 часто подключаются через вспомогательные программы внутри пакета; чтобы охватить и их, выберите сопоставление по папке приложения.</translation>
+    </message>
+    <message>
+        <source>Browse</source>
+        <translation>Обзор</translation>
+    </message>
+    <message>
+        <source>Choose</source>
+        <translation>Выбрать</translation>
+    </message>
+    <message>
+        <source>Choose a Program</source>
+        <translation>Выбор программы</translation>
+    </message>
+    <message>
+        <source>Chosen file</source>
+        <translation>Выбранный файл</translation>
+    </message>
+    <message>
+        <source>Connected now</source>
+        <translation>Подключено сейчас</translation>
+    </message>
+    <message>
+        <source>Everything, with services and system programs</source>
+        <translation>Все, включая службы и системные программы</translation>
+    </message>
+    <message>
+        <source>Exact path</source>
+        <translation>Точный путь</translation>
+    </message>
+    <message>
+        <source>Looking for programs…</source>
+        <translation>Поиск программ…</translation>
+    </message>
+    <message>
+        <source>Match by:</source>
+        <translation>Сопоставлять по:</translation>
+    </message>
+    <message>
+        <source>Matches every program in the app&apos;s folder (process_path_regex).</source>
+        <translation>Охватывает все программы в папке приложения (process_path_regex).</translation>
+    </message>
+    <message>
+        <source>Matches only this file (process_path).</source>
+        <translation>Охватывает только этот файл (process_path).</translation>
+    </message>
+    <message>
+        <source>Matches the program wherever it is installed (process_name).</source>
+        <translation>Охватывает программу, где бы она ни была установлена (process_name).</translation>
+    </message>
+    <message>
+        <source>More warnings for the other selected programs.</source>
+        <translation>Есть и другие предупреждения для остальных выбранных программ.</translation>
+    </message>
+    <message>
+        <source>Path</source>
+        <translation>Путь</translation>
+    </message>
+    <message>
+        <source>Program</source>
+        <translation>Программа</translation>
+    </message>
+    <message>
+        <source>Program name</source>
+        <translation>Имя программы</translation>
+    </message>
+    <message>
+        <source>Programs</source>
+        <translation>Программы</translation>
+    </message>
+    <message>
+        <source>Programs (*.exe);;All files (*)</source>
+        <translation>Программы (*.exe);;Все файлы (*)</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Обновить</translation>
+    </message>
+    <message>
+        <source>Running</source>
+        <translation>Выполняется</translation>
+    </message>
+    <message>
+        <source>Running (%1)</source>
+        <translation>Выполняется (%1)</translation>
+    </message>
+    <message>
+        <source>Search by name or path</source>
+        <translation>Поиск по имени или пути</translation>
+    </message>
+    <message>
+        <source>Seen %1</source>
+        <translation>Замечено %1</translation>
+    </message>
+    <message>
+        <source>Select a program, or browse for one.</source>
+        <translation>Выберите программу или укажите файл.</translation>
+    </message>
+    <message>
+        <source>Select one or more programs, or browse for one.</source>
+        <translation>Выберите одну или несколько программ или укажите файл.</translation>
+    </message>
+    <message>
+        <source>Service: %1</source>
+        <translation>Служба: %1</translation>
+    </message>
+    <message>
+        <source>Some programs could not be listed: %1</source>
+        <translation>Не удалось получить список некоторых программ: %1</translation>
+    </message>
+    <message>
+        <source>The core could not read where %1 is, so it can only be matched by name.</source>
+        <translation>Ядру не удалось определить расположение %1, поэтому сопоставление возможно только по имени.</translation>
+    </message>
+    <message>
+        <source>The core could not read where this program is.</source>
+        <translation>Ядру не удалось определить расположение этой программы.</translation>
+    </message>
+    <message>
+        <source>The core did not answer, so running programs are not listed.</source>
+        <translation>Ядро не ответило, поэтому запущенные программы не показаны.</translation>
+    </message>
+    <message>
+        <source>The core is not connected, so running programs are not listed.</source>
+        <translation>Ядро не подключено, поэтому запущенные программы не показаны.</translation>
+    </message>
+    <message>
+        <source>The path of %1 has a version number in it, so the rule stops matching after an update.</source>
+        <translation>Путь к %1 содержит номер версии, поэтому после обновления правило перестанет срабатывать.</translation>
+    </message>
+    <message numerus="yes">
+        <source>and %n more</source>
+        <translation>
+            <numerusform>и еще %n</numerusform>
+            <numerusform>и еще %n</numerusform>
+            <numerusform>и еще %n</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>just now</source>
+        <translation>только что</translation>
+    </message>
+    <message>
+        <source>Choose a program</source>
+        <translation>Выбор программы</translation>
     </message>
 </context>
 <context>
@@ -10760,6 +12073,10 @@ Error: %2</source>
         <source>The network was down during the test, so it says nothing about this profile.</source>
         <translation>Во время теста сеть была недоступна, поэтому о профиле ничего не известно.</translation>
     </message>
+    <message>
+        <source>Passes the test, but freezes once data flows.</source>
+        <translation>Проходит тест, но зависает при передаче данных.</translation>
+    </message>
 </context>
 <context>
     <name>ProxyItem</name>
@@ -10773,6 +12090,44 @@ Error: %2</source>
     </message>
 </context>
 <context>
+    <name>QAbstractSpinBox</name>
+    <message>
+        <source>&amp;Select All</source>
+        <translation>&amp;Выделить всё</translation>
+    </message>
+    <message>
+        <source>&amp;Step up</source>
+        <translation>Увеличить &amp;на шаг</translation>
+    </message>
+    <message>
+        <source>Step &amp;down</source>
+        <translation>Уменьшить на &amp;шаг</translation>
+    </message>
+</context>
+<context>
+    <name>QGnomeTheme</name>
+    <message>
+        <source>&amp;OK</source>
+        <translation>&amp;ОК</translation>
+    </message>
+    <message>
+        <source>&amp;Save</source>
+        <translation>&amp;Сохранить</translation>
+    </message>
+    <message>
+        <source>&amp;Cancel</source>
+        <translation>&amp;Отмена</translation>
+    </message>
+    <message>
+        <source>&amp;Close</source>
+        <translation>&amp;Закрыть</translation>
+    </message>
+    <message>
+        <source>Close without Saving</source>
+        <translation>Закрыть без сохранения</translation>
+    </message>
+</context>
+<context>
     <name>QGuiApplication</name>
     <message>
         <source>QT_LAYOUT_DIRECTION</source>
@@ -10780,15 +12135,49 @@ Error: %2</source>
     </message>
 </context>
 <context>
+    <name>QKeySequenceEdit</name>
+    <message>
+        <source>Press shortcut</source>
+        <translation>Нажмите сочетание клавиш</translation>
+    </message>
+    <message>
+        <source>%1, ...</source>
+        <translation>%1, ...</translation>
+    </message>
+</context>
+<context>
+    <name>QLineEdit</name>
+    <message>
+        <source>&amp;Undo</source>
+        <translation>&amp;Отменить</translation>
+    </message>
+    <message>
+        <source>&amp;Redo</source>
+        <translation>&amp;Повторить</translation>
+    </message>
+    <message>
+        <source>Cu&amp;t</source>
+        <translation>&amp;Вырезать</translation>
+    </message>
+    <message>
+        <source>&amp;Copy</source>
+        <translation>&amp;Копировать</translation>
+    </message>
+    <message>
+        <source>&amp;Paste</source>
+        <translation>&amp;Вставить</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Select All</source>
+        <translation>Выделить всё</translation>
+    </message>
+</context>
+<context>
     <name>QObject</name>
-    <message>
-        <source>Canceled</source>
-        <translation>Отменено</translation>
-    </message>
-    <message>
-        <source>Speed test failed</source>
-        <translation>Тест скорости не удался</translation>
-    </message>
     <message>
         <source>The selected TLS version is not supported on this system.</source>
         <translation>Выбранная версия TLS не поддерживается в этой системе.</translation>
@@ -10890,10 +12279,6 @@ How to update?</source>
         <translation>Удалено недействительных профилей (%1):</translation>
     </message>
     <message>
-        <source>The running profile was kept.</source>
-        <translation>Запущенный профиль сохранён.</translation>
-    </message>
-    <message>
         <source>Removed %1 unavailable profiles:</source>
         <translation>Удалено недоступных профилей (%1):</translation>
     </message>
@@ -10976,12 +12361,16 @@ Deleted %5 Profiles:
 
 Windows then ignores the adapter binding that keeps OwnBox&apos;s own connections out of the Tun, so they loop back into it and fail.
 
-To fix this, share the hotspot from the ownbox-tun adapter instead of &quot;%1&quot; (Settings &gt; Mobile hotspot &gt; Share my internet connection from), or turn the hotspot off while using Tun mode.</source>
+To fix this, share the hotspot from the ownbox-tun adapter instead of &quot;%1&quot; (Settings &gt; Mobile hotspot &gt; Share my internet connection from), or turn the hotspot off while using Tun mode.
+
+If ownbox-tun is missing from Windows Settings, see https://throneproj.github.io/guides/recipes/#hotspot for the workaround.</source>
         <translation>Для сетевого адаптера «%1» включена пересылка IPv4 — обычно потому, что через него раздаёт интернет мобильный хот-спот или общий доступ к подключению к Интернету (ICS).
 
 В этом случае Windows игнорирует привязку к адаптеру, которая не пускает собственные подключения OwnBox в Tun, поэтому они зацикливаются обратно в него и не работают.
 
-Чтобы это исправить, раздавайте хот-спот с адаптера ownbox-tun вместо «%1» (Параметры &gt; Мобильный хот-спот &gt; Совместное использование подключения к Интернету) или отключайте хот-спот на время работы в режиме Tun.</translation>
+Чтобы это исправить, раздавайте хот-спот с адаптера ownbox-tun вместо «%1» (Параметры &gt; Мобильный хот-спот &gt; Совместное использование подключения к Интернету) или отключайте хот-спот на время работы в режиме Tun.
+
+Если ownbox-tun не отображается в параметрах Windows, см. обходной путь на https://throneproj.github.io/guides/recipes/#hotspot.</translation>
     </message>
     <message>
         <source>System DNS not restored</source>
@@ -11058,10 +12447,6 @@ OwnBox продолжает попытки в фоне; перезапуск Own
     <message>
         <source>%1 is listed as a routing profile endpoint but a hop of it no longer exists</source>
         <translation>%1 указан как конечная точка профиля маршрутизации, но одно из его звеньев больше не существует</translation>
-    </message>
-    <message>
-        <source>%1 is listed as a routing profile endpoint, so its last hop must be an OpenVPN, OpenConnect or IKEv2 profile</source>
-        <translation>%1 указан как конечная точка профиля маршрутизации, поэтому его последним звеном должен быть профиль OpenVPN, OpenConnect или IKEv2</translation>
     </message>
     <message>
         <source>Hops of the routing profile endpoint %1 cannot use an extra core, a full config, or be a chain</source>
@@ -11178,6 +12563,10 @@ OwnBox продолжает попытки в фоне; перезапуск Own
     <message>
         <source>could not parse a routing profile from the response</source>
         <translation>не удалось разобрать профиль маршрутизации из ответа</translation>
+    </message>
+    <message>
+        <source>The download failed (%1). The copy that came with OwnBox is used until the next update.</source>
+        <translation>Не удалось скачать (%1). До следующего обновления используется копия из комплекта OwnBox.</translation>
     </message>
     <message>
         <source>the remote content is a raw routing profile, which is not supported for remote profiles yet</source>
@@ -11336,16 +12725,24 @@ OwnBox продолжает попытки в фоне; перезапуск Own
         <translation>профиль Tailscale</translation>
     </message>
     <message>
-        <source>OpenVPN, OpenConnect or IKEv2 profile</source>
-        <translation>профиль OpenVPN, OpenConnect или IKEv2</translation>
-    </message>
-    <message>
         <source>filtered out by name</source>
         <translation>отфильтрованы по названию</translation>
     </message>
     <message>
         <source>filtered out by country</source>
         <translation>отфильтрованы по стране</translation>
+    </message>
+    <message>
+        <source>filtered out by service</source>
+        <translation>отфильтрованы по сервису</translation>
+    </message>
+    <message>
+        <source>not checked for the chosen services</source>
+        <translation>не проверены на выбранные сервисы</translation>
+    </message>
+    <message>
+        <source>Auto selector has no usable members</source>
+        <translation>В автовыборе нет подходящих участников</translation>
     </message>
     <message>
         <source>Xray full config cannot be combined with the group&apos;s proxies</source>
@@ -11530,6 +12927,10 @@ OwnBox продолжает попытки в фоне; перезапуск Own
     <message>
         <source>Unknown</source>
         <translation>Неизвестно</translation>
+    </message>
+    <message>
+        <source>Stalls</source>
+        <translation>Зависает</translation>
     </message>
     <message>
         <source>Too much data to fit in a QR code.</source>
@@ -12056,8 +13457,8 @@ OwnBox продолжает попытки в фоне; перезапуск Own
         <translation>Сначала закройте редактор этой группы или одного из её профилей.</translation>
     </message>
     <message>
-        <source>Close Routing Settings or the editor of this group&apos;s routing profile first.</source>
-        <translation>Сначала закройте настройки маршрутизации или редактор профиля маршрутизации этой группы.</translation>
+        <source>Close Network Settings or the editor of this group&apos;s routing profile first.</source>
+        <translation>Сначала закройте настройки сети или редактор профиля маршрутизации этой группы.</translation>
     </message>
     <message>
         <source>This group no longer exists.</source>
@@ -12175,16 +13576,12 @@ OwnBox продолжает попытки в фоне; перезапуск Own
         <source>Plaintext Replies</source>
         <translation>Ответы без шифрования</translation>
     </message>
-    <message>
-        <source>The routing profile sends traffic to %1, which holds an auto selector; such a chain can only be started, not used in routing rules</source>
-        <translation>Профиль маршрутизации направляет трафик в %1, где есть автовыбор; такую цепочку можно только запустить, но не использовать в правилах маршрутизации</translation>
-    </message>
     <message numerus="yes">
-        <source>[Auto selector] Left out %n profile(s) that cannot be reached through the hops in front of the selector (custom Xray configs, or too many switches between %1 and Xray).</source>
+        <source>[Auto selector] Left out %n profile(s) that cannot be reached through the hops in front of the selector (Direct profiles, custom Xray configs, or too many switches between %1 and Xray).</source>
         <translation>
-            <numerusform>[Автовыбор] Исключён %n профиль, недоступный через звенья перед автовыбором (пользовательские конфигурации Xray или слишком много переключений между %1 и Xray).</numerusform>
-            <numerusform>[Автовыбор] Исключено %n профиля, недоступных через звенья перед автовыбором (пользовательские конфигурации Xray или слишком много переключений между %1 и Xray).</numerusform>
-            <numerusform>[Автовыбор] Исключено %n профилей, недоступных через звенья перед автовыбором (пользовательские конфигурации Xray или слишком много переключений между %1 и Xray).</numerusform>
+            <numerusform>[Автовыбор] Исключён %n профиль, недоступный через звенья перед автовыбором (профили «Напрямую», пользовательские конфигурации Xray или слишком много переключений между %1 и Xray).</numerusform>
+            <numerusform>[Автовыбор] Исключено %n профиля, недоступных через звенья перед автовыбором (профили «Напрямую», пользовательские конфигурации Xray или слишком много переключений между %1 и Xray).</numerusform>
+            <numerusform>[Автовыбор] Исключено %n профилей, недоступных через звенья перед автовыбором (профили «Напрямую», пользовательские конфигурации Xray или слишком много переключений между %1 и Xray).</numerusform>
         </translation>
     </message>
     <message>
@@ -12198,10 +13595,6 @@ OwnBox продолжает попытки в фоне; перезапуск Own
     <message>
         <source>An auto selector&apos;s group cannot use an Extra Core profile or a custom config as its front or landing proxy</source>
         <translation>Группа автовыбора не может использовать профиль с доп. ядром или пользовательскую конфигурацию как фронт-прокси или выходной прокси</translation>
-    </message>
-    <message>
-        <source>The group&apos;s front or landing proxy no longer exists</source>
-        <translation>Фронт-прокси или выходной прокси группы больше не существует</translation>
     </message>
     <message>
         <source>Chains with an auto selector cannot be tested hop by hop; test its members instead</source>
@@ -12452,6 +13845,10 @@ OwnBox продолжает попытки в фоне; перезапуск Own
         <translation>под подозрением %1</translation>
     </message>
     <message>
+        <source>%1 stalling</source>
+        <translation>зависает %1</translation>
+    </message>
+    <message>
         <source>Auto selector on %1, tier %2 (%3 of %4 working)</source>
         <translation>Автовыбор: %1, уровень %2 (работает %3 из %4)</translation>
     </message>
@@ -12504,6 +13901,10 @@ OwnBox продолжает попытки в фоне; перезапуск Own
         <translation>реальные подключения не проходят — скоро повтор</translation>
     </message>
     <message>
+        <source>connections freeze once data flows</source>
+        <translation>соединения зависают при передаче данных</translation>
+    </message>
+    <message>
         <source>recovering</source>
         <translation>восстанавливается</translation>
     </message>
@@ -12546,6 +13947,126 @@ OwnBox продолжает попытки в фоне; перезапуск Own
     <message>
         <source>IPsec</source>
         <translation>IPsec</translation>
+    </message>
+    <message>
+        <source>%1 is listed as a routing profile endpoint, so its last hop must be an OpenVPN, OpenConnect, IKEv2, SSTP, Tailscale or NetBird profile</source>
+        <translation>%1 указан как конечная точка профиля маршрутизации, поэтому его последним звеном должен быть профиль OpenVPN, OpenConnect, IKEv2, SSTP, Tailscale или NetBird</translation>
+    </message>
+    <message>
+        <source>OpenVPN, OpenConnect, IKEv2, SSTP or NetBird profile</source>
+        <translation>профиль OpenVPN, OpenConnect, IKEv2, SSTP или NetBird</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Выкл.</translation>
+    </message>
+    <message>
+        <source>Segment</source>
+        <translation>Сегмент</translation>
+    </message>
+    <message>
+        <source>Disorder</source>
+        <translation>Перестановка</translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation>Запись</translation>
+    </message>
+    <message>
+        <source>The changes could not be saved.</source>
+        <translation>Не удалось сохранить изменения.</translation>
+    </message>
+    <message>
+        <source>Group &quot;%1&quot; cannot use &quot;%2&quot; as its front proxy; pick another one in the group&apos;s settings.</source>
+        <translation>Группа «%1» не может использовать «%2» как фронт-прокси; выберите другой в настройках группы.</translation>
+    </message>
+    <message>
+        <source>Group &quot;%1&quot; cannot use &quot;%2&quot; as its landing proxy; pick another one in the group&apos;s settings.</source>
+        <translation>Группа «%1» не может использовать «%2» как выходной прокси; выберите другой в настройках группы.</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; does not work with the front or landing proxy of its group &quot;%2&quot;. %3</source>
+        <translation>«%1» не работает с фронт-прокси или выходным прокси своей группы «%2». %3</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; can only be dialed directly, so it cannot run behind the front proxy of its group &quot;%2&quot;.</source>
+        <translation>К «%1» можно подключаться только напрямую, поэтому он не может работать за фронт-прокси своей группы «%2».</translation>
+    </message>
+    <message>
+        <source>behind a group proxy that cannot be used</source>
+        <translation>за прокси группы, который нельзя использовать</translation>
+    </message>
+    <message>
+        <source>[Auto selector] Left out %1, because the other profiles already run through it.</source>
+        <translation>[Автовыбор] %1 исключён: остальные профили уже работают через него.</translation>
+    </message>
+    <message>
+        <source>it was edited or deleted during the download</source>
+        <translation>он был изменён или удалён во время загрузки</translation>
+    </message>
+    <message>
+        <source>%1 is left out because the core refuses it without its env section, which is used only when the profile itself is started: %2</source>
+        <translation>%1 исключён: без раздела env ядро его не принимает, а этот раздел используется только при запуске самого профиля: %2</translation>
+    </message>
+    <message>
+        <source>Direct profile behind the group&apos;s front proxy</source>
+        <translation>профиль «Напрямую» за фронт-прокси группы</translation>
+    </message>
+    <message>
+        <source>File contents not imported: %1. Paste them in the profile editor, or set the full path under Advanced.</source>
+        <translation>Содержимое файлов не импортировано: %1. Вставьте его в редакторе профиля или укажите полный путь в разделе «Дополнительно».</translation>
+    </message>
+    <message>
+        <source>`verify-hash` was ignored; the server is still checked against the CA certificate.</source>
+        <translation>`verify-hash` проигнорирован; сервер по-прежнему проверяется по сертификату CA.</translation>
+    </message>
+    <message>
+        <source>%1 is left out because a geo file or category it names is missing: %2</source>
+        <translation>%1 исключён: нет geo-файла или категории, на которые он ссылается: %2</translation>
+    </message>
+    <message>
+        <source>%1 would run twice in this configuration, but a Tailscale or NetBird profile can only run once</source>
+        <translation>%1 запустился бы в этой конфигурации дважды, но профиль Tailscale или NetBird может работать только в одном экземпляре</translation>
+    </message>
+    <message>
+        <source>Tailscale and NetBird profiles cannot be tested</source>
+        <translation>Профили Tailscale и NetBird нельзя протестировать</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; has no usable profile, so the routing rules that use it block their traffic</source>
+        <translation>В «%1» нет пригодных профилей, поэтому правила маршрутизации с ним блокируют свой трафик</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is idle — checks resume with the next connection</source>
+        <translation>«%1» простаивает — проверки возобновятся со следующим подключением</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is looking for a working profile among %2</source>
+        <translation>«%1» ищет рабочий профиль среди %2</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is on %2 (%3 working)</source>
+        <translation>«%1»: %2 (работает %3)</translation>
+    </message>
+    <message numerus="yes">
+        <source>[Auto selector] Left out %n profile(s) of &quot;%1&quot;: routing rules run at most %2 tunnels and Xray profiles of one selector.</source>
+        <translation>
+            <numerusform>[Автовыбор] Исключён %n профиль из «%1»: правила маршрутизации запускают не более %2 туннелей и профилей Xray одного автовыбора.</numerusform>
+            <numerusform>[Автовыбор] Исключено %n профиля из «%1»: правила маршрутизации запускают не более %2 туннелей и профилей Xray одного автовыбора.</numerusform>
+            <numerusform>[Автовыбор] Исключено %n профилей из «%1»: правила маршрутизации запускают не более %2 туннелей и профилей Xray одного автовыбора.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>[Auto selector] The routing rules that use &quot;%1&quot; block their traffic: %2</source>
+        <translation>[Автовыбор] Правила маршрутизации, использующие «%1», блокируют свой трафик: %2</translation>
+    </message>
+    <message>
+        <source>Canceled</source>
+        <translation>Отменено</translation>
+    </message>
+    <message>
+        <source>Speed test failed</source>
+        <translation>Тест скорости не удался</translation>
     </message>
 </context>
 <context>
@@ -12624,6 +14145,222 @@ OwnBox продолжает попытки в фоне; перезапуск Own
     </message>
 </context>
 <context>
+    <name>QScrollBar</name>
+    <message>
+        <source>Scroll here</source>
+        <translation>Прокрутить сюда</translation>
+    </message>
+    <message>
+        <source>Left edge</source>
+        <translation>К левому краю</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>В начало</translation>
+    </message>
+    <message>
+        <source>Right edge</source>
+        <translation>К правому краю</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>В конец</translation>
+    </message>
+    <message>
+        <source>Page left</source>
+        <translation>Страница влево</translation>
+    </message>
+    <message>
+        <source>Page up</source>
+        <translation>Страница вверх</translation>
+    </message>
+    <message>
+        <source>Page right</source>
+        <translation>Страница вправо</translation>
+    </message>
+    <message>
+        <source>Page down</source>
+        <translation>Страница вниз</translation>
+    </message>
+    <message>
+        <source>Scroll left</source>
+        <translation>Прокрутить влево</translation>
+    </message>
+    <message>
+        <source>Scroll up</source>
+        <translation>Прокрутить вверх</translation>
+    </message>
+    <message>
+        <source>Scroll right</source>
+        <translation>Прокрутить вправо</translation>
+    </message>
+    <message>
+        <source>Scroll down</source>
+        <translation>Прокрутить вниз</translation>
+    </message>
+</context>
+<context>
+    <name>QWidgetTextControl</name>
+    <message>
+        <source>&amp;Undo</source>
+        <translation>&amp;Отменить</translation>
+    </message>
+    <message>
+        <source>&amp;Redo</source>
+        <translation>&amp;Повторить</translation>
+    </message>
+    <message>
+        <source>Cu&amp;t</source>
+        <translation>&amp;Вырезать</translation>
+    </message>
+    <message>
+        <source>&amp;Copy</source>
+        <translation>&amp;Копировать</translation>
+    </message>
+    <message>
+        <source>Copy &amp;Link Location</source>
+        <translation>Копировать &amp;адрес ссылки</translation>
+    </message>
+    <message>
+        <source>&amp;Paste</source>
+        <translation>&amp;Вставить</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Select All</source>
+        <translation>Выделить всё</translation>
+    </message>
+</context>
+<context>
+    <name>QuickListEditor</name>
+    <message>
+        <source>Off: kept in the profile but left out of the config.</source>
+        <translation>Выключено: остается в профиле, но не попадает в конфигурацию.</translation>
+    </message>
+    <message>
+        <source>example.com, 10.0.0.0/8, app.exe or ruleset:name</source>
+        <translation>example.com, 10.0.0.0/8, app.exe или ruleset:имя</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Добавить</translation>
+    </message>
+    <message>
+        <source>%1 list</source>
+        <translation>Список «%1»</translation>
+    </message>
+    <message>
+        <source>The %1 list also has rows at %2.</source>
+        <translation>У списка «%1» есть и другие строки: %2.</translation>
+    </message>
+    <message>
+        <source>Edit as text</source>
+        <translation>Редактировать как текст</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Готово</translation>
+    </message>
+    <message>
+        <source>One entry per line</source>
+        <translation>По одной записи в строке</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Копировать</translation>
+    </message>
+    <message>
+        <source>Copy all</source>
+        <translation>Копировать все</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>%1 (text)</source>
+        <translation>%1 (текст)</translation>
+    </message>
+    <message>
+        <source>Add to %1</source>
+        <translation>Добавить: %1</translation>
+    </message>
+    <message>
+        <source>Edit %1 as text</source>
+        <translation>Редактировать как текст: %1</translation>
+    </message>
+</context>
+<context>
+    <name>QuickLists</name>
+    <message>
+        <source>Already in this list.</source>
+        <translation>Уже есть в этом списке.</translation>
+    </message>
+    <message>
+        <source>Add a prefix such as keyword: or processName: to say what this is.</source>
+        <translation>Добавьте префикс, например keyword: или processName:, чтобы указать, что это.</translation>
+    </message>
+    <message>
+        <source>domain</source>
+        <translation>домен</translation>
+    </message>
+    <message>
+        <source>suffix</source>
+        <translation>суффикс</translation>
+    </message>
+    <message>
+        <source>keyword</source>
+        <translation>ключевое слово</translation>
+    </message>
+    <message>
+        <source>regex</source>
+        <translation>regex</translation>
+    </message>
+    <message>
+        <source>rule-set</source>
+        <translation>набор правил</translation>
+    </message>
+    <message>
+        <source>ip</source>
+        <translation>IP</translation>
+    </message>
+    <message>
+        <source>process</source>
+        <translation>процесс</translation>
+    </message>
+    <message>
+        <source>path</source>
+        <translation>путь</translation>
+    </message>
+    <message>
+        <source>Empty, left out of the config</source>
+        <translation>Пусто, не попадает в конфигурацию</translation>
+    </message>
+    <message>
+        <source>1 entry</source>
+        <translation>Записей: 1</translation>
+    </message>
+    <message>
+        <source>%1 entries</source>
+        <translation>Записей: %1</translation>
+    </message>
+    <message>
+        <source>1 error</source>
+        <translation>Ошибок: 1</translation>
+    </message>
+    <message>
+        <source>%1 errors</source>
+        <translation>Ошибок: %1</translation>
+    </message>
+    <message>
+        <source>Like Proxy, but skips WARP while it is on.</source>
+        <translation>Как «Прокси», но в обход WARP, пока он включен.</translation>
+    </message>
+</context>
+<context>
     <name>Qv2ray::ui::widgets::AutoCompleteTextEdit</name>
     <message>
         <source>You can not input space characters here.</source>
@@ -12641,8 +14378,8 @@ OwnBox продолжает попытки в фоне; перезапуск Own
         <translation>Название</translation>
     </message>
     <message>
-        <source>Use the route object as written, without OwnBox&apos;s DNS and Xray additions.</source>
-        <translation>Использовать объект route как есть, без добавлений OwnBox для DNS и Xray.</translation>
+        <source>Use the route object as written; OwnBox adds only the rules that Xray profiles and endpoints need.</source>
+        <translation>Использовать объект route как есть; OwnBox добавляет только правила, нужные профилям Xray и конечным точкам.</translation>
     </message>
     <message>
         <source>Format JSON</source>
@@ -12866,19 +14603,344 @@ OwnBox продолжает попытки в фоне; перезапуск Own
     </message>
 </context>
 <context>
+    <name>RouteDnsEditor</name>
+    <message>
+        <source>DNS servers, e.g. tls://8.8.8.8, https://domain/path or localhost.</source>
+        <translation>DNS-серверы, например tls://8.8.8.8, https://domain/path или localhost.</translation>
+    </message>
+    <message>
+        <source>Answer AAAA queries sent to this server with an empty result.</source>
+        <translation>Отвечать на запросы AAAA, отправленные на этот сервер, пустым результатом.</translation>
+    </message>
+    <message>
+        <source>Default DNS server</source>
+        <translation>DNS-сервер по умолчанию</translation>
+    </message>
+    <message>
+        <source>auto: direct for a profile that proxies only listed sites, otherwise remote.</source>
+        <translation>auto: direct для профиля, который направляет через прокси только сайты из списков, иначе remote.</translation>
+    </message>
+    <message>
+        <source>Direct DNS</source>
+        <translation>DNS для прямых запросов</translation>
+    </message>
+    <message>
+        <source>Disable IPv6</source>
+        <translation>Отключить IPv6</translation>
+    </message>
+    <message>
+        <source>Domains this profile sends direct are resolved with the direct DNS too.</source>
+        <translation>Домены, которые этот профиль направляет напрямую, также разрешаются через DNS для прямых запросов.</translation>
+    </message>
+    <message>
+        <source>Enable DNS routing</source>
+        <translation>Включить DNS-маршрутизацию</translation>
+    </message>
+    <message>
+        <source>Enable FakeIP</source>
+        <translation>Включить FakeIP</translation>
+    </message>
+    <message>
+        <source>Disable IPv6 for FakeIP</source>
+        <translation>Отключить IPv6 для FakeIP</translation>
+    </message>
+    <message>
+        <source>Hand out no fake IPv6 addresses; AAAA queries are answered empty.</source>
+        <translation>Не выдавать FakeIP-адреса IPv6; на запросы AAAA даются пустые ответы.</translation>
+    </message>
+    <message>
+        <source>The resolver for DNS server names, the hosts file, predefined answers and the advanced DNS settings always come from Network Settings &gt; DNS.</source>
+        <translation>Резолвер имен DNS-серверов, файл hosts, предопределенные ответы и дополнительные настройки DNS всегда берутся из «Настройки сети → DNS».</translation>
+    </message>
+    <message>
+        <source>Remote DNS</source>
+        <translation>Удалённый DNS</translation>
+    </message>
+    <message>
+        <source>Network Settings use a custom DNS object, so that object applies instead of the values below.</source>
+        <translation>В «Настройках сети» используется собственный объект DNS, поэтому он применяется вместо значений ниже.</translation>
+    </message>
+    <message>
+        <source>The servers set in Network Settings &gt; DNS.</source>
+        <translation>Серверы, указанные в «Настройки сети → DNS».</translation>
+    </message>
+    <message>
+        <source>These servers replace the global ones while this routing profile is in use.</source>
+        <translation>Эти серверы заменяют глобальные, пока используется данный профиль маршрутизации.</translation>
+    </message>
+    <message>
+        <source>Use custom DNS settings</source>
+        <translation>Использовать собственные настройки DNS</translation>
+    </message>
+    <message>
+        <source>Use the global DNS settings</source>
+        <translation>Использовать глобальные настройки DNS</translation>
+    </message>
+</context>
+<context>
+    <name>RouteEditor</name>
+    <message>
+        <source>Protocol</source>
+        <translation>Протокол</translation>
+    </message>
+    <message>
+        <source>Proxy</source>
+        <translation>Прокси</translation>
+    </message>
+    <message>
+        <source>Direct</source>
+        <translation>Напрямую</translation>
+    </message>
+    <message>
+        <source>Bypass WARP</source>
+        <translation>В обход WARP</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>Блокировать</translation>
+    </message>
+    <message>
+        <source>Hijack DNS</source>
+        <translation>Перехват DNS</translation>
+    </message>
+    <message>
+        <source>Sniff</source>
+        <translation>Сниффинг</translation>
+    </message>
+    <message>
+        <source>Resolve</source>
+        <translation>Разрешение домена</translation>
+    </message>
+    <message>
+        <source>Set route options</source>
+        <translation>Задать параметры маршрута</translation>
+    </message>
+    <message>
+        <source>Bypass</source>
+        <translation>Обход</translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation>Профиль</translation>
+    </message>
+    <message>
+        <source>Other action</source>
+        <translation>Другое действие</translation>
+    </message>
+    <message>
+        <source>Missing profile (id %1)</source>
+        <translation>Отсутствующий профиль (id %1)</translation>
+    </message>
+    <message>
+        <source>Destination</source>
+        <translation>Назначение</translation>
+    </message>
+    <message>
+        <source>Destination port</source>
+        <translation>Порт назначения</translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation>Источник</translation>
+    </message>
+    <message>
+        <source>Source port</source>
+        <translation>Порт источника</translation>
+    </message>
+    <message>
+        <source>IP version</source>
+        <translation>Версия IP</translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation>Сеть</translation>
+    </message>
+    <message>
+        <source>Protocol (sniffed)</source>
+        <translation>Протокол (по сниффингу)</translation>
+    </message>
+    <message>
+        <source>Inbound</source>
+        <translation>Inbound</translation>
+    </message>
+    <message>
+        <source>Domain</source>
+        <translation>Домен</translation>
+    </message>
+    <message>
+        <source>Domain suffix</source>
+        <translation>Суффикс домена</translation>
+    </message>
+    <message>
+        <source>Domain keyword</source>
+        <translation>Ключевое слово домена</translation>
+    </message>
+    <message>
+        <source>Domain regex</source>
+        <translation>Регулярное выражение домена</translation>
+    </message>
+    <message>
+        <source>Source IP range</source>
+        <translation>Диапазон IP источника</translation>
+    </message>
+    <message>
+        <source>Source private IP</source>
+        <translation>Частный IP источника</translation>
+    </message>
+    <message>
+        <source>IP range</source>
+        <translation>Диапазон IP</translation>
+    </message>
+    <message>
+        <source>Private IP</source>
+        <translation>Частный IP</translation>
+    </message>
+    <message>
+        <source>Source port range</source>
+        <translation>Диапазон портов источника</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>Порт</translation>
+    </message>
+    <message>
+        <source>Port range</source>
+        <translation>Диапазон портов</translation>
+    </message>
+    <message>
+        <source>Process name</source>
+        <translation>Имя процесса</translation>
+    </message>
+    <message>
+        <source>Process path</source>
+        <translation>Путь процесса</translation>
+    </message>
+    <message>
+        <source>Process path regex</source>
+        <translation>Регулярное выражение пути процесса</translation>
+    </message>
+    <message>
+        <source>Package name</source>
+        <translation>Имя пакета</translation>
+    </message>
+    <message>
+        <source>Wi-Fi name (SSID)</source>
+        <translation>Имя Wi-Fi (SSID)</translation>
+    </message>
+    <message>
+        <source>Wi-Fi BSSID</source>
+        <translation>Wi-Fi BSSID</translation>
+    </message>
+    <message>
+        <source>Rule-set</source>
+        <translation>Набор правил</translation>
+    </message>
+    <message>
+        <source>Invert</source>
+        <translation>Инвертировать</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>Действие</translation>
+    </message>
+    <message>
+        <source>Outbound</source>
+        <translation>Outbound</translation>
+    </message>
+    <message>
+        <source>Override address</source>
+        <translation>Заменить адрес</translation>
+    </message>
+    <message>
+        <source>Override port</source>
+        <translation>Заменить порт</translation>
+    </message>
+    <message>
+        <source>Fallback delay</source>
+        <translation>Задержка перед откатом</translation>
+    </message>
+    <message>
+        <source>Spoof SNI</source>
+        <translation>Подмена SNI</translation>
+    </message>
+    <message>
+        <source>Spoof method</source>
+        <translation>Способ подмены</translation>
+    </message>
+    <message>
+        <source>Reject with</source>
+        <translation>Способ отклонения</translation>
+    </message>
+    <message>
+        <source>Never switch to drop</source>
+        <translation>Никогда не переходить на drop</translation>
+    </message>
+    <message>
+        <source>Use the sniffed domain as the destination</source>
+        <translation>Использовать найденный домен как назначение</translation>
+    </message>
+    <message>
+        <source>Strategy</source>
+        <translation>Стратегия</translation>
+    </message>
+    <message>
+        <source>Ports</source>
+        <translation>Порты</translation>
+    </message>
+    <message>
+        <source>App</source>
+        <translation>Приложение</translation>
+    </message>
+    <message>
+        <source>Connection</source>
+        <translation>Подключение</translation>
+    </message>
+    <message>
+        <source>any private address</source>
+        <translation>любой частный адрес</translation>
+    </message>
+    <message>
+        <source>%1 and %2 more</source>
+        <translation>%1 и еще %2</translation>
+    </message>
+    <message>
+        <source>All traffic</source>
+        <translation>Весь трафик</translation>
+    </message>
+    <message>
+        <source>Not: %1</source>
+        <translation>Кроме: %1</translation>
+    </message>
+    <message>
+        <source>This rule has no conditions, so it would catch all traffic. Add a condition, or turn the rule off.</source>
+        <translation>У этого правила нет условий, поэтому оно перехватит весь трафик. Добавьте условие или отключите правило.</translation>
+    </message>
+    <message>
+        <source>Fragment TLS</source>
+        <translation>Фрагментация TLS</translation>
+    </message>
+    <message>
+        <source>Gateway MAC</source>
+        <translation>MAC шлюза</translation>
+    </message>
+    <message>
+        <source>Local network</source>
+        <translation>Локальная сеть</translation>
+    </message>
+    <message>
+        <source>Only for rule matching</source>
+        <translation>Только для сопоставления правил</translation>
+    </message>
+</context>
+<context>
+    <name>RouteEditor::ValueChip</name>
+    <message>
+        <source>Remove</source>
+        <translation>Удалить</translation>
+    </message>
+</context>
+<context>
     <name>RouteItem</name>
-    <message>
-        <source>No node connected</source>
-        <translation>Нет подключения к узлу</translation>
-    </message>
-    <message>
-        <source>This download requires a proxy. Connect a node first, or fetch directly from %1 just this once. The server will see your network address. Your proxy settings will stay unchanged.</source>
-        <translation>Для загрузки требуется прокси. Подключитесь к узлу или один раз загрузите данные с %1 напрямую. Сервер увидит ваш сетевой адрес. Настройки прокси останутся без изменений.</translation>
-    </message>
-    <message>
-        <source>Use direct connection once</source>
-        <translation>Напрямую только в этот раз</translation>
-    </message>
     <message>
         <source>Routing Profile</source>
         <translation>Профиль маршрутизации</translation>
@@ -12938,10 +15000,6 @@ OwnBox продолжает попытки в фоне; перезапуск Own
     <message>
         <source>Allow routing to inner hops</source>
         <translation>Разрешить маршрутизацию на внутренние звенья</translation>
-    </message>
-    <message>
-        <source>Add a rule for each OpenVPN, OpenConnect or IKEv2 hop behind this exit.</source>
-        <translation>Добавить правило для каждого звена OpenVPN, OpenConnect или IKEv2 перед этим выходом.</translation>
     </message>
     <message>
         <source>%1 route prefer</source>
@@ -13048,8 +15106,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>Продолжить редактирование</translation>
     </message>
     <message>
-        <source>Final Exit</source>
-        <translation>Конечный выход</translation>
+        <source>Default outbound</source>
+        <translation>Outbound по умолчанию</translation>
     </message>
     <message>
         <source>Remote profile</source>
@@ -13068,12 +15126,340 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>Каждое обновление заменяет правила, полученные по URL, поэтому правки в них сохранятся только до следующего. Добавленные здесь правила сохраняются.</translation>
     </message>
     <message>
-        <source>OpenVPN, OpenConnect and IKEv2 profiles started together with this routing profile. Each one adds an endpoint rule to the list, which you can move but not edit.</source>
-        <translation>Профили OpenVPN, OpenConnect и IKEv2, которые запускаются вместе с этим профилем маршрутизации. Каждый из них добавляет в список правило конечной точки: его можно перемещать, но не изменять.</translation>
-    </message>
-    <message>
         <source>Choose a profile</source>
         <translation>Выберите профиль</translation>
+    </message>
+    <message>
+        <source>Add a rule for each OpenVPN, OpenConnect, IKEv2, SSTP, Tailscale or NetBird hop behind this exit.</source>
+        <translation>Добавить правило для каждого звена OpenVPN, OpenConnect, IKEv2, SSTP, Tailscale или NetBird перед этим выходом.</translation>
+    </message>
+    <message>
+        <source>OpenVPN, OpenConnect, IKEv2, SSTP, Tailscale and NetBird profiles started together with this routing profile. Each one adds an endpoint rule to the list, which you can move but not edit.</source>
+        <translation>Профили OpenVPN, OpenConnect, IKEv2, SSTP, Tailscale и NetBird, которые запускаются вместе с этим профилем маршрутизации. Каждый из них добавляет в список правило конечной точки: его можно перемещать, но не изменять.</translation>
+    </message>
+    <message>
+        <source>No node connected</source>
+        <translation>Нет подключения к узлу</translation>
+    </message>
+    <message>
+        <source>This download requires a proxy. Connect a node first, or fetch directly from %1 just this once. The server will see your network address. Your proxy settings will stay unchanged.</source>
+        <translation>Для загрузки требуется прокси. Подключитесь к узлу или один раз загрузите данные с %1 напрямую. Сервер увидит ваш сетевой адрес. Настройки прокси останутся без изменений.</translation>
+    </message>
+    <message>
+        <source>Use direct connection once</source>
+        <translation>Напрямую только в этот раз</translation>
+    </message>
+</context>
+<context>
+    <name>RouteRuleEditor</name>
+    <message>
+        <source>Rule name</source>
+        <translation>Название правила</translation>
+    </message>
+    <message>
+        <source>AND</source>
+        <translation>И</translation>
+    </message>
+    <message>
+        <source>OR</source>
+        <translation>ИЛИ</translation>
+    </message>
+    <message>
+        <source>+ Add condition</source>
+        <translation>+ Добавить условие</translation>
+    </message>
+    <message>
+        <source>Invert: match only what this rule would not match</source>
+        <translation>Инвертировать: срабатывать только на то, что не подходит под условия</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>По умолчанию</translation>
+    </message>
+    <message>
+        <source>Drop</source>
+        <translation>Отбросить</translation>
+    </message>
+    <message>
+        <source>Reply</source>
+        <translation>Ответить</translation>
+    </message>
+    <message>
+        <source>Otherwise sing-box drops instead after 50 rejects in 30 s.</source>
+        <translation>Иначе после 50 отклонений за 30 с sing-box начинает отбрасывать пакеты.</translation>
+    </message>
+    <message>
+        <source>IPv4 only</source>
+        <translation>Только IPv4</translation>
+    </message>
+    <message>
+        <source>IPv6 only</source>
+        <translation>Только IPv6</translation>
+    </message>
+    <message>
+        <source>Prefer IPv4</source>
+        <translation>Предпочитать IPv4</translation>
+    </message>
+    <message>
+        <source>Prefer IPv6</source>
+        <translation>Предпочитать IPv6</translation>
+    </message>
+    <message>
+        <source>Connection options</source>
+        <translation>Параметры подключения</translation>
+    </message>
+    <message>
+        <source>Override, TLS fragment, TLS spoof</source>
+        <translation>Замена адреса, фрагментация TLS, подмена TLS</translation>
+    </message>
+    <message>
+        <source>Keep the original</source>
+        <translation>Оставить исходный</translation>
+    </message>
+    <message>
+        <source>Fallback delay, such as 500ms</source>
+        <translation>Задержка перед откатом, например 500ms</translation>
+    </message>
+    <message>
+        <source>Server name to send</source>
+        <translation>Отправляемое имя сервера</translation>
+    </message>
+    <message>
+        <source>Default method</source>
+        <translation>Способ по умолчанию</translation>
+    </message>
+    <message>
+        <source>sing-box JSON</source>
+        <translation>sing-box JSON</translation>
+    </message>
+    <message>
+        <source>Add a value</source>
+        <translation>Добавить значение</translation>
+    </message>
+    <message>
+        <source>Choose app</source>
+        <translation>Выбрать приложение</translation>
+    </message>
+    <message>
+        <source>Pick a running program, or one that has used the network</source>
+        <translation>Выберите запущенную программу или ту, что уже обращалась к сети</translation>
+    </message>
+    <message>
+        <source>This rule&apos;s profile no longer exists. Pick another one to see the JSON.</source>
+        <translation>Профиль этого правила больше не существует. Выберите другой, чтобы увидеть JSON.</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Готово</translation>
+    </message>
+    <message>
+        <source>%1 applies, Esc reverts</source>
+        <translation>%1 — применить, Esc — отменить</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more</source>
+        <translation>
+            <numerusform>ещё %n</numerusform>
+            <numerusform>ещё %n</numerusform>
+            <numerusform>ещё %n</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Show all values</source>
+        <translation>Показать все значения</translation>
+    </message>
+    <message>
+        <source>Edit as text</source>
+        <translation>Редактировать как текст</translation>
+    </message>
+    <message>
+        <source>Type or paste values</source>
+        <translation>Введите или вставьте значения</translation>
+    </message>
+    <message>
+        <source>Copy &quot;%1&quot;</source>
+        <translation>Копировать «%1»</translation>
+    </message>
+    <message>
+        <source>Copy all values</source>
+        <translation>Копировать все значения</translation>
+    </message>
+    <message>
+        <source>Disorder works only with a direct outbound.</source>
+        <translation>«Перестановка» работает только с прямым исходящим.</translation>
+    </message>
+    <message>
+        <source>Outbounds that take domains still get the domain, not the resolved address.</source>
+        <translation>Outbound, принимающие домены, по-прежнему получают домен, а не разрешённый адрес.</translation>
+    </message>
+</context>
+<context>
+    <name>RouteRuleList</name>
+    <message>
+        <source>Inner hop of %1, from the Endpoints tab</source>
+        <translation>Внутреннее звено «%1», с вкладки «Конечные точки»</translation>
+    </message>
+    <message>
+        <source>From the Endpoints tab</source>
+        <translation>С вкладки «Конечные точки»</translation>
+    </message>
+    <message>
+        <source>%1 endpoint, from the Endpoints tab</source>
+        <translation>Конечная точка %1 с вкладки «Конечные точки»</translation>
+    </message>
+    <message>
+        <source>Everything else</source>
+        <translation>Остальной трафик</translation>
+    </message>
+    <message>
+        <source>The default route. Always last, set above the list.</source>
+        <translation>Маршрут по умолчанию. Всегда последний, задается над списком.</translation>
+    </message>
+    <message>
+        <source>Quick list</source>
+        <translation>Быстрый список</translation>
+    </message>
+    <message>
+        <source>empty</source>
+        <translation>пусто</translation>
+    </message>
+    <message>
+        <source>Off · %1</source>
+        <translation>Выкл. · %1</translation>
+    </message>
+    <message>
+        <source>Entry &quot;%1&quot;: %2</source>
+        <translation>Запись «%1»: %2</translation>
+    </message>
+    <message>
+        <source>Endpoint</source>
+        <translation>Конечная точка</translation>
+    </message>
+    <message>
+        <source>Rules</source>
+        <translation>Правила</translation>
+    </message>
+</context>
+<context>
+    <name>RouteRulesPage</name>
+    <message>
+        <source>New rule</source>
+        <translation>Новое правило</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>Дублировать</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Filter rules</source>
+        <translation>Фильтр правил</translation>
+    </message>
+    <message>
+        <source>Filter by name, domain or app</source>
+        <translation>Фильтр по имени, домену или приложению</translation>
+    </message>
+    <message>
+        <source>Select a rule to edit it.</source>
+        <translation>Выберите правило, чтобы изменить его.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n rules selected</source>
+        <translation>
+            <numerusform>Выбрано %n правило</numerusform>
+            <numerusform>Выбрано %n правила</numerusform>
+            <numerusform>Выбрано %n правил</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Rule %1 &quot;%2&quot;</source>
+        <translation>Правило %1 «%2»</translation>
+    </message>
+    <message>
+        <source>Then</source>
+        <translation>Действие</translation>
+    </message>
+    <message>
+        <source>%1 list</source>
+        <translation>Список «%1»</translation>
+    </message>
+    <message>
+        <source>Entry %1 (&quot;%2&quot;): %3</source>
+        <translation>Запись %1 («%2»): %3</translation>
+    </message>
+    <message>
+        <source>Remove all entries</source>
+        <translation>Удалить все записи</translation>
+    </message>
+    <message>
+        <source>Remove endpoint</source>
+        <translation>Удалить конечную точку</translation>
+    </message>
+    <message>
+        <source>Rule %1</source>
+        <translation>Правило %1</translation>
+    </message>
+    <message>
+        <source>%1 copy</source>
+        <translation>%1 (копия)</translation>
+    </message>
+    <message>
+        <source>Move to top</source>
+        <translation>Переместить в начало</translation>
+    </message>
+    <message>
+        <source>Move to bottom</source>
+        <translation>Переместить в конец</translation>
+    </message>
+    <message>
+        <source>Enable</source>
+        <translation>Включить</translation>
+    </message>
+    <message>
+        <source>Disable</source>
+        <translation>Отключить</translation>
+    </message>
+</context>
+<context>
+    <name>RouteThenPicker</name>
+    <message>
+        <source>Search profiles</source>
+        <translation>Поиск профилей</translation>
+    </message>
+    <message>
+        <source>Current choice</source>
+        <translation>Текущий выбор</translation>
+    </message>
+    <message>
+        <source>Send through</source>
+        <translation>Отправить через</translation>
+    </message>
+    <message>
+        <source>Stop it</source>
+        <translation>Остановить</translation>
+    </message>
+    <message>
+        <source>Other actions</source>
+        <translation>Другие действия</translation>
+    </message>
+    <message>
+        <source>A specific profile</source>
+        <translation>Определенный профиль</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more profiles: type to find them.</source>
+        <translation>
+            <numerusform>Еще %n профиль: начните вводить имя для поиска.</numerusform>
+            <numerusform>Еще %n профиля: начните вводить имя для поиска.</numerusform>
+            <numerusform>Еще %n профилей: начните вводить имя для поиска.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Nothing matches.</source>
+        <translation>Ничего не найдено.</translation>
     </message>
 </context>
 <context>
@@ -13233,89 +15619,6 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Show in the profile list</source>
         <translation>Показать в списке профилей</translation>
-    </message>
-</context>
-<context>
-    <name>ScannerUi</name>
-    <message>
-        <source>%1 / %2 (%3%)</source>
-        <translation>%1 / %2 (%3%)</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n found</source>
-        <translation>
-            <numerusform>найден %n</numerusform>
-            <numerusform>найдено %n</numerusform>
-            <numerusform>найдено %n</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <source>%n removed</source>
-        <translation>
-            <numerusform>удален %n</numerusform>
-            <numerusform>удалено %n</numerusform>
-            <numerusform>удалено %n</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Completed</source>
-        <translation>Завершено</translation>
-    </message>
-    <message>
-        <source>Failed</source>
-        <translation>Ошибка</translation>
-    </message>
-    <message>
-        <source>Failed to store the scan.</source>
-        <translation>Не удалось сохранить сканирование.</translation>
-    </message>
-    <message>
-        <source>Idle</source>
-        <translation>Не запускалось</translation>
-    </message>
-    <message>
-        <source>Only a saved DNSTT, MasterDNS or XDNS profile can be used to find resolvers; save the profile first.</source>
-        <translation>Искать резолверы можно только для сохраненного профиля DNSTT, MasterDNS или XDNS; сначала сохраните профиль.</translation>
-    </message>
-    <message>
-        <source>Paused</source>
-        <translation>Приостановлено</translation>
-    </message>
-    <message>
-        <source>Pausing…</source>
-        <translation>Приостановка…</translation>
-    </message>
-    <message>
-        <source>Resolvers for %1</source>
-        <translation>Резолверы для %1</translation>
-    </message>
-    <message>
-        <source>Running</source>
-        <translation>Выполняется</translation>
-    </message>
-    <message numerus="yes">
-        <source>Starting over keeps the %n current result(s) until the first new one replaces them. Continue?</source>
-        <translation>
-            <numerusform>Перезапуск с начала сохранит %n текущий результат, пока его не заменит первый новый. Продолжить?</numerusform>
-            <numerusform>Перезапуск с начала сохранит %n текущих результата, пока их не заменит первый новый. Продолжить?</numerusform>
-            <numerusform>Перезапуск с начала сохранит %n текущих результатов, пока их не заменит первый новый. Продолжить?</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>The scan could not be started.</source>
-        <translation>Не удалось запустить сканирование.</translation>
-    </message>
-    <message>
-        <source>The targets changed since this scan was paused, so it cannot resume. Start over from the beginning?</source>
-        <translation>Цели изменились после приостановки сканирования, поэтому продолжить его нельзя. Начать заново?</translation>
-    </message>
-    <message>
-        <source>This scan stopped partway. Starting over discards its progress. Continue?</source>
-        <translation>Сканирование остановилось на полпути. Если начать заново, его прогресс будет потерян. Продолжить?</translation>
-    </message>
-    <message>
-        <source>Find resolvers</source>
-        <translation>Найти резолверы</translation>
     </message>
 </context>
 <context>
@@ -13781,6 +16084,128 @@ Remove that endpoint from this routing profile as well?</source>
     </message>
 </context>
 <context>
+    <name>ScannerUi</name>
+    <message>
+        <source>%1 / %2 (%3%)</source>
+        <translation>%1 / %2 (%3%)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n found</source>
+        <translation>
+            <numerusform>найден %n</numerusform>
+            <numerusform>найдено %n</numerusform>
+            <numerusform>найдено %n</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n removed</source>
+        <translation>
+            <numerusform>удален %n</numerusform>
+            <numerusform>удалено %n</numerusform>
+            <numerusform>удалено %n</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Completed</source>
+        <translation>Завершено</translation>
+    </message>
+    <message>
+        <source>Failed</source>
+        <translation>Ошибка</translation>
+    </message>
+    <message>
+        <source>Failed to store the scan.</source>
+        <translation>Не удалось сохранить сканирование.</translation>
+    </message>
+    <message>
+        <source>Idle</source>
+        <translation>Не запускалось</translation>
+    </message>
+    <message>
+        <source>Only a saved DNSTT, MasterDNS or XDNS profile can be used to find resolvers; save the profile first.</source>
+        <translation>Искать резолверы можно только для сохраненного профиля DNSTT, MasterDNS или XDNS; сначала сохраните профиль.</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>Приостановлено</translation>
+    </message>
+    <message>
+        <source>Pausing…</source>
+        <translation>Приостановка…</translation>
+    </message>
+    <message>
+        <source>Resolvers for %1</source>
+        <translation>Резолверы для %1</translation>
+    </message>
+    <message>
+        <source>Running</source>
+        <translation>Выполняется</translation>
+    </message>
+    <message numerus="yes">
+        <source>Starting over keeps the %n current result(s) until the first new one replaces them. Continue?</source>
+        <translation>
+            <numerusform>Перезапуск с начала сохранит %n текущий результат, пока его не заменит первый новый. Продолжить?</numerusform>
+            <numerusform>Перезапуск с начала сохранит %n текущих результата, пока их не заменит первый новый. Продолжить?</numerusform>
+            <numerusform>Перезапуск с начала сохранит %n текущих результатов, пока их не заменит первый новый. Продолжить?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The scan could not be started.</source>
+        <translation>Не удалось запустить сканирование.</translation>
+    </message>
+    <message>
+        <source>The targets changed since this scan was paused, so it cannot resume. Start over from the beginning?</source>
+        <translation>Цели изменились после приостановки сканирования, поэтому продолжить его нельзя. Начать заново?</translation>
+    </message>
+    <message>
+        <source>This scan stopped partway. Starting over discards its progress. Continue?</source>
+        <translation>Сканирование остановилось на полпути. Если начать заново, его прогресс будет потерян. Продолжить?</translation>
+    </message>
+    <message>
+        <source>Find resolvers</source>
+        <translation>Найти резолверы</translation>
+    </message>
+</context>
+<context>
+    <name>ServiceCheckSelector</name>
+    <message>
+        <source>Loading services</source>
+        <translation>Загрузка сервисов</translation>
+    </message>
+    <message>
+        <source>No services available</source>
+        <translation>Нет доступных сервисов</translation>
+    </message>
+    <message>
+        <source>Choose services</source>
+        <translation>Выберите сервисы</translation>
+    </message>
+    <message>
+        <source>AI</source>
+        <translation>ИИ</translation>
+    </message>
+    <message>
+        <source>Streaming</source>
+        <translation>Стриминг</translation>
+    </message>
+    <message>
+        <source>Social</source>
+        <translation>Соцсети</translation>
+    </message>
+    <message>
+        <source>IP reputation</source>
+        <translation>Репутация IP</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>Другое</translation>
+    </message>
+    <message>
+        <source>Services unavailable. Check the core and reopen this window.</source>
+        <translation>Сервисы недоступны. Проверьте ядро и снова откройте окно.</translation>
+    </message>
+</context>
+<context>
     <name>StartStopButton</name>
     <message>
         <source>Select a profile to start</source>
@@ -14003,6 +16428,49 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Show in folder</source>
         <translation>Показать в папке</translation>
+    </message>
+</context>
+<context>
+    <name>Sys::CoreElevation</name>
+    <message>
+        <source>The Windows administrator prompt was declined or could not be shown.</source>
+        <translation>Запрос администратора Windows был отклонён или не может быть показан.</translation>
+    </message>
+    <message>
+        <source>Done.</source>
+        <translation>Готово.</translation>
+    </message>
+    <message>
+        <source>The helper did not receive administrator rights.</source>
+        <translation>Вспомогательный процесс не получил права администратора.</translation>
+    </message>
+    <message>
+        <source>Windows asked for a different administrator account; the grant must come from your own account.</source>
+        <translation>Windows запросил другую учётную запись администратора; права должны быть предоставлены из вашей собственной учётной записи.</translation>
+    </message>
+    <message>
+        <source>The helper was started with invalid arguments.</source>
+        <translation>Вспомогательный процесс запущен с неверными аргументами.</translation>
+    </message>
+    <message>
+        <source>Could not copy OwnBoxCore into its protected folder.</source>
+        <translation>Не удалось скопировать OwnBoxCore в защищённую папку.</translation>
+    </message>
+    <message>
+        <source>Could not register the scheduled task that starts OwnBoxCore as administrator.</source>
+        <translation>Не удалось зарегистрировать задачу планировщика, запускающую OwnBoxCore от имени администратора.</translation>
+    </message>
+    <message>
+        <source>Could not remove the scheduled task or the protected copy of OwnBoxCore.</source>
+        <translation>Не удалось удалить задачу планировщика или защищённую копию OwnBoxCore.</translation>
+    </message>
+    <message>
+        <source>Could not prepare or start the updater.</source>
+        <translation>Не удалось подготовить или запустить программу обновления.</translation>
+    </message>
+    <message>
+        <source>The helper failed with exit code 0x%1.</source>
+        <translation>Вспомогательный процесс завершился с кодом 0x%1.</translation>
     </message>
 </context>
 <context>
@@ -14369,10 +16837,6 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>The spoof SNI must differ from the real SNI.</source>
         <translation>Поддельный SNI должен отличаться от настоящего.</translation>
-    </message>
-    <message>
-        <source>TLS spoof is skipped while TLS fragment or record fragment is on with a uTLS fingerprint.</source>
-        <translation>Подмена TLS не применяется, пока при uTLS fingerprint включена фрагментация TLS или фрагментация записи TLS.</translation>
     </message>
     <message>
         <source>sing-box cannot verify the REALITY ML-DSA-65 key, and ignoring it would weaken the server check. Only VLESS profiles running on Xray support it.</source>
@@ -14903,8 +17367,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>Ядро не поддерживает набор шифров TLS 1.2 «%1». Пример подходящего: ECDHE-RSA-AES256-GCM-SHA384.</translation>
     </message>
     <message>
-        <source>&quot;%1&quot; is not a TLS group the core supports. Use X25519, P-256, P-384 or P-521, separated by colons.</source>
-        <translation>Ядро не поддерживает группу TLS «%1». Используйте X25519, P-256, P-384 или P-521 через двоеточие.</translation>
+        <source>&quot;%1&quot; is not a TLS group the core supports. Use X25519, X25519MLKEM768, P-256, P-384 or P-521, separated by colons.</source>
+        <translation>Ядро не поддерживает группу TLS «%1». Используйте X25519, X25519MLKEM768, P-256, P-384 или P-521 через двоеточие.</translation>
     </message>
     <message>
         <source>Must be 0 (off) or at least 68.</source>
@@ -15683,14 +18147,6 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>Добавьте значение после «%1:».</translation>
     </message>
     <message>
-        <source>Start the line with domain:, suffix:, keyword:, regex:, ruleset: or ip:.</source>
-        <translation>Начните строку с domain:, suffix:, keyword:, regex:, ruleset: или ip:.</translation>
-    </message>
-    <message>
-        <source>Start the line with processName: or processPath:.</source>
-        <translation>Начните строку с processName: или processPath:.</translation>
-    </message>
-    <message>
         <source>Write only the domain, without a scheme such as https://; as written, this never matches.</source>
         <translation>Укажите только домен, без схемы вроде https://; в таком виде правило никогда не сработает.</translation>
     </message>
@@ -15765,18 +18221,6 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Unknown rule-set. Use a built-in name such as geosite-google, or an http(s) URL of a .srs or .json rule-set file.</source>
         <translation>Неизвестный набор правил. Используйте встроенное имя, например geosite-google, или http(s) URL файла набора правил .srs или .json.</translation>
-    </message>
-    <message>
-        <source>A route-options rule cannot turn on both tls_fragment and tls_record_fragment; keep one, or use a route rule, which accepts both.</source>
-        <translation>Правило route-options не может одновременно включать tls_fragment и tls_record_fragment; оставьте один из них или используйте правило route, которое принимает оба.</translation>
-    </message>
-    <message>
-        <source>A route-options rule must set at least one option: override_address, override_port, tls_fragment, tls_record_fragment or tls_spoof.</source>
-        <translation>Правило route-options должно задавать хотя бы один параметр: override_address, override_port, tls_fragment, tls_record_fragment или tls_spoof.</translation>
-    </message>
-    <message>
-        <source>Has no effect unless tls_fragment is on.</source>
-        <translation>Не действует, если не включен tls_fragment.</translation>
     </message>
     <message>
         <source>Has no effect without a tls_spoof host name.</source>
@@ -16431,10 +18875,6 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>В правилах маршрутизации нельзя использовать цепочку &quot;%1&quot;: в ней есть автовыбор, поэтому ее можно только запустить. Выберите другой outbound.</translation>
     </message>
     <message>
-        <source>Autoselector profiles cannot be used as route rule outbound. They are inherently too heavy to be used as auxiliary outbounds.</source>
-        <translation>Профили автовыбора нельзя использовать как outbound правила маршрутизации. Они по своей природе слишком тяжелые для вспомогательных outbound.</translation>
-    </message>
-    <message>
         <source>Not a valid regular expression: %1 (at character %2).</source>
         <translation>Некорректное регулярное выражение: %1 (символ %2).</translation>
     </message>
@@ -16475,8 +18915,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>TCP Brutal работает только при настраиваемом мультиплексировании. Установите для параметра «Мультиплексирование» значение «Настраиваемое».</translation>
     </message>
     <message>
-        <source>The default DNS server must be remote or direct, not &quot;%1&quot;.</source>
-        <translation>DNS-сервером по умолчанию должен быть «remote» или «direct», а не «%1».</translation>
+        <source>The default DNS server must be auto, remote or direct, not &quot;%1&quot;.</source>
+        <translation>DNS-сервером по умолчанию должен быть «auto», «remote» или «direct», а не «%1».</translation>
     </message>
     <message>
         <source>The profile&apos;s own DNS settings were dropped, so it uses the global ones: %1</source>
@@ -16573,14 +19013,6 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>A realm link carries the Hysteria password in its auth parameter, and it is missing.</source>
         <translation>Ссылка realm передает пароль Hysteria в параметре auth, а он отсутствует.</translation>
-    </message>
-    <message numerus="yes">
-        <source>Add %n linked subscription(s)</source>
-        <translation>
-            <numerusform>Добавить %n связанную подписку</numerusform>
-            <numerusform>Добавить %n связанные подписки</numerusform>
-            <numerusform>Добавить %n связанных подписок</numerusform>
-        </translation>
     </message>
     <message>
         <source>Add the server&apos;s base64 ECH config here: Xray cannot look it up the way mihomo does.</source>
@@ -16875,10 +19307,6 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>sing-box не может запустить эту маску Xray, а она нужна серверу. Вместо этого импортируйте конфигурацию Xray сервера.</translation>
     </message>
     <message>
-        <source>sing-box cannot verify the REALITY ML-DSA-65 key, and ignoring it would weaken the server check. OwnBox runs %1 only on sing-box.</source>
-        <translation>sing-box не может проверить ключ REALITY ML-DSA-65, а его игнорирование ослабило бы проверку сервера. OwnBox запускает %1 только на sing-box.</translation>
-    </message>
-    <message>
         <source>sing-box does not read Xray&apos;s QUIC settings, so they were dropped.</source>
         <translation>sing-box не читает настройки QUIC из Xray, поэтому они отброшены.</translation>
     </message>
@@ -17094,178 +19522,121 @@ Remove that endpoint from this routing profile as well?</source>
         <source>uTLS is not used with HTTP/3.</source>
         <translation>uTLS не используется с HTTP/3.</translation>
     </message>
-</context>
-<context>
-    <name>Sys::CoreElevation</name>
     <message>
-        <source>The Windows administrator prompt was declined or could not be shown.</source>
-        <translation>Запрос администратора Windows был отклонён или не может быть показан.</translation>
+        <source>A route-options rule must set at least one option: override_address, override_port, tls_fragment or tls_spoof.</source>
+        <translation>Правило route-options должно задавать хотя бы один параметр: override_address, override_port, tls_fragment или tls_spoof.</translation>
     </message>
     <message>
-        <source>Done.</source>
-        <translation>Готово.</translation>
+        <source>Has no effect unless tls_fragment is segment.</source>
+        <translation>Не действует, если tls_fragment не segment.</translation>
     </message>
     <message>
-        <source>The helper did not receive administrator rights.</source>
-        <translation>Вспомогательный процесс не получил права администратора.</translation>
+        <source>Disorder needs a direct outbound; through a proxy every connection fails.</source>
+        <translation>Для «Перестановки» нужен прямой исходящий; через прокси каждое подключение завершится ошибкой.</translation>
     </message>
     <message>
-        <source>Windows asked for a different administrator account; the grant must come from your own account.</source>
-        <translation>Windows запросил другую учётную запись администратора; права должны быть предоставлены из вашей собственной учётной записи.</translation>
+        <source>EAP-TLS needs a client certificate.</source>
+        <translation>Для EAP-TLS нужен клиентский сертификат.</translation>
     </message>
     <message>
-        <source>The helper was started with invalid arguments.</source>
-        <translation>Вспомогательный процесс запущен с неверными аргументами.</translation>
+        <source>Methods other than EAP-TLS and PEAP need a username and password.</source>
+        <translation>Для методов, кроме EAP-TLS и PEAP, нужны имя пользователя и пароль.</translation>
     </message>
     <message>
-        <source>Could not copy OwnBoxCore into its protected folder.</source>
-        <translation>Не удалось скопировать OwnBoxCore в защищённую папку.</translation>
+        <source>PEAP needs a username and password or a client certificate.</source>
+        <translation>Для PEAP нужны имя пользователя и пароль или клиентский сертификат.</translation>
     </message>
     <message>
-        <source>Could not register the scheduled task that starts OwnBoxCore as administrator.</source>
-        <translation>Не удалось зарегистрировать задачу планировщика, запускающую OwnBoxCore от имени администратора.</translation>
+        <source>Rule &quot;%1&quot;: tls_fragment and tls_record_fragment cannot both be on, so tls_record_fragment was ignored.</source>
+        <translation>Правило «%1»: tls_fragment и tls_record_fragment нельзя включить одновременно, поэтому tls_record_fragment проигнорирован.</translation>
     </message>
     <message>
-        <source>Could not remove the scheduled task or the protected copy of OwnBoxCore.</source>
-        <translation>Не удалось удалить задачу планировщика или защищённую копию OwnBoxCore.</translation>
+        <source>SSTP always runs over TLS, so TLS was turned on.</source>
+        <translation>SSTP всегда работает поверх TLS, поэтому TLS включён.</translation>
     </message>
     <message>
-        <source>Could not prepare or start the updater.</source>
-        <translation>Не удалось подготовить или запустить программу обновления.</translation>
+        <source>TLS fragment and record fragment cannot both be on, so record fragment was ignored.</source>
+        <translation>Фрагментацию TLS и фрагментацию записей нельзя включить одновременно, поэтому фрагментация записей проигнорирована.</translation>
     </message>
     <message>
-        <source>The helper failed with exit code 0x%1.</source>
-        <translation>Вспомогательный процесс завершился с кодом 0x%1.</translation>
-    </message>
-</context>
-<context>
-    <name>MuxSettingsWidget</name>
-    <message>
-        <source>Cap streams per connection, or the number of connections.</source>
-        <translation>Ограничить число потоков на соединение или число соединений.</translation>
+        <source>With a client certificate the inner TLS no longer uses the TLS certificate, pin or insecure settings; set its own in Advanced.</source>
+        <translation>С клиентским сертификатом внутренний TLS больше не использует сертификат, закрепление или небезопасные настройки TLS; задайте собственные в дополнительных параметрах.</translation>
     </message>
     <message>
-        <source>Use TCP Brutal at the speeds below; the server must support it.</source>
-        <translation>Использовать TCP Brutal с указанными ниже скоростями; сервер должен его поддерживать.</translation>
+        <source>Connection rotation needs HTTP/2 or HTTP/3.</source>
+        <translation>Смена соединения требует HTTP/2 или HTTP/3.</translation>
     </message>
     <message>
-        <source>Custom Multiplex</source>
-        <translation>Настройка мультиплексирования</translation>
+        <source>These DERP server options are not supported and were ignored: %1.</source>
+        <translation>Эти параметры сервера DERP не поддерживаются и были проигнорированы: %1.</translation>
     </message>
     <message>
-        <source>Download (Mb/s)</source>
-        <translation>Приём (Мбит/с)</translation>
+        <source>A DERP region is one of the control server&apos;s; clear it to use your own servers.</source>
+        <translation>Регион DERP относится к управляющему серверу; очистите его, чтобы использовать свои серверы.</translation>
     </message>
     <message>
-        <source>Max Connections</source>
-        <translation>Макс. соединений</translation>
+        <source>Routing rules cannot use the chain &quot;%1&quot;. %2</source>
+        <translation>В правилах маршрутизации нельзя использовать цепочку «%1». %2</translation>
     </message>
     <message>
-        <source>Max Streams</source>
-        <translation>Макс. потоков</translation>
+        <source>Xray cannot send a client certificate, so a server that needs one refuses the connection.</source>
+        <translation>Xray не может отправить сертификат клиента, поэтому сервер, которому он нужен, отклонит подключение.</translation>
     </message>
     <message>
-        <source>Min Streams</source>
-        <translation>Мин. потоков</translation>
+        <source>This looks like a subscription address, so it was not added as a profile.</source>
+        <translation>Похоже, это адрес подписки, поэтому он не добавлен как профиль.</translation>
     </message>
     <message>
-        <source>Mode</source>
-        <translation>Режим</translation>
+        <source>Xray needs the ECH configuration or a DNS server to look it up, so ECH was left off.</source>
+        <translation>Xray нужна конфигурация ECH или DNS-сервер, чтобы ее получить, поэтому ECH не включен.</translation>
     </message>
     <message>
-        <source>Padding</source>
-        <translation>Дополнение (Padding)</translation>
+        <source>This chain connects without &quot;%1&quot;, which is not in the imported text. To keep it, import the whole config.</source>
+        <translation>Эта цепочка подключается без «%1»: в импортированном тексте его нет. Чтобы его сохранить, импортируйте конфигурацию целиком.</translation>
     </message>
     <message>
-        <source>Protocol</source>
-        <translation>Протокол</translation>
+        <source>XTLS Vision cannot be used with the raw TCP HTTP header; clear the flow.</source>
+        <translation>XTLS Vision нельзя использовать с необработанным HTTP-заголовком TCP; очистите flow.</translation>
     </message>
     <message>
-        <source>TCP Brutal</source>
-        <translation>TCP Brutal</translation>
+        <source>&quot;%1&quot; cannot carry the handshake of &quot;%2&quot;, because it runs through that profile itself.</source>
+        <translation>«%1» не может передавать рукопожатие «%2», потому что сам работает через этот профиль.</translation>
     </message>
     <message>
-        <source>Upload (Mb/s)</source>
-        <translation>Отдача (Мбит/с)</translation>
+        <source>&quot;%1&quot; cannot carry the handshake of &quot;%2&quot;, because it does not support UDP.</source>
+        <translation>«%1» не может передавать рукопожатие «%2», потому что не поддерживает UDP.</translation>
     </message>
     <message>
-        <source>Max connections</source>
-        <translation>Макс. соединений</translation>
+        <source>&quot;%1&quot; cannot carry the handshake of &quot;%2&quot;; pick another profile.</source>
+        <translation>«%1» не может передавать рукопожатие «%2»; выберите другой профиль.</translation>
     </message>
     <message>
-        <source>Max streams</source>
-        <translation>Макс. потоков</translation>
-    </message>
-</context>
-<context>
-    <name>RouteDnsEditor</name>
-    <message>
-        <source>DNS servers, e.g. tls://8.8.8.8, https://domain/path or localhost.</source>
-        <translation>DNS-серверы, например tls://8.8.8.8, https://domain/path или localhost.</translation>
+        <source>The profile that carries the handshake of &quot;%1&quot; has been deleted; pick another one.</source>
+        <translation>Профиль, через который шло рукопожатие «%1», удален; выберите другой.</translation>
     </message>
     <message>
-        <source>Answer AAAA queries sent to this server with an empty result.</source>
-        <translation>Отвечать на запросы AAAA, отправленные на этот сервер, пустым результатом.</translation>
+        <source>Must be a number from 0 to 1, for example 0.1.</source>
+        <translation>Должно быть числом от 0 до 1, например 0.1.</translation>
     </message>
     <message>
-        <source>Default DNS server</source>
-        <translation>DNS-сервер по умолчанию</translation>
+        <source>With the HTTP mask, everything over QUIC means HTTP/3, which needs TLS.</source>
+        <translation>С HTTP-маскировкой «Всё через QUIC» означает HTTP/3, а ему нужен TLS.</translation>
     </message>
     <message>
-        <source>Direct DNS</source>
-        <translation>DNS для прямых запросов</translation>
+        <source>Only Sudoku v2 is supported; this profile is for v1.</source>
+        <translation>Поддерживается только Sudoku v2, а этот профиль для v1.</translation>
     </message>
     <message>
-        <source>Disable IPv6</source>
-        <translation>Отключить IPv6</translation>
+        <source>The path of the HTTP mask address is not supported, so it was ignored.</source>
+        <translation>Путь в адресе HTTP-маскировки не поддерживается, поэтому он проигнорирован.</translation>
     </message>
     <message>
-        <source>Domains this profile sends direct are resolved with the direct DNS too.</source>
-        <translation>Домены, которые этот профиль направляет напрямую, также разрешаются через DNS для прямых запросов.</translation>
+        <source>TLS is used only with the HTTP mask, so it is ignored.</source>
+        <translation>TLS используется только с HTTP-маскировкой, поэтому он игнорируется.</translation>
     </message>
     <message>
-        <source>Enable DNS routing</source>
-        <translation>Включить DNS-маршрутизацию</translation>
-    </message>
-    <message>
-        <source>Enable FakeIP</source>
-        <translation>Включить FakeIP</translation>
-    </message>
-    <message>
-        <source>Disable IPv6 for FakeIP</source>
-        <translation>Отключить IPv6 для FakeIP</translation>
-    </message>
-    <message>
-        <source>Hand out no fake IPv6 addresses; AAAA queries are answered empty.</source>
-        <translation>Не выдавать FakeIP-адреса IPv6; на запросы AAAA даются пустые ответы.</translation>
-    </message>
-    <message>
-        <source>The resolver for DNS server names, the hosts file, predefined answers and the advanced DNS settings always come from Routing Settings &gt; DNS.</source>
-        <translation>Резолвер имен DNS-серверов, файл hosts, предопределенные ответы и дополнительные настройки DNS всегда берутся из «Настройки маршрутизации → DNS».</translation>
-    </message>
-    <message>
-        <source>Remote DNS</source>
-        <translation>Удалённый DNS</translation>
-    </message>
-    <message>
-        <source>Routing Settings use a custom DNS object, so that object applies instead of the values below.</source>
-        <translation>В «Настройках маршрутизации» используется собственный объект DNS, поэтому он применяется вместо значений ниже.</translation>
-    </message>
-    <message>
-        <source>The servers set in Routing Settings &gt; DNS.</source>
-        <translation>Серверы, указанные в «Настройки маршрутизации → DNS».</translation>
-    </message>
-    <message>
-        <source>These servers replace the global ones while this routing profile is in use.</source>
-        <translation>Эти серверы заменяют глобальные, пока используется данный профиль маршрутизации.</translation>
-    </message>
-    <message>
-        <source>Use custom DNS settings</source>
-        <translation>Использовать собственные настройки DNS</translation>
-    </message>
-    <message>
-        <source>Use the global DNS settings</source>
-        <translation>Использовать глобальные настройки DNS</translation>
+        <source>Removed the NetBird state folder from the imported configuration: it could reuse the NetBird device of another profile. The default state folder is used instead.</source>
+        <translation>Папка состояния NetBird удалена из импортированной конфигурации: из-за нее могло бы повторно использоваться устройство NetBird другого профиля. Вместо нее используется папка состояния по умолчанию.</translation>
     </message>
 </context>
 <context>
@@ -17321,1543 +19692,6 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>XUDP Concurrency</source>
         <translation>Кол-во потоков XUDP</translation>
-    </message>
-</context>
-<context>
-    <name>QGnomeTheme</name>
-    <message>
-        <source>&amp;OK</source>
-        <translation>&amp;ОК</translation>
-    </message>
-    <message>
-        <source>&amp;Save</source>
-        <translation>&amp;Сохранить</translation>
-    </message>
-    <message>
-        <source>&amp;Cancel</source>
-        <translation>&amp;Отмена</translation>
-    </message>
-    <message>
-        <source>&amp;Close</source>
-        <translation>&amp;Закрыть</translation>
-    </message>
-    <message>
-        <source>Close without Saving</source>
-        <translation>Закрыть без сохранения</translation>
-    </message>
-</context>
-<context>
-    <name>QLineEdit</name>
-    <message>
-        <source>&amp;Undo</source>
-        <translation>&amp;Отменить</translation>
-    </message>
-    <message>
-        <source>&amp;Redo</source>
-        <translation>&amp;Повторить</translation>
-    </message>
-    <message>
-        <source>Cu&amp;t</source>
-        <translation>&amp;Вырезать</translation>
-    </message>
-    <message>
-        <source>&amp;Copy</source>
-        <translation>&amp;Копировать</translation>
-    </message>
-    <message>
-        <source>&amp;Paste</source>
-        <translation>&amp;Вставить</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Удалить</translation>
-    </message>
-    <message>
-        <source>Select All</source>
-        <translation>Выделить всё</translation>
-    </message>
-</context>
-<context>
-    <name>QWidgetTextControl</name>
-    <message>
-        <source>&amp;Undo</source>
-        <translation>&amp;Отменить</translation>
-    </message>
-    <message>
-        <source>&amp;Redo</source>
-        <translation>&amp;Повторить</translation>
-    </message>
-    <message>
-        <source>Cu&amp;t</source>
-        <translation>&amp;Вырезать</translation>
-    </message>
-    <message>
-        <source>&amp;Copy</source>
-        <translation>&amp;Копировать</translation>
-    </message>
-    <message>
-        <source>Copy &amp;Link Location</source>
-        <translation>Копировать &amp;адрес ссылки</translation>
-    </message>
-    <message>
-        <source>&amp;Paste</source>
-        <translation>&amp;Вставить</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Удалить</translation>
-    </message>
-    <message>
-        <source>Select All</source>
-        <translation>Выделить всё</translation>
-    </message>
-</context>
-<context>
-    <name>QKeySequenceEdit</name>
-    <message>
-        <source>Press shortcut</source>
-        <translation>Нажмите сочетание клавиш</translation>
-    </message>
-    <message>
-        <source>%1, ...</source>
-        <translation>%1, ...</translation>
-    </message>
-</context>
-<context>
-    <name>QAbstractSpinBox</name>
-    <message>
-        <source>&amp;Select All</source>
-        <translation>&amp;Выделить всё</translation>
-    </message>
-    <message>
-        <source>&amp;Step up</source>
-        <translation>Увеличить &amp;на шаг</translation>
-    </message>
-    <message>
-        <source>Step &amp;down</source>
-        <translation>Уменьшить на &amp;шаг</translation>
-    </message>
-</context>
-<context>
-    <name>QScrollBar</name>
-    <message>
-        <source>Scroll here</source>
-        <translation>Прокрутить сюда</translation>
-    </message>
-    <message>
-        <source>Left edge</source>
-        <translation>К левому краю</translation>
-    </message>
-    <message>
-        <source>Top</source>
-        <translation>В начало</translation>
-    </message>
-    <message>
-        <source>Right edge</source>
-        <translation>К правому краю</translation>
-    </message>
-    <message>
-        <source>Bottom</source>
-        <translation>В конец</translation>
-    </message>
-    <message>
-        <source>Page left</source>
-        <translation>Страница влево</translation>
-    </message>
-    <message>
-        <source>Page up</source>
-        <translation>Страница вверх</translation>
-    </message>
-    <message>
-        <source>Page right</source>
-        <translation>Страница вправо</translation>
-    </message>
-    <message>
-        <source>Page down</source>
-        <translation>Страница вниз</translation>
-    </message>
-    <message>
-        <source>Scroll left</source>
-        <translation>Прокрутить влево</translation>
-    </message>
-    <message>
-        <source>Scroll up</source>
-        <translation>Прокрутить вверх</translation>
-    </message>
-    <message>
-        <source>Scroll right</source>
-        <translation>Прокрутить вправо</translation>
-    </message>
-    <message>
-        <source>Scroll down</source>
-        <translation>Прокрутить вниз</translation>
-    </message>
-</context>
-<context>
-    <name>DialogRuleTester</name>
-    <message numerus="yes">
-        <source>%n endpoint rule(s) were skipped: they need a running profile.</source>
-        <translation>
-            <numerusform>%n правило для конечной точки пропущено: ему нужен запущенный профиль.</numerusform>
-            <numerusform>%n правила для конечных точек пропущены: им нужен запущенный профиль.</numerusform>
-            <numerusform>%n правил для конечных точек пропущено: им нужен запущенный профиль.</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>1.1.1.1 or 2606:4700::1111</source>
-        <translation>1.1.1.1 или 2606:4700::1111</translation>
-    </message>
-    <message>
-        <source>Action</source>
-        <translation>Действие</translation>
-    </message>
-    <message>
-        <source>AdBlock</source>
-        <translation>AdBlock</translation>
-    </message>
-    <message>
-        <source>Addresses: %1</source>
-        <translation>Адреса: %1</translation>
-    </message>
-    <message>
-        <source>Auto (by port)</source>
-        <translation>Авто (по порту)</translation>
-    </message>
-    <message>
-        <source>Block</source>
-        <translation>Блокировать</translation>
-    </message>
-    <message>
-        <source>Block the rest (OwnBox)</source>
-        <translation>Блокировать остальное (OwnBox)</translation>
-    </message>
-    <message>
-        <source>Built with %1</source>
-        <translation>Собрано с профилем %1</translation>
-    </message>
-    <message>
-        <source>Bypass</source>
-        <translation>Обход</translation>
-    </message>
-    <message>
-        <source>Bypass to %1</source>
-        <translation>Обход: %1</translation>
-    </message>
-    <message>
-        <source>Choose from running programs and the ones seen connecting, or browse for a file.</source>
-        <translation>Выбрать из запущенных программ и тех, что уже подключались, или указать файл.</translation>
-    </message>
-    <message>
-        <source>Could not build the configuration: %1</source>
-        <translation>Не удалось собрать конфигурацию: %1</translation>
-    </message>
-    <message>
-        <source>DNS hijack (OwnBox)</source>
-        <translation>Перехват DNS (OwnBox)</translation>
-    </message>
-    <message>
-        <source>DNS inbound guard (OwnBox)</source>
-        <translation>Защита DNS inbound (OwnBox)</translation>
-    </message>
-    <message>
-        <source>Destination: %1</source>
-        <translation>Пункт назначения: %1</translation>
-    </message>
-    <message>
-        <source>Details</source>
-        <translation>Подробности</translation>
-    </message>
-    <message>
-        <source>Direct</source>
-        <translation>Напрямую</translation>
-    </message>
-    <message>
-        <source>Direct (L3 bridge)</source>
-        <translation>Напрямую (L3-мост)</translation>
-    </message>
-    <message>
-        <source>Domain</source>
-        <translation>Домен</translation>
-    </message>
-    <message>
-        <source>Domain resolve (OwnBox)</source>
-        <translation>Разрешение доменов (OwnBox)</translation>
-    </message>
-    <message>
-        <source>Domain: %1</source>
-        <translation>Домен: %1</translation>
-    </message>
-    <message>
-        <source>Endpoint: %1</source>
-        <translation>Конечная точка: %1</translation>
-    </message>
-    <message>
-        <source>Enter a process, a domain or an IP address.</source>
-        <translation>Введите процесс, домен или IP-адрес.</translation>
-    </message>
-    <message>
-        <source>Error: %1</source>
-        <translation>Ошибка: %1</translation>
-    </message>
-    <message>
-        <source>Extra Core goes direct (OwnBox)</source>
-        <translation>Доп. ядро напрямую (OwnBox)</translation>
-    </message>
-    <message>
-        <source>Found %1, domain %2</source>
-        <translation>Найден %1, домен %2</translation>
-    </message>
-    <message>
-        <source>Found %1, no domain</source>
-        <translation>Найден %1, без домена</translation>
-    </message>
-    <message>
-        <source>Found nothing</source>
-        <translation>Ничего не найдено</translation>
-    </message>
-    <message>
-        <source>Handled as DNS</source>
-        <translation>Обработано как DNS</translation>
-    </message>
-    <message>
-        <source>Handled as DNS by %1</source>
-        <translation>Обработано как DNS: %1</translation>
-    </message>
-    <message>
-        <source>Hijack DNS</source>
-        <translation>Перехват DNS</translation>
-    </message>
-    <message>
-        <source>IP address</source>
-        <translation>IP-адрес</translation>
-    </message>
-    <message>
-        <source>Inbound: %1</source>
-        <translation>Inbound: %1</translation>
-    </message>
-    <message>
-        <source>L3 bridge copy of %1</source>
-        <translation>Копия для L3-моста: %1</translation>
-    </message>
-    <message>
-        <source>L3 bridge direct (OwnBox)</source>
-        <translation>L3-мост напрямую (OwnBox)</translation>
-    </message>
-    <message>
-        <source>Matched %1</source>
-        <translation>Совпадение: %1</translation>
-    </message>
-    <message>
-        <source>Network</source>
-        <translation>Сеть</translation>
-    </message>
-    <message>
-        <source>No rule matched: the default outbound applies.</source>
-        <translation>Ни одно правило не совпало: применяется outbound по умолчанию.</translation>
-    </message>
-    <message>
-        <source>None</source>
-        <translation>Нет</translation>
-    </message>
-    <message>
-        <source>Nothing is running, so the test builds the configuration this routing profile would start with. Outbounds are not dialed, endpoint rules are skipped and domains resolve with the system resolver.</source>
-        <translation>Ничего не запущено, поэтому для проверки собирается конфигурация, с которой запустился бы этот профиль маршрутизации. Подключения к outbound не устанавливаются, правила для конечных точек пропускаются, а домены разрешаются системным резолвером.</translation>
-    </message>
-    <message>
-        <source>Pick</source>
-        <translation>Выбрать</translation>
-    </message>
-    <message>
-        <source>Port</source>
-        <translation>Порт</translation>
-    </message>
-    <message>
-        <source>Process</source>
-        <translation>Процесс</translation>
-    </message>
-    <message>
-        <source>Raw rule %1</source>
-        <translation>Raw-правило %1</translation>
-    </message>
-    <message>
-        <source>Reject</source>
-        <translation>Отклонить</translation>
-    </message>
-    <message>
-        <source>Rejected</source>
-        <translation>Отклонено</translation>
-    </message>
-    <message>
-        <source>Rejected by %1</source>
-        <translation>Отклонено: %1</translation>
-    </message>
-    <message>
-        <source>Resolve</source>
-        <translation>Разрешение домена</translation>
-    </message>
-    <message>
-        <source>Resolved to %1</source>
-        <translation>Разрешено в %1</translation>
-    </message>
-    <message>
-        <source>Route</source>
-        <translation>Маршрут</translation>
-    </message>
-    <message>
-        <source>Route options</source>
-        <translation>Параметры маршрута</translation>
-    </message>
-    <message>
-        <source>Route to %1</source>
-        <translation>Маршрут: %1</translation>
-    </message>
-    <message>
-        <source>Routing profile</source>
-        <translation>Профиль маршрутизации</translation>
-    </message>
-    <message>
-        <source>Rule</source>
-        <translation>Правило</translation>
-    </message>
-    <message>
-        <source>Rule %1</source>
-        <translation>Правило %1</translation>
-    </message>
-    <message>
-        <source>Select a routing profile to test.</source>
-        <translation>Выберите профиль маршрутизации для проверки.</translation>
-    </message>
-    <message>
-        <source>Sniff</source>
-        <translation>Сниффинг</translation>
-    </message>
-    <message>
-        <source>Sniff (OwnBox)</source>
-        <translation>Сниффинг (OwnBox)</translation>
-    </message>
-    <message>
-        <source>Sniffed protocol</source>
-        <translation>Распознанный протокол</translation>
-    </message>
-    <message>
-        <source>System DNS (OwnBox)</source>
-        <translation>Системный DNS (OwnBox)</translation>
-    </message>
-    <message>
-        <source>Test</source>
-        <translation>Проверить</translation>
-    </message>
-    <message>
-        <source>Testing the running configuration, routing profile “%1”.</source>
-        <translation>Проверяется текущая конфигурация, профиль маршрутизации «%1».</translation>
-    </message>
-    <message>
-        <source>Testing the running configuration.</source>
-        <translation>Проверяется текущая конфигурация.</translation>
-    </message>
-    <message>
-        <source>Testing the running configuration. It is a custom configuration, so rules are shown as sing-box describes them.</source>
-        <translation>Проверяется текущая конфигурация. Это пользовательская конфигурация, поэтому правила показаны так, как их описывает sing-box.</translation>
-    </message>
-    <message>
-        <source>Testing…</source>
-        <translation>Проверка…</translation>
-    </message>
-    <message>
-        <source>The connection would be closed: %1</source>
-        <translation>Соединение было бы закрыто: %1</translation>
-    </message>
-    <message>
-        <source>The test failed: %1</source>
-        <translation>Проверка не удалась: %1</translation>
-    </message>
-    <message>
-        <source>Tunnel gate (OwnBox)</source>
-        <translation>Фильтр туннеля (OwnBox)</translation>
-    </message>
-    <message>
-        <source>Unknown outbound</source>
-        <translation>Неизвестный outbound</translation>
-    </message>
-    <message>
-        <source>What a sniff rule finds in the connection&apos;s first packets.</source>
-        <translation>Что правило сниффинга находит в первых пакетах соединения.</translation>
-    </message>
-    <message>
-        <source>Xray bridge (OwnBox)</source>
-        <translation>Мост Xray (OwnBox)</translation>
-    </message>
-    <message>
-        <source>a protocol</source>
-        <translation>протокол</translation>
-    </message>
-    <message>
-        <source>chrome.exe or full path</source>
-        <translation>chrome.exe или полный путь</translation>
-    </message>
-    <message>
-        <source>example.com</source>
-        <translation>example.com</translation>
-    </message>
-    <message>
-        <source>raw rule %1</source>
-        <translation>raw-правило %1</translation>
-    </message>
-    <message>
-        <source>rule %1</source>
-        <translation>правило %1</translation>
-    </message>
-    <message>
-        <source>the core did not answer</source>
-        <translation>ядро не ответило</translation>
-    </message>
-    <message>
-        <source>unknown error</source>
-        <translation>неизвестная ошибка</translation>
-    </message>
-    <message>
-        <source>“%1”</source>
-        <translation>«%1»</translation>
-    </message>
-    <message>
-        <source>“%1” is an IP address: enter it under IP address.</source>
-        <translation>«%1» — это IP-адрес: введите его в поле «IP-адрес».</translation>
-    </message>
-    <message>
-        <source>“%1” is not a valid domain.</source>
-        <translation>«%1» — недопустимый домен.</translation>
-    </message>
-    <message>
-        <source>“%1” is not an IP address.</source>
-        <translation>«%1» — не IP-адрес.</translation>
-    </message>
-    <message>
-        <source>Route Lookup</source>
-        <translation>Поиск маршрута</translation>
-    </message>
-</context>
-<context>
-    <name>DialogCompoundTest</name>
-    <message>
-        <source>Compound test</source>
-        <translation>Комплексный тест</translation>
-    </message>
-    <message>
-        <source>Each step tests only the profiles that passed the one before.</source>
-        <translation>Каждый шаг проверяет только профили, прошедшие предыдущий.</translation>
-    </message>
-    <message>
-        <source>URL test</source>
-        <translation>Тест задержки</translation>
-    </message>
-    <message>
-        <source>Remove unavailable</source>
-        <translation>Удалить недоступные</translation>
-    </message>
-    <message>
-        <source>Deletes the profiles that fail the URL test.</source>
-        <translation>Удаляет профили, не прошедшие тест задержки.</translation>
-    </message>
-    <message>
-        <source>Service check</source>
-        <translation>Проверка сервисов</translation>
-    </message>
-    <message>
-        <source>A profile passes only if it reaches every chosen service.</source>
-        <translation>Профиль проходит, только если ему доступны все выбранные сервисы.</translation>
-    </message>
-    <message>
-        <source>Speed test</source>
-        <translation>Тест скорости</translation>
-    </message>
-    <message>
-        <source>Start</source>
-        <translation>Запустить</translation>
-    </message>
-</context>
-<context>
-    <name>ProcessPicker</name>
-    <message>
-        <source>%1 holds many other programs, and the rule catches all of them.</source>
-        <translation>%1 содержит много других программ, и правило охватит их все.</translation>
-    </message>
-    <message>
-        <source>%1 is a script: what connects is the interpreter that runs it, which other scripts share.</source>
-        <translation>%1 — это скрипт: подключается интерпретатор, который его запускает, а им пользуются и другие скрипты.</translation>
-    </message>
-    <message>
-        <source>%1 runs many unrelated programs, so the rule catches all of them.</source>
-        <translation>%1 запускает много не связанных между собой программ, поэтому правило охватит их все.</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n d ago</source>
-        <translation>
-            <numerusform>%n дн. назад</numerusform>
-            <numerusform>%n дн. назад</numerusform>
-            <numerusform>%n дн. назад</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <source>%n h ago</source>
-        <translation>
-            <numerusform>%n ч. назад</numerusform>
-            <numerusform>%n ч. назад</numerusform>
-            <numerusform>%n ч. назад</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <source>%n min ago</source>
-        <translation>
-            <numerusform>%n мин. назад</numerusform>
-            <numerusform>%n мин. назад</numerusform>
-            <numerusform>%n мин. назад</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Activity</source>
-        <translation>Активность</translation>
-    </message>
-    <message>
-        <source>Add</source>
-        <translation>Добавить</translation>
-    </message>
-    <message>
-        <source>Add Programs</source>
-        <translation>Добавление программ</translation>
-    </message>
-    <message>
-        <source>Adds: %1</source>
-        <translation>Будут добавлены: %1</translation>
-    </message>
-    <message>
-        <source>App folder</source>
-        <translation>Папка приложения</translation>
-    </message>
-    <message>
-        <source>Applications (*.app);;All files (*)</source>
-        <translation>Приложения (*.app);;Все файлы (*)</translation>
-    </message>
-    <message>
-        <source>Apps like %1 often connect from helper programs inside the bundle; match by app folder to catch them too.</source>
-        <translation>Приложения вроде %1 часто подключаются через вспомогательные программы внутри пакета; чтобы охватить и их, выберите сопоставление по папке приложения.</translation>
-    </message>
-    <message>
-        <source>Browse</source>
-        <translation>Обзор</translation>
-    </message>
-    <message>
-        <source>Choose</source>
-        <translation>Выбрать</translation>
-    </message>
-    <message>
-        <source>Choose a Program</source>
-        <translation>Выбор программы</translation>
-    </message>
-    <message>
-        <source>Chosen file</source>
-        <translation>Выбранный файл</translation>
-    </message>
-    <message>
-        <source>Connected now</source>
-        <translation>Подключено сейчас</translation>
-    </message>
-    <message>
-        <source>Everything, with services and system programs</source>
-        <translation>Все, включая службы и системные программы</translation>
-    </message>
-    <message>
-        <source>Exact path</source>
-        <translation>Точный путь</translation>
-    </message>
-    <message>
-        <source>Looking for programs…</source>
-        <translation>Поиск программ…</translation>
-    </message>
-    <message>
-        <source>Match by:</source>
-        <translation>Сопоставлять по:</translation>
-    </message>
-    <message>
-        <source>Matches every program in the app&apos;s folder (process_path_regex).</source>
-        <translation>Охватывает все программы в папке приложения (process_path_regex).</translation>
-    </message>
-    <message>
-        <source>Matches only this file (process_path).</source>
-        <translation>Охватывает только этот файл (process_path).</translation>
-    </message>
-    <message>
-        <source>Matches the program wherever it is installed (process_name).</source>
-        <translation>Охватывает программу, где бы она ни была установлена (process_name).</translation>
-    </message>
-    <message>
-        <source>More warnings for the other selected programs.</source>
-        <translation>Есть и другие предупреждения для остальных выбранных программ.</translation>
-    </message>
-    <message>
-        <source>Path</source>
-        <translation>Путь</translation>
-    </message>
-    <message>
-        <source>Program</source>
-        <translation>Программа</translation>
-    </message>
-    <message>
-        <source>Program name</source>
-        <translation>Имя программы</translation>
-    </message>
-    <message>
-        <source>Programs</source>
-        <translation>Программы</translation>
-    </message>
-    <message>
-        <source>Programs (*.exe);;All files (*)</source>
-        <translation>Программы (*.exe);;Все файлы (*)</translation>
-    </message>
-    <message>
-        <source>Refresh</source>
-        <translation>Обновить</translation>
-    </message>
-    <message>
-        <source>Running</source>
-        <translation>Выполняется</translation>
-    </message>
-    <message>
-        <source>Running (%1)</source>
-        <translation>Выполняется (%1)</translation>
-    </message>
-    <message>
-        <source>Search by name or path</source>
-        <translation>Поиск по имени или пути</translation>
-    </message>
-    <message>
-        <source>Seen %1</source>
-        <translation>Замечено %1</translation>
-    </message>
-    <message>
-        <source>Select a program, or browse for one.</source>
-        <translation>Выберите программу или укажите файл.</translation>
-    </message>
-    <message>
-        <source>Select one or more programs, or browse for one.</source>
-        <translation>Выберите одну или несколько программ или укажите файл.</translation>
-    </message>
-    <message>
-        <source>Service: %1</source>
-        <translation>Служба: %1</translation>
-    </message>
-    <message>
-        <source>Some programs could not be listed: %1</source>
-        <translation>Не удалось получить список некоторых программ: %1</translation>
-    </message>
-    <message>
-        <source>The core could not read where %1 is, so it can only be matched by name.</source>
-        <translation>Ядру не удалось определить расположение %1, поэтому сопоставление возможно только по имени.</translation>
-    </message>
-    <message>
-        <source>The core could not read where this program is.</source>
-        <translation>Ядру не удалось определить расположение этой программы.</translation>
-    </message>
-    <message>
-        <source>The core did not answer, so running programs are not listed.</source>
-        <translation>Ядро не ответило, поэтому запущенные программы не показаны.</translation>
-    </message>
-    <message>
-        <source>The core is not connected, so running programs are not listed.</source>
-        <translation>Ядро не подключено, поэтому запущенные программы не показаны.</translation>
-    </message>
-    <message>
-        <source>The path of %1 has a version number in it, so the rule stops matching after an update.</source>
-        <translation>Путь к %1 содержит номер версии, поэтому после обновления правило перестанет срабатывать.</translation>
-    </message>
-    <message numerus="yes">
-        <source>and %n more</source>
-        <translation>
-            <numerusform>и еще %n</numerusform>
-            <numerusform>и еще %n</numerusform>
-            <numerusform>и еще %n</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>just now</source>
-        <translation>только что</translation>
-    </message>
-    <message>
-        <source>Choose a program</source>
-        <translation>Выбор программы</translation>
-    </message>
-</context>
-<context>
-    <name>ServiceCheckSelector</name>
-    <message>
-        <source>Services unavailable. Check the core and reopen this window.</source>
-        <translation>Сервисы недоступны. Проверьте ядро и снова откройте окно.</translation>
-    </message>
-    <message>
-        <source>Loading services</source>
-        <translation>Загрузка сервисов</translation>
-    </message>
-    <message>
-        <source>No services available</source>
-        <translation>Нет доступных сервисов</translation>
-    </message>
-    <message>
-        <source>Choose services</source>
-        <translation>Выберите сервисы</translation>
-    </message>
-    <message>
-        <source>AI</source>
-        <translation>ИИ</translation>
-    </message>
-    <message>
-        <source>Streaming</source>
-        <translation>Стриминг</translation>
-    </message>
-    <message>
-        <source>Social</source>
-        <translation>Соцсети</translation>
-    </message>
-    <message>
-        <source>IP reputation</source>
-        <translation>Репутация IP</translation>
-    </message>
-    <message>
-        <source>Other</source>
-        <translation>Другое</translation>
-    </message>
-</context>
-<context>
-    <name>RouteEditor</name>
-    <message>
-        <source>Protocol</source>
-        <translation>Протокол</translation>
-    </message>
-    <message>
-        <source>Proxy</source>
-        <translation>Прокси</translation>
-    </message>
-    <message>
-        <source>Direct</source>
-        <translation>Напрямую</translation>
-    </message>
-    <message>
-        <source>Bypass WARP</source>
-        <translation>В обход WARP</translation>
-    </message>
-    <message>
-        <source>Block</source>
-        <translation>Блокировать</translation>
-    </message>
-    <message>
-        <source>Hijack DNS</source>
-        <translation>Перехват DNS</translation>
-    </message>
-    <message>
-        <source>Sniff</source>
-        <translation>Сниффинг</translation>
-    </message>
-    <message>
-        <source>Resolve</source>
-        <translation>Разрешение домена</translation>
-    </message>
-    <message>
-        <source>Set route options</source>
-        <translation>Задать параметры маршрута</translation>
-    </message>
-    <message>
-        <source>Bypass</source>
-        <translation>Обход</translation>
-    </message>
-    <message>
-        <source>Profile</source>
-        <translation>Профиль</translation>
-    </message>
-    <message>
-        <source>Other action</source>
-        <translation>Другое действие</translation>
-    </message>
-    <message>
-        <source>Missing profile (id %1)</source>
-        <translation>Отсутствующий профиль (id %1)</translation>
-    </message>
-    <message>
-        <source>Destination</source>
-        <translation>Назначение</translation>
-    </message>
-    <message>
-        <source>Destination port</source>
-        <translation>Порт назначения</translation>
-    </message>
-    <message>
-        <source>Source</source>
-        <translation>Источник</translation>
-    </message>
-    <message>
-        <source>Source port</source>
-        <translation>Порт источника</translation>
-    </message>
-    <message>
-        <source>IP version</source>
-        <translation>Версия IP</translation>
-    </message>
-    <message>
-        <source>Network</source>
-        <translation>Сеть</translation>
-    </message>
-    <message>
-        <source>Protocol (sniffed)</source>
-        <translation>Протокол (по сниффингу)</translation>
-    </message>
-    <message>
-        <source>Inbound</source>
-        <translation>Inbound</translation>
-    </message>
-    <message>
-        <source>Domain</source>
-        <translation>Домен</translation>
-    </message>
-    <message>
-        <source>Domain suffix</source>
-        <translation>Суффикс домена</translation>
-    </message>
-    <message>
-        <source>Domain keyword</source>
-        <translation>Ключевое слово домена</translation>
-    </message>
-    <message>
-        <source>Domain regex</source>
-        <translation>Регулярное выражение домена</translation>
-    </message>
-    <message>
-        <source>Source IP range</source>
-        <translation>Диапазон IP источника</translation>
-    </message>
-    <message>
-        <source>Source private IP</source>
-        <translation>Частный IP источника</translation>
-    </message>
-    <message>
-        <source>IP range</source>
-        <translation>Диапазон IP</translation>
-    </message>
-    <message>
-        <source>Private IP</source>
-        <translation>Частный IP</translation>
-    </message>
-    <message>
-        <source>Source port range</source>
-        <translation>Диапазон портов источника</translation>
-    </message>
-    <message>
-        <source>Port</source>
-        <translation>Порт</translation>
-    </message>
-    <message>
-        <source>Port range</source>
-        <translation>Диапазон портов</translation>
-    </message>
-    <message>
-        <source>Process name</source>
-        <translation>Имя процесса</translation>
-    </message>
-    <message>
-        <source>Process path</source>
-        <translation>Путь процесса</translation>
-    </message>
-    <message>
-        <source>Process path regex</source>
-        <translation>Регулярное выражение пути процесса</translation>
-    </message>
-    <message>
-        <source>Package name</source>
-        <translation>Имя пакета</translation>
-    </message>
-    <message>
-        <source>Wi-Fi name (SSID)</source>
-        <translation>Имя Wi-Fi (SSID)</translation>
-    </message>
-    <message>
-        <source>Wi-Fi BSSID</source>
-        <translation>Wi-Fi BSSID</translation>
-    </message>
-    <message>
-        <source>Rule-set</source>
-        <translation>Набор правил</translation>
-    </message>
-    <message>
-        <source>Invert</source>
-        <translation>Инвертировать</translation>
-    </message>
-    <message>
-        <source>Action</source>
-        <translation>Действие</translation>
-    </message>
-    <message>
-        <source>Outbound</source>
-        <translation>Outbound</translation>
-    </message>
-    <message>
-        <source>Override address</source>
-        <translation>Заменить адрес</translation>
-    </message>
-    <message>
-        <source>Override port</source>
-        <translation>Заменить порт</translation>
-    </message>
-    <message>
-        <source>Fallback delay</source>
-        <translation>Задержка перед откатом</translation>
-    </message>
-    <message>
-        <source>Spoof SNI</source>
-        <translation>Подмена SNI</translation>
-    </message>
-    <message>
-        <source>Spoof method</source>
-        <translation>Способ подмены</translation>
-    </message>
-    <message>
-        <source>Reject with</source>
-        <translation>Способ отклонения</translation>
-    </message>
-    <message>
-        <source>Never switch to drop</source>
-        <translation>Никогда не переходить на drop</translation>
-    </message>
-    <message>
-        <source>Use the sniffed domain as the destination</source>
-        <translation>Использовать найденный домен как назначение</translation>
-    </message>
-    <message>
-        <source>Strategy</source>
-        <translation>Стратегия</translation>
-    </message>
-    <message>
-        <source>Ports</source>
-        <translation>Порты</translation>
-    </message>
-    <message>
-        <source>App</source>
-        <translation>Приложение</translation>
-    </message>
-    <message>
-        <source>Connection</source>
-        <translation>Подключение</translation>
-    </message>
-    <message>
-        <source>Wi-Fi</source>
-        <translation>Wi-Fi</translation>
-    </message>
-    <message>
-        <source>any private address</source>
-        <translation>любой частный адрес</translation>
-    </message>
-    <message>
-        <source>%1 and %2 more</source>
-        <translation>%1 и еще %2</translation>
-    </message>
-    <message>
-        <source>All traffic</source>
-        <translation>Весь трафик</translation>
-    </message>
-    <message>
-        <source>Not: %1</source>
-        <translation>Кроме: %1</translation>
-    </message>
-    <message>
-        <source>This rule has no conditions, so it would catch all traffic. Add a condition, or turn the rule off.</source>
-        <translation>У этого правила нет условий, поэтому оно перехватит весь трафик. Добавьте условие или отключите правило.</translation>
-    </message>
-    <message>
-        <source>Fragment TLS</source>
-        <translation>Фрагментация TLS</translation>
-    </message>
-</context>
-<context>
-    <name>RouteEditor::ValueChip</name>
-    <message>
-        <source>Remove</source>
-        <translation>Удалить</translation>
-    </message>
-</context>
-<context>
-    <name>QuickLists</name>
-    <message>
-        <source>Already in this list.</source>
-        <translation>Уже есть в этом списке.</translation>
-    </message>
-    <message>
-        <source>Add a prefix such as keyword: or processName: to say what this is.</source>
-        <translation>Добавьте префикс, например keyword: или processName:, чтобы указать, что это.</translation>
-    </message>
-    <message>
-        <source>domain</source>
-        <translation>домен</translation>
-    </message>
-    <message>
-        <source>suffix</source>
-        <translation>суффикс</translation>
-    </message>
-    <message>
-        <source>keyword</source>
-        <translation>ключевое слово</translation>
-    </message>
-    <message>
-        <source>regex</source>
-        <translation>regex</translation>
-    </message>
-    <message>
-        <source>rule-set</source>
-        <translation>набор правил</translation>
-    </message>
-    <message>
-        <source>ip</source>
-        <translation>IP</translation>
-    </message>
-    <message>
-        <source>process</source>
-        <translation>процесс</translation>
-    </message>
-    <message>
-        <source>path</source>
-        <translation>путь</translation>
-    </message>
-    <message>
-        <source>Empty, left out of the config</source>
-        <translation>Пусто, не попадает в конфигурацию</translation>
-    </message>
-    <message>
-        <source>1 entry</source>
-        <translation>Записей: 1</translation>
-    </message>
-    <message>
-        <source>%1 entries</source>
-        <translation>Записей: %1</translation>
-    </message>
-    <message>
-        <source>1 error</source>
-        <translation>Ошибок: 1</translation>
-    </message>
-    <message>
-        <source>%1 errors</source>
-        <translation>Ошибок: %1</translation>
-    </message>
-    <message>
-        <source>Like Proxy, but skips WARP while it is on.</source>
-        <translation>Как «Прокси», но в обход WARP, пока он включен.</translation>
-    </message>
-</context>
-<context>
-    <name>QuickListEditor</name>
-    <message>
-        <source>Off: kept in the profile but left out of the config.</source>
-        <translation>Выключено: остается в профиле, но не попадает в конфигурацию.</translation>
-    </message>
-    <message>
-        <source>example.com, 10.0.0.0/8, app.exe or ruleset:name</source>
-        <translation>example.com, 10.0.0.0/8, app.exe или ruleset:имя</translation>
-    </message>
-    <message>
-        <source>Add</source>
-        <translation>Добавить</translation>
-    </message>
-    <message>
-        <source>%1 list</source>
-        <translation>Список «%1»</translation>
-    </message>
-    <message>
-        <source>The %1 list also has rows at %2.</source>
-        <translation>У списка «%1» есть и другие строки: %2.</translation>
-    </message>
-    <message>
-        <source>Edit as text</source>
-        <translation>Редактировать как текст</translation>
-    </message>
-    <message>
-        <source>Done</source>
-        <translation>Готово</translation>
-    </message>
-    <message>
-        <source>One entry per line</source>
-        <translation>По одной записи в строке</translation>
-    </message>
-    <message>
-        <source>Copy</source>
-        <translation>Копировать</translation>
-    </message>
-    <message>
-        <source>Copy all</source>
-        <translation>Копировать все</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Удалить</translation>
-    </message>
-    <message>
-        <source>%1 (text)</source>
-        <translation>%1 (текст)</translation>
-    </message>
-    <message>
-        <source>Add to %1</source>
-        <translation>Добавить: %1</translation>
-    </message>
-    <message>
-        <source>Edit %1 as text</source>
-        <translation>Редактировать как текст: %1</translation>
-    </message>
-</context>
-<context>
-    <name>EndpointRulePanel</name>
-    <message>
-        <source>The Endpoints tab adds and removes this rule. Here you can only move it, to choose which rules run before it.</source>
-        <translation>Это правило добавляется и удаляется на вкладке «Конечные точки». Здесь его можно только перемещать, чтобы выбрать, какие правила проверяются раньше него.</translation>
-    </message>
-    <message>
-        <source>Then</source>
-        <translation>Действие</translation>
-    </message>
-    <message>
-        <source>Open the Endpoints tab</source>
-        <translation>Открыть вкладку «Конечные точки»</translation>
-    </message>
-    <message>
-        <source>%1 endpoint, from the Endpoints tab</source>
-        <translation>Конечная точка %1 с вкладки «Конечные точки»</translation>
-    </message>
-    <message>
-        <source>Traffic to the networks this endpoint advertises goes into its tunnel.</source>
-        <translation>Трафик в сети, которые объявляет эта конечная точка, идет в ее туннель.</translation>
-    </message>
-    <message>
-        <source>An inner hop of %1.</source>
-        <translation>Внутреннее звено конечной точки «%1».</translation>
-    </message>
-</context>
-<context>
-    <name>RouteThenPicker</name>
-    <message>
-        <source>Search profiles</source>
-        <translation>Поиск профилей</translation>
-    </message>
-    <message>
-        <source>Current choice</source>
-        <translation>Текущий выбор</translation>
-    </message>
-    <message>
-        <source>Send through</source>
-        <translation>Отправить через</translation>
-    </message>
-    <message>
-        <source>Stop it</source>
-        <translation>Остановить</translation>
-    </message>
-    <message>
-        <source>Other actions</source>
-        <translation>Другие действия</translation>
-    </message>
-    <message>
-        <source>A specific profile</source>
-        <translation>Определенный профиль</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n more profiles: type to find them.</source>
-        <translation>
-            <numerusform>Еще %n профиль: начните вводить имя для поиска.</numerusform>
-            <numerusform>Еще %n профиля: начните вводить имя для поиска.</numerusform>
-            <numerusform>Еще %n профилей: начните вводить имя для поиска.</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Nothing matches.</source>
-        <translation>Ничего не найдено.</translation>
-    </message>
-</context>
-<context>
-    <name>RouteRuleList</name>
-    <message>
-        <source>Inner hop of %1, from the Endpoints tab</source>
-        <translation>Внутреннее звено «%1», с вкладки «Конечные точки»</translation>
-    </message>
-    <message>
-        <source>From the Endpoints tab</source>
-        <translation>С вкладки «Конечные точки»</translation>
-    </message>
-    <message>
-        <source>%1 endpoint, from the Endpoints tab</source>
-        <translation>Конечная точка %1 с вкладки «Конечные точки»</translation>
-    </message>
-    <message>
-        <source>Everything else</source>
-        <translation>Остальной трафик</translation>
-    </message>
-    <message>
-        <source>The default route. Always last, set above the list.</source>
-        <translation>Маршрут по умолчанию. Всегда последний, задается над списком.</translation>
-    </message>
-    <message>
-        <source>Quick list</source>
-        <translation>Быстрый список</translation>
-    </message>
-    <message>
-        <source>empty</source>
-        <translation>пусто</translation>
-    </message>
-    <message>
-        <source>Off · %1</source>
-        <translation>Выкл. · %1</translation>
-    </message>
-    <message>
-        <source>Entry &quot;%1&quot;: %2</source>
-        <translation>Запись «%1»: %2</translation>
-    </message>
-    <message>
-        <source>Endpoint</source>
-        <translation>Конечная точка</translation>
-    </message>
-    <message>
-        <source>Rules</source>
-        <translation>Правила</translation>
-    </message>
-</context>
-<context>
-    <name>RouteRuleEditor</name>
-    <message>
-        <source>Rule name</source>
-        <translation>Название правила</translation>
-    </message>
-    <message>
-        <source>AND</source>
-        <translation>И</translation>
-    </message>
-    <message>
-        <source>OR</source>
-        <translation>ИЛИ</translation>
-    </message>
-    <message>
-        <source>+ Add condition</source>
-        <translation>+ Добавить условие</translation>
-    </message>
-    <message>
-        <source>Invert: match only what this rule would not match</source>
-        <translation>Инвертировать: срабатывать только на то, что не подходит под условия</translation>
-    </message>
-    <message>
-        <source>Default</source>
-        <translation>По умолчанию</translation>
-    </message>
-    <message>
-        <source>Drop</source>
-        <translation>Отбросить</translation>
-    </message>
-    <message>
-        <source>Reply</source>
-        <translation>Ответить</translation>
-    </message>
-    <message>
-        <source>Otherwise sing-box drops instead after 50 rejects in 30 s.</source>
-        <translation>Иначе после 50 отклонений за 30 с sing-box начинает отбрасывать пакеты.</translation>
-    </message>
-    <message>
-        <source>IPv4 only</source>
-        <translation>Только IPv4</translation>
-    </message>
-    <message>
-        <source>IPv6 only</source>
-        <translation>Только IPv6</translation>
-    </message>
-    <message>
-        <source>Prefer IPv4</source>
-        <translation>Предпочитать IPv4</translation>
-    </message>
-    <message>
-        <source>Prefer IPv6</source>
-        <translation>Предпочитать IPv6</translation>
-    </message>
-    <message>
-        <source>Connection options</source>
-        <translation>Параметры подключения</translation>
-    </message>
-    <message>
-        <source>Override, TLS fragment, TLS spoof</source>
-        <translation>Замена адреса, фрагментация TLS, подмена TLS</translation>
-    </message>
-    <message>
-        <source>Keep the original</source>
-        <translation>Оставить исходный</translation>
-    </message>
-    <message>
-        <source>Fallback delay, such as 500ms</source>
-        <translation>Задержка перед откатом, например 500ms</translation>
-    </message>
-    <message>
-        <source>Server name to send</source>
-        <translation>Отправляемое имя сервера</translation>
-    </message>
-    <message>
-        <source>Default method</source>
-        <translation>Способ по умолчанию</translation>
-    </message>
-    <message>
-        <source>sing-box JSON</source>
-        <translation>sing-box JSON</translation>
-    </message>
-    <message>
-        <source>Add a value</source>
-        <translation>Добавить значение</translation>
-    </message>
-    <message>
-        <source>Choose app</source>
-        <translation>Выбрать приложение</translation>
-    </message>
-    <message>
-        <source>Pick a running program, or one that has used the network</source>
-        <translation>Выберите запущенную программу или ту, что уже обращалась к сети</translation>
-    </message>
-    <message>
-        <source>This rule&apos;s profile no longer exists. Pick another one to see the JSON.</source>
-        <translation>Профиль этого правила больше не существует. Выберите другой, чтобы увидеть JSON.</translation>
-    </message>
-    <message>
-        <source>Handshake</source>
-        <translation>Рукопожатие</translation>
-    </message>
-    <message>
-        <source>Handshake + Records</source>
-        <translation>Рукопожатие + записи</translation>
-    </message>
-    <message>
-        <source>Off</source>
-        <translation>Выкл.</translation>
-    </message>
-    <message>
-        <source>Records</source>
-        <translation>Записи</translation>
-    </message>
-    <message>
-        <source>Done</source>
-        <translation>Готово</translation>
-    </message>
-    <message>
-        <source>%1 applies, Esc reverts</source>
-        <translation>%1 — применить, Esc — отменить</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n more</source>
-        <translation>
-            <numerusform>ещё %n</numerusform>
-            <numerusform>ещё %n</numerusform>
-            <numerusform>ещё %n</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Show all values</source>
-        <translation>Показать все значения</translation>
-    </message>
-    <message>
-        <source>Edit as text</source>
-        <translation>Редактировать как текст</translation>
-    </message>
-    <message>
-        <source>Type or paste values</source>
-        <translation>Введите или вставьте значения</translation>
-    </message>
-    <message>
-        <source>Copy &quot;%1&quot;</source>
-        <translation>Копировать «%1»</translation>
-    </message>
-    <message>
-        <source>Copy all values</source>
-        <translation>Копировать все значения</translation>
-    </message>
-</context>
-<context>
-    <name>RouteRulesPage</name>
-    <message>
-        <source>New rule</source>
-        <translation>Новое правило</translation>
-    </message>
-    <message>
-        <source>Duplicate</source>
-        <translation>Дублировать</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Удалить</translation>
-    </message>
-    <message>
-        <source>Filter rules</source>
-        <translation>Фильтр правил</translation>
-    </message>
-    <message>
-        <source>Filter by name, domain or app</source>
-        <translation>Фильтр по имени, домену или приложению</translation>
-    </message>
-    <message>
-        <source>Select a rule to edit it.</source>
-        <translation>Выберите правило, чтобы изменить его.</translation>
-    </message>
-    <message>
-        <source>Rule %1 &quot;%2&quot;</source>
-        <translation>Правило %1 «%2»</translation>
-    </message>
-    <message>
-        <source>Then</source>
-        <translation>Действие</translation>
-    </message>
-    <message>
-        <source>%1 list</source>
-        <translation>Список «%1»</translation>
-    </message>
-    <message>
-        <source>Entry %1 (&quot;%2&quot;): %3</source>
-        <translation>Запись %1 («%2»): %3</translation>
-    </message>
-    <message>
-        <source>Remove all entries</source>
-        <translation>Удалить все записи</translation>
-    </message>
-    <message>
-        <source>Remove endpoint</source>
-        <translation>Удалить конечную точку</translation>
-    </message>
-    <message>
-        <source>Rule %1</source>
-        <translation>Правило %1</translation>
-    </message>
-    <message>
-        <source>%1 copy</source>
-        <translation>%1 (копия)</translation>
-    </message>
-    <message>
-        <source>Delete rule</source>
-        <translation>Удаление правила</translation>
-    </message>
-    <message>
-        <source>Delete the rule &quot;%1&quot;?</source>
-        <translation>Удалить правило «%1»?</translation>
-    </message>
-    <message numerus="yes">
-        <source>Remove all %n entries from the %1 list?</source>
-        <translation>
-            <numerusform>Удалить %n запись из списка «%1»?</numerusform>
-            <numerusform>Удалить все %n записи из списка «%1»?</numerusform>
-            <numerusform>Удалить все %n записей из списка «%1»?</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Move to top</source>
-        <translation>Переместить в начало</translation>
-    </message>
-    <message>
-        <source>Move to bottom</source>
-        <translation>Переместить в конец</translation>
-    </message>
-    <message>
-        <source>Enable</source>
-        <translation>Включить</translation>
-    </message>
-    <message>
-        <source>Disable</source>
-        <translation>Отключить</translation>
     </message>
 </context>
 </TS>

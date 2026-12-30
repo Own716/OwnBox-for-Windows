@@ -35,6 +35,10 @@
         <source> (off)</source>
         <translation> (معطّل)</translation>
     </message>
+    <message>
+        <source>Commands and settings</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ConnectionsFilterHeader</name>
@@ -49,6 +53,22 @@
     <message>
         <source>Filter...</source>
         <translation>المرشّح...</translation>
+    </message>
+    <message>
+        <source>Filter by process or destination</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter by source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter by protocol</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter by outbound</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -144,6 +164,34 @@ Outbound: %4</source>
     <message>
         <source>Click to sort by speed; right-click to choose total/down/up</source>
         <translation>انقر للفرز حسب السرعة؛ والنقر بالزر الأيمن للاختيار بين الإجمالي أو التنزيل أو الرفع.</translation>
+    </message>
+    <message>
+        <source>Closed</source>
+        <translation>مغلق</translation>
+    </message>
+    <message>
+        <source>Recently closed: %1</source>
+        <translation>أُغلق مؤخرًا: %1</translation>
+    </message>
+    <message>
+        <source>Closed %1 s ago</source>
+        <translation>أُغلق قبل %1 ث</translation>
+    </message>
+    <message>
+        <source>Lifetime: %1</source>
+        <translation>مدة الاتصال: %1</translation>
+    </message>
+    <message>
+        <source>Longest lifetime: %1</source>
+        <translation>أطول مدة اتصال: %1</translation>
+    </message>
+    <message>
+        <source>Close connection</source>
+        <translation>إغلاق الاتصال</translation>
+    </message>
+    <message>
+        <source>Close all connections (%1)</source>
+        <translation>إغلاق جميع الاتصالات (%1)</translation>
     </message>
 </context>
 <context>
@@ -405,13 +453,17 @@ Outbound: %4</source>
         <source>Using tier %1: %2.</source>
         <translation>يُستخدم المستوى %1: %2.</translation>
     </message>
+    <message>
+        <source>%1 (routing rules)</source>
+        <translation>%1 (قواعد التوجيه)</translation>
+    </message>
+    <message>
+        <source>Only routing rules use this selector, so it keeps up with %1 profiles at a time and moves on to the next ones when all of them fail.</source>
+        <translation>لا تستخدم هذا المحدّد إلا قواعد التوجيه، لذلك يتابع %1 من ملفات التعريف في كل مرة وينتقل إلى التالية عندما تفشل كلها.</translation>
+    </message>
 </context>
 <context>
     <name>DialogBasicSettings</name>
-    <message>
-        <source>Could not remove the association. Check permissions and try again.</source>
-        <translation>تعذّرت إزالة الاقتران. تحقّق من الأذونات وحاول مجددًا.</translation>
-    </message>
     <message>
         <source>Basic Settings</source>
         <translation>الإعدادات الأساسية</translation>
@@ -537,6 +589,14 @@ Outbound: %4</source>
         <translation>مهلة اختبار الرابط بالمللي ثانية؛ تحتاج ملفات التعريف التي تستخدم multiplex إلى وقت أطول.</translation>
     </message>
     <message>
+        <source>After a passed test, load 32 KB: some networks freeze a connection after about 16 KB.</source>
+        <translation>بعد اجتياز الاختبار، تُحمَّل 32 كيلوبايت: بعض الشبكات تُجمّد الاتصال بعد نحو 16 كيلوبايت.</translation>
+    </message>
+    <message>
+        <source>Detect stalling servers</source>
+        <translation>اكتشاف الخوادم التي تتجمّد</translation>
+    </message>
+    <message>
         <source>Register ownbox:// links at startup</source>
         <translation>تسجيل روابط ownbox:// عند بدء التشغيل</translation>
     </message>
@@ -631,22 +691,6 @@ Outbound: %4</source>
     <message>
         <source>Show profile security</source>
         <translation>إظهار أمان ملف التعريف</translation>
-    </message>
-    <message>
-        <source>Table style</source>
-        <translation>نمط الجدول</translation>
-    </message>
-    <message>
-        <source>Refined marks the running row with a band and aligns numbers right.</source>
-        <translation>النمط المحسّن يميّز الصف قيد التشغيل بشريط ويحاذي الأرقام إلى نهاية الخلية.</translation>
-    </message>
-    <message>
-        <source>Classic</source>
-        <translation>كلاسيكي</translation>
-    </message>
-    <message>
-        <source>Refined</source>
-        <translation>محسّن</translation>
     </message>
     <message>
         <source>Hide main window at startup</source>
@@ -1536,6 +1580,70 @@ Included: %2</source>
         <translation>تُستبعد أسطر السجل المطابقة لهذا التعبير النمطي قبل أن تصل إلى السجل.</translation>
     </message>
     <message>
+        <source>Log Files</source>
+        <translation>ملفات السجل</translation>
+    </message>
+    <message>
+        <source>Max total size</source>
+        <translation>الحد الأقصى للحجم الإجمالي</translation>
+    </message>
+    <message>
+        <source>The oldest log files are deleted to stay within this size.</source>
+        <translation>تُحذف أقدم ملفات السجل للبقاء ضمن هذا الحجم.</translation>
+    </message>
+    <message>
+        <source>Max file size</source>
+        <translation>الحد الأقصى لحجم الملف</translation>
+    </message>
+    <message>
+        <source>A new log file is started when this size is reached.</source>
+        <translation>يبدأ ملف سجل جديد عند بلوغ هذا الحجم.</translation>
+    </message>
+    <message>
+        <source>Max files</source>
+        <translation>الحد الأقصى لعدد الملفات</translation>
+    </message>
+    <message>
+        <source>The oldest log files are deleted to stay within this number.</source>
+        <translation>تُحذف أقدم ملفات السجل للبقاء ضمن هذا العدد.</translation>
+    </message>
+    <message>
+        <source>New file every</source>
+        <translation>ملف جديد كل</translation>
+    </message>
+    <message>
+        <source>A new log file is also started each time OwnBox starts.</source>
+        <translation>يبدأ أيضًا ملف سجل جديد عند كل تشغيل لـ OwnBox.</translation>
+    </message>
+    <message>
+        <source>Only when full</source>
+        <translation>عند الامتلاء فقط</translation>
+    </message>
+    <message>
+        <source> h</source>
+        <translation> ساعة</translation>
+    </message>
+    <message>
+        <source>Delete after</source>
+        <translation>الحذف بعد</translation>
+    </message>
+    <message>
+        <source>Log files, crash logs included, are deleted this long after their last line.</source>
+        <translation>تُحذف ملفات السجل، بما فيها سجلات الأعطال، بعد هذه المدة من آخر سطر فيها.</translation>
+    </message>
+    <message>
+        <source> d</source>
+        <translation> يوم</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>أبدًا</translation>
+    </message>
+    <message>
+        <source>A log file cannot be larger than the total size.</source>
+        <translation>لا يمكن أن يكون ملف السجل أكبر من الحجم الإجمالي.</translation>
+    </message>
+    <message>
         <source>System</source>
         <translation>النظام</translation>
     </message>
@@ -1546,6 +1654,77 @@ Included: %2</source>
     <message>
         <source>TLS engine</source>
         <translation>محرك TLS</translation>
+    </message>
+    <message>
+        <source>Some routing profiles used a profile that could not be found on this device. The proxy is used instead, and such endpoints were removed.</source>
+        <translation>بعض ملفات تعريف التوجيه كانت تستخدم ملف تعريف لم يُعثر عليه على هذا الجهاز. يُستخدم الوكيل بدلًا منه، وأُزيلت نقاط النهاية هذه.</translation>
+    </message>
+    <message>
+        <source>Some profiles used an IP list or an OTP entry that could not be found on this device. Choose them again in the profiles&apos; settings.</source>
+        <translation>بعض ملفات التعريف كانت تستخدم قائمة IP أو مدخل OTP لم يُعثر عليهما على هذا الجهاز. اخترهما مجددًا في إعدادات ملفات التعريف.</translation>
+    </message>
+    <message>
+        <source>Could not remove the association. Check permissions and try again.</source>
+        <translation>تعذّرت إزالة الاقتران. تحقّق من الأذونات وحاول مجددًا.</translation>
+    </message>
+    <message>
+        <source>Table style</source>
+        <translation>نمط الجدول</translation>
+    </message>
+    <message>
+        <source>Refined marks the running row with a band and aligns numbers right.</source>
+        <translation>النمط المحسّن يميّز الصف قيد التشغيل بشريط ويحاذي الأرقام إلى نهاية الخلية.</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <translation>كلاسيكي</translation>
+    </message>
+    <message>
+        <source>Refined</source>
+        <translation>محسّن</translation>
+    </message>
+    <message>
+        <source>Start minimized to the tray.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DialogCompoundTest</name>
+    <message>
+        <source>Compound test</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Each step tests only the profiles that passed the one before.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>URL test</source>
+        <translation type="unfinished">اختبار URL</translation>
+    </message>
+    <message>
+        <source>Remove unavailable</source>
+        <translation type="unfinished">إزالة غير المتاح</translation>
+    </message>
+    <message>
+        <source>Deletes the profiles that fail the URL test.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Service check</source>
+        <translation type="unfinished">فحص الخدمات</translation>
+    </message>
+    <message>
+        <source>A profile passes only if it reaches every chosen service.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Speed test</source>
+        <translation type="unfinished">اختبار السرعة</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation type="unfinished">بدء</translation>
     </message>
 </context>
 <context>
@@ -1989,6 +2168,10 @@ Included: %2</source>
         <translation>Snell</translation>
     </message>
     <message>
+        <source>Sudoku</source>
+        <translation>Sudoku</translation>
+    </message>
+    <message>
         <source>TUIC</source>
         <translation>TUIC</translation>
     </message>
@@ -2011,6 +2194,26 @@ Included: %2</source>
     <message>
         <source>WireGuard / AmneziaWG</source>
         <translation>WireGuard / AmneziaWG</translation>
+    </message>
+    <message>
+        <source>Tailscale</source>
+        <translation>Tailscale</translation>
+    </message>
+    <message>
+        <source>NetBird</source>
+        <translation>NetBird</translation>
+    </message>
+    <message>
+        <source>MASQUE IP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>IKEv2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SSTP</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -2913,24 +3116,8 @@ Included: %2</source>
         <translation>إضافي</translation>
     </message>
     <message>
-        <source>Handshake</source>
-        <translation>المصافحة</translation>
-    </message>
-    <message>
-        <source>Handshake + Records</source>
-        <translation>المصافحة + السجلات</translation>
-    </message>
-    <message>
-        <source>Handshake splits the ClientHello into TCP segments, Records into TLS records. Keep default: Preset Settings.</source>
-        <translation>المصافحة تقسّم ClientHello إلى مقاطع TCP، والسجلات تقسّمها إلى سجلات TLS. الإبقاء على الافتراضي: الإعدادات المعدّة مسبقًا.</translation>
-    </message>
-    <message>
         <source>No extra settings are set. Available keys:</source>
         <translation>لم تُضبط أي إعدادات إضافية. المفاتيح المتاحة:</translation>
-    </message>
-    <message>
-        <source>Records</source>
-        <translation>السجلات</translation>
     </message>
     <message>
         <source>XHTTP extra settings as JSON: padding, upload tuning, session keys, xmux and downloadSettings.</source>
@@ -2947,6 +3134,14 @@ Included: %2</source>
     <message>
         <source>allowInsecure: skip the certificate check; a pinned certificate or name still applies.</source>
         <translation>allowInsecure: تخطّي فحص الشهادة؛ تظل الشهادة المثبّتة أو الاسم ساريين.</translation>
+    </message>
+    <message>
+        <source>How to split the ClientHello; Disorder needs a direct connection.</source>
+        <translation>كيفية تقسيم ClientHello؛ «خارج الترتيب» يتطلب اتصالًا مباشرًا.</translation>
+    </message>
+    <message>
+        <source>TCP Fast Open is ignored while TLS fragment is Disorder.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -3039,8 +3234,8 @@ Included: %2</source>
         <translation>إدارة المجموعات</translation>
     </message>
     <message>
-        <source>Open Routing Settings</source>
-        <translation>فتح إعدادات التوجيه</translation>
+        <source>Open Network Settings</source>
+        <translation>فتح إعدادات الشبكة</translation>
     </message>
     <message>
         <source>Proxy mode</source>
@@ -3438,6 +3633,10 @@ Included: %2</source>
         <source>Update all subscriptions?</source>
         <translation>هل تريد تحديث جميع الاشتراكات؟</translation>
     </message>
+    <message>
+        <source>Groups</source>
+        <translation type="unfinished">المجموعات</translation>
+    </message>
 </context>
 <context>
     <name>DialogManageRoutes</name>
@@ -3612,6 +3811,10 @@ Included: %2</source>
     <message>
         <source>Default DNS server</source>
         <translation>خادم DNS الافتراضي</translation>
+    </message>
+    <message>
+        <source>auto: direct for a profile that proxies only listed sites, otherwise remote.</source>
+        <translation>auto: مباشر (direct) لملف التعريف الذي يمرّر عبر الوكيل المواقع المدرجة فقط، وإلا فبعيد (remote).</translation>
     </message>
     <message>
         <source>Enable FakeIP</source>
@@ -4037,16 +4240,12 @@ Included: %2</source>
         <translation>استراتيجية النطاق</translation>
     </message>
     <message>
-        <source>Exit</source>
-        <translation>الخروج</translation>
+        <source>Config</source>
+        <translation>التكوين</translation>
     </message>
     <message>
         <source>Enable</source>
         <translation>تفعيل</translation>
-    </message>
-    <message>
-        <source>Exit through</source>
-        <translation>الخروج عبر</translation>
     </message>
     <message>
         <source>Interval (minute, invalid if less than 30)</source>
@@ -4061,24 +4260,16 @@ Included: %2</source>
         <translation>التوجيه</translation>
     </message>
     <message>
-        <source>Routing Settings</source>
-        <translation>إعدادات التوجيه</translation>
+        <source>Network Settings</source>
+        <translation>إعدادات الشبكة</translation>
     </message>
     <message>
         <source>Routing profiles auto update</source>
         <translation>التحديث التلقائي لملفات تعريف التوجيه</translation>
     </message>
     <message>
-        <source>Selected profile</source>
-        <translation>ملف التعريف المحدد</translation>
-    </message>
-    <message>
         <source>Servers</source>
         <translation>الخوادم</translation>
-    </message>
-    <message>
-        <source>Traffic leaves through the profile you started.</source>
-        <translation>تخرج حركة البيانات عبر ملف التعريف الذي بدأته.</translation>
     </message>
     <message>
         <source>Updates</source>
@@ -4116,8 +4307,8 @@ A domain listed with only one address family is answered NXDOMAIN for the other,
 أي نطاق مُدرَج بعائلة عناوين واحدة فقط يُجاب بـ NXDOMAIN للعائلة الأخرى، حتى لا يمكن تجاوز هذا التخصيص.</translation>
     </message>
     <message>
-        <source>Exit Through</source>
-        <translation>الخروج عبر</translation>
+        <source>Enable WARP</source>
+        <translation>تفعيل WARP</translation>
     </message>
     <message>
         <source>Import Routing Profile</source>
@@ -4128,20 +4319,8 @@ A domain listed with only one address family is answered NXDOMAIN for the other,
         <translation>%1 في الإعدادات المتقدمة</translation>
     </message>
     <message>
-        <source>Handshake</source>
-        <translation>المصافحة</translation>
-    </message>
-    <message>
-        <source>Handshake + Records</source>
-        <translation>المصافحة + السجلات</translation>
-    </message>
-    <message>
         <source>Keys, MASQUE options, registration domains and TLS fragmentation</source>
         <translation>المفاتيح، وخيارات MASQUE، ونطاقات التسجيل، وتجزئة TLS</translation>
-    </message>
-    <message>
-        <source>Records</source>
-        <translation>السجلات</translation>
     </message>
     <message>
         <source>IP Lists</source>
@@ -4158,10 +4337,6 @@ A domain listed with only one address family is answered NXDOMAIN for the other,
 </context>
 <context>
     <name>DialogOtpManager</name>
-    <message>
-        <source>No accounts yet. Import an account or scan a QR code.</source>
-        <translation>لا توجد حسابات بعد. استورد حسابًا أو امسح رمز QR.</translation>
-    </message>
     <message>
         <source>OTP Manager</source>
         <translation>مدير OTP</translation>
@@ -4331,6 +4506,14 @@ A domain listed with only one address family is answered NXDOMAIN for the other,
         <translation>تم تصدير عناصر OTP: %1
 %2</translation>
     </message>
+    <message>
+        <source>No accounts yet. Import an account or scan a QR code.</source>
+        <translation>لا توجد حسابات بعد. استورد حسابًا أو امسح رمز QR.</translation>
+    </message>
+    <message>
+        <source>OTP accounts</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>DialogPresetSettings</name>
@@ -4359,10 +4542,6 @@ A domain listed with only one address family is answered NXDOMAIN for the other,
         <translation>التنفيذ</translation>
     </message>
     <message>
-        <source>TLS fragmentation used by profiles: built-in (sing-box) or custom (Hiddify).</source>
-        <translation>تجزئة TLS المستخدمة في ملفات التعريف: مدمجة (sing-box) أو مخصصة (Hiddify).</translation>
-    </message>
-    <message>
         <source>Size</source>
         <translation>الحجم</translation>
     </message>
@@ -4377,10 +4556,6 @@ A domain listed with only one address family is answered NXDOMAIN for the other,
     <message>
         <source>Custom only: milliseconds between fragment bursts, as min-max (e.g. 2-5).</source>
         <translation>للتجزئة المخصصة فقط: الفاصل بالمللي ثانية بين دفعات الأجزاء، بصيغة الأدنى-الأقصى (مثل 2-5).</translation>
-    </message>
-    <message>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Fragment profiles whose Fragment setting is left on &amp;quot;Keep default&amp;quot;.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;ملفات التعريف التي يُترك فيها إعداد التجزئة على &amp;quot;الإبقاء على الافتراضي&amp;quot;.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>TLS Tricks</source>
@@ -4469,6 +4644,364 @@ A domain listed with only one address family is answered NXDOMAIN for the other,
     <message>
         <source>Not applied to XHTTP, which pools connections itself.</source>
         <translation>لا يُطبَّق على XHTTP، فهو يدير تجمّع اتصالاته بنفسه.</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>افتراضي</translation>
+    </message>
+    <message>
+        <source>How Segment splits: built-in (sing-box) or custom (Hiddify).</source>
+        <translation>طريقة تقسيم «مقطع»: مدمجة (sing-box) أو مخصصة (Hiddify).</translation>
+    </message>
+    <message>
+        <source>Method for profiles left on &quot;Keep default&quot;. Disorder needs a direct connection.</source>
+        <translation>الطريقة لملفات التعريف المتروكة على «الإبقاء على الافتراضي». «خارج الترتيب» يتطلب اتصالًا مباشرًا.</translation>
+    </message>
+</context>
+<context>
+    <name>DialogRuleTester</name>
+    <message numerus="yes">
+        <source>%n endpoint rule(s) were skipped: they need a running profile.</source>
+        <translation>
+            <numerusform>تم تخطّي %n من قواعد نقاط النهاية، لأنها تحتاج إلى ملف تعريف قيد التشغيل.</numerusform>
+            <numerusform>تم تخطّي قاعدة نقطة نهاية واحدة، لأنها تحتاج إلى ملف تعريف قيد التشغيل.</numerusform>
+            <numerusform>تم تخطّي قاعدتي نقطة نهاية، لأنهما تحتاجان إلى ملف تعريف قيد التشغيل.</numerusform>
+            <numerusform>تم تخطّي %n من قواعد نقاط النهاية، لأنها تحتاج إلى ملف تعريف قيد التشغيل.</numerusform>
+            <numerusform>تم تخطّي %n قاعدةً لنقطة نهاية، لأنها تحتاج إلى ملف تعريف قيد التشغيل.</numerusform>
+            <numerusform>تم تخطّي %n قاعدة لنقطة نهاية، لأنها تحتاج إلى ملف تعريف قيد التشغيل.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>1.1.1.1 or 2606:4700::1111</source>
+        <translation>1.1.1.1 أو 2606:4700::1111</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>الإجراء</translation>
+    </message>
+    <message>
+        <source>AdBlock</source>
+        <translation>AdBlock</translation>
+    </message>
+    <message>
+        <source>Addresses: %1</source>
+        <translation>العناوين: %1</translation>
+    </message>
+    <message>
+        <source>Auto (by port)</source>
+        <translation>تلقائي (حسب المنفذ)</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>حظر</translation>
+    </message>
+    <message>
+        <source>Block the rest (OwnBox)</source>
+        <translation>حظر ما تبقّى (OwnBox)</translation>
+    </message>
+    <message>
+        <source>Built with %1</source>
+        <translation>مبني باستخدام %1</translation>
+    </message>
+    <message>
+        <source>Bypass</source>
+        <translation>تجاوز</translation>
+    </message>
+    <message>
+        <source>Bypass to %1</source>
+        <translation>تجاوز إلى %1</translation>
+    </message>
+    <message>
+        <source>Choose from running programs and the ones seen connecting, or browse for a file.</source>
+        <translation>اختر من البرامج قيد التشغيل والبرامج التي تم رصد اتصالها، أو استعرض لاختيار ملف.</translation>
+    </message>
+    <message>
+        <source>Could not build the configuration: %1</source>
+        <translation>تعذّر بناء التكوين: %1</translation>
+    </message>
+    <message>
+        <source>DNS hijack (OwnBox)</source>
+        <translation>اعتراض DNS (OwnBox)</translation>
+    </message>
+    <message>
+        <source>DNS inbound guard (OwnBox)</source>
+        <translation>حماية DNS الوارد (OwnBox)</translation>
+    </message>
+    <message>
+        <source>Destination: %1</source>
+        <translation>الوجهة: %1</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>التفاصيل</translation>
+    </message>
+    <message>
+        <source>Direct</source>
+        <translation>مباشر</translation>
+    </message>
+    <message>
+        <source>Direct (L3 bridge)</source>
+        <translation>مباشر (جسر L3)</translation>
+    </message>
+    <message>
+        <source>Domain</source>
+        <translation>النطاق</translation>
+    </message>
+    <message>
+        <source>Domain resolve (OwnBox)</source>
+        <translation>تحليل النطاق (OwnBox)</translation>
+    </message>
+    <message>
+        <source>Domain: %1</source>
+        <translation>النطاق: %1</translation>
+    </message>
+    <message>
+        <source>Endpoint: %1</source>
+        <translation>نقطة النهاية: %1</translation>
+    </message>
+    <message>
+        <source>Enter a process, a domain or an IP address.</source>
+        <translation>أدخل عملية أو نطاقًا أو عنوان IP.</translation>
+    </message>
+    <message>
+        <source>Error: %1</source>
+        <translation>خطأ: %1</translation>
+    </message>
+    <message>
+        <source>Extra Core goes direct (OwnBox)</source>
+        <translation>النواة الإضافية تذهب مباشرة (OwnBox)</translation>
+    </message>
+    <message>
+        <source>Found %1, domain %2</source>
+        <translation>عُثر على %1، النطاق %2</translation>
+    </message>
+    <message>
+        <source>Found %1, no domain</source>
+        <translation>عُثر على %1، دون نطاق</translation>
+    </message>
+    <message>
+        <source>Found nothing</source>
+        <translation>لم يُعثر على شيء</translation>
+    </message>
+    <message>
+        <source>Handled as DNS</source>
+        <translation>تُعالَج كـ DNS</translation>
+    </message>
+    <message>
+        <source>Handled as DNS by %1</source>
+        <translation>تُعالَج كـ DNS بواسطة %1</translation>
+    </message>
+    <message>
+        <source>Hijack DNS</source>
+        <translation>اعتراض DNS</translation>
+    </message>
+    <message>
+        <source>IP address</source>
+        <translation>عنوان IP</translation>
+    </message>
+    <message>
+        <source>Inbound: %1</source>
+        <translation>الوارد: %1</translation>
+    </message>
+    <message>
+        <source>L3 bridge copy of %1</source>
+        <translation>نسخة جسر L3 من %1</translation>
+    </message>
+    <message>
+        <source>L3 bridge direct (OwnBox)</source>
+        <translation>جسر L3 مباشر (OwnBox)</translation>
+    </message>
+    <message>
+        <source>Matched %1</source>
+        <translation>تمت المطابقة مع %1</translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation>الشبكة</translation>
+    </message>
+    <message>
+        <source>No rule matched: the default outbound applies.</source>
+        <translation>لم تُطابق أي قاعدة: يُطبَّق الصادر الافتراضي.</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>لا شيء</translation>
+    </message>
+    <message>
+        <source>Nothing is running, so the test builds the configuration this routing profile would start with. Outbounds are not dialed, endpoint rules are skipped and domains resolve with the system resolver.</source>
+        <translation>لا يوجد شيء قيد التشغيل، لذلك يبني الاختبار التكوين الذي سيبدأ به ملف تعريف التوجيه هذا. لا تُجرى اتصالات بالصادرات، وتُتخطّى قواعد نقاط النهاية، وتُحلّ النطاقات عبر محلّل النظام.</translation>
+    </message>
+    <message>
+        <source>Pick</source>
+        <translation>اختيار</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>المنفذ</translation>
+    </message>
+    <message>
+        <source>Process</source>
+        <translation>العملية</translation>
+    </message>
+    <message>
+        <source>Raw rule %1</source>
+        <translation>القاعدة الخام %1</translation>
+    </message>
+    <message>
+        <source>Reject</source>
+        <translation>رفض</translation>
+    </message>
+    <message>
+        <source>Rejected</source>
+        <translation>مرفوض</translation>
+    </message>
+    <message>
+        <source>Rejected by %1</source>
+        <translation>مرفوض بواسطة %1</translation>
+    </message>
+    <message>
+        <source>Resolve</source>
+        <translation>تحليل</translation>
+    </message>
+    <message>
+        <source>Resolved to %1</source>
+        <translation>تم التحليل إلى %1</translation>
+    </message>
+    <message>
+        <source>Route</source>
+        <translation>المسار</translation>
+    </message>
+    <message>
+        <source>Route options</source>
+        <translation>خيارات المسار</translation>
+    </message>
+    <message>
+        <source>Route to %1</source>
+        <translation>المسار إلى %1</translation>
+    </message>
+    <message>
+        <source>Routing profile</source>
+        <translation>ملف تعريف التوجيه</translation>
+    </message>
+    <message>
+        <source>Rule</source>
+        <translation>القاعدة</translation>
+    </message>
+    <message>
+        <source>Rule %1</source>
+        <translation>القاعدة %1</translation>
+    </message>
+    <message>
+        <source>Select a routing profile to test.</source>
+        <translation>حدّد ملف تعريف التوجيه للاختبار.</translation>
+    </message>
+    <message>
+        <source>Sniff</source>
+        <translation>كشف البروتوكول</translation>
+    </message>
+    <message>
+        <source>Sniff (OwnBox)</source>
+        <translation>كشف البروتوكول (OwnBox)</translation>
+    </message>
+    <message>
+        <source>Sniffed protocol</source>
+        <translation>البروتوكول المكتشف</translation>
+    </message>
+    <message>
+        <source>System DNS (OwnBox)</source>
+        <translation>DNS النظام (OwnBox)</translation>
+    </message>
+    <message>
+        <source>Test</source>
+        <translation>اختبار</translation>
+    </message>
+    <message>
+        <source>Testing the running configuration, routing profile “%1”.</source>
+        <translation>جارٍ اختبار التكوين قيد التشغيل، ملف تعريف التوجيه “%1”.</translation>
+    </message>
+    <message>
+        <source>Testing the running configuration.</source>
+        <translation>جارٍ اختبار التكوين قيد التشغيل.</translation>
+    </message>
+    <message>
+        <source>Testing the running configuration. It is a custom configuration, so rules are shown as sing-box describes them.</source>
+        <translation>جارٍ اختبار التكوين قيد التشغيل. هذا تكوين مخصص، لذلك تُعرض القواعد كما يصفها sing-box.</translation>
+    </message>
+    <message>
+        <source>Testing…</source>
+        <translation>جارٍ الاختبار…</translation>
+    </message>
+    <message>
+        <source>The connection would be closed: %1</source>
+        <translation>سيُغلق الاتصال: %1</translation>
+    </message>
+    <message>
+        <source>The test failed: %1</source>
+        <translation>تعذّر إجراء الاختبار: %1</translation>
+    </message>
+    <message>
+        <source>Tunnel gate (OwnBox)</source>
+        <translation>بوابة النفق (OwnBox)</translation>
+    </message>
+    <message>
+        <source>Unknown outbound</source>
+        <translation>صادر غير معروف</translation>
+    </message>
+    <message>
+        <source>What a sniff rule finds in the connection&apos;s first packets.</source>
+        <translation>ما تعثر عليه قاعدة كشف البروتوكول في أولى حزم الاتصال.</translation>
+    </message>
+    <message>
+        <source>Xray bridge (OwnBox)</source>
+        <translation>جسر Xray (OwnBox)</translation>
+    </message>
+    <message>
+        <source>a protocol</source>
+        <translation>بروتوكول</translation>
+    </message>
+    <message>
+        <source>chrome.exe or full path</source>
+        <translation>chrome.exe أو المسار الكامل</translation>
+    </message>
+    <message>
+        <source>example.com</source>
+        <translation>example.com</translation>
+    </message>
+    <message>
+        <source>raw rule %1</source>
+        <translation>القاعدة الخام %1</translation>
+    </message>
+    <message>
+        <source>rule %1</source>
+        <translation>القاعدة %1</translation>
+    </message>
+    <message>
+        <source>the core did not answer</source>
+        <translation>لم تستجب النواة</translation>
+    </message>
+    <message>
+        <source>unknown error</source>
+        <translation>خطأ غير معروف</translation>
+    </message>
+    <message>
+        <source>“%1”</source>
+        <translation>“%1”</translation>
+    </message>
+    <message>
+        <source>“%1” is an IP address: enter it under IP address.</source>
+        <translation>“%1” عنوان IP: أدخله ضمن عنوان IP.</translation>
+    </message>
+    <message>
+        <source>“%1” is not a valid domain.</source>
+        <translation>“%1” ليس نطاقًا صالحًا.</translation>
+    </message>
+    <message>
+        <source>“%1” is not an IP address.</source>
+        <translation>“%1” ليس عنوان IP.</translation>
+    </message>
+    <message>
+        <source>Route Lookup</source>
+        <translation>البحث عن المسار</translation>
     </message>
 </context>
 <context>
@@ -4870,6 +5403,14 @@ Close without saving?</source>
         <translation>إعادة التوجيه التلقائي</translation>
     </message>
     <message>
+        <source>Bind core traffic to the default interface, ignoring other VPNs&apos; routes.</source>
+        <translation>ربط حركة مرور النواة بالواجهة الافتراضية مع تجاهل مسارات شبكات VPN الأخرى.</translation>
+    </message>
+    <message>
+        <source>Force auto detect interface</source>
+        <translation>فرض الكشف التلقائي عن الواجهة</translation>
+    </message>
+    <message>
         <source>Forward bypassed UDP and ICMP straight out, keeping NAT intact for games.</source>
         <translation>تُوجَّه حزم UDP و ICMP المتجاوزة مباشرةً إلى الخارج، مع الحفاظ على NAT سليمًا للألعاب.</translation>
     </message>
@@ -4984,6 +5525,22 @@ Close without saving?</source>
         <source>Submitting...</source>
         <translation>جارٍ الإرسال...</translation>
     </message>
+    <message>
+        <source>Get a new code</source>
+        <translation>الحصول على رمز جديد</translation>
+    </message>
+    <message>
+        <source>Sign in at the address below. This window closes once the server accepts it.</source>
+        <translation>سجّل الدخول على العنوان أدناه. تُغلق هذه النافذة بمجرد أن يقبله الخادم.</translation>
+    </message>
+    <message>
+        <source>The sign-in code expired.</source>
+        <translation>انتهت صلاحية رمز تسجيل الدخول.</translation>
+    </message>
+    <message>
+        <source>Code: %1</source>
+        <translation>الرمز: %1</translation>
+    </message>
 </context>
 <context>
     <name>DialogWarpFinder</name>
@@ -5085,10 +5642,6 @@ Close without saving?</source>
 <context>
     <name>DnsServerListEdit</name>
     <message>
-        <source>Drag to reorder</source>
-        <translation>اسحب لإعادة الترتيب</translation>
-    </message>
-    <message>
         <source>Remove</source>
         <translation>إزالة</translation>
     </message>
@@ -5119,6 +5672,18 @@ Close without saving?</source>
     <message>
         <source>Add at least one server.</source>
         <translation>أضف خادمًا واحدًا على الأقل.</translation>
+    </message>
+    <message>
+        <source>Edit as text</source>
+        <translation>تعديل كنص</translation>
+    </message>
+    <message>
+        <source>One server per line</source>
+        <translation>خادم واحد في كل سطر</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>تم</translation>
     </message>
 </context>
 <context>
@@ -5416,8 +5981,16 @@ Close without saving?</source>
         <translation>حيل TLS</translation>
     </message>
     <message>
-        <source>Wait between handshake fragments when the round trip cannot be measured, e.g. on Windows without administrator rights.</source>
-        <translation>الانتظار بين أجزاء المصافحة عندما يتعذّر قياس زمن الذهاب والإياب، مثل Windows دون صلاحيات المسؤول.</translation>
+        <source>Wait between segments when the round trip cannot be measured.</source>
+        <translation>الانتظار بين المقاطع عندما يتعذّر قياس زمن الذهاب والإياب.</translation>
+    </message>
+    <message>
+        <source>A local address, or a prefix to use a random address from it for each connection.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TCP Fast Open is ignored while TLS fragment is Disorder.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -5482,8 +6055,8 @@ Close without saving?</source>
         <translation>أوقف تفضيل ملف التعريف هذا، ودع المحدِّد يختار بناءً على القياسات مجددًا.</translation>
     </message>
     <message>
-        <source>Advanced ▾</source>
-        <translation>متقدم ▾</translation>
+        <source>Advanced</source>
+        <translation>متقدم</translation>
     </message>
     <message>
         <source>Show or hide the advanced settings.</source>
@@ -5496,6 +6069,14 @@ Close without saving?</source>
     <message>
         <source>Only countries</source>
         <translation>الدول فقط</translation>
+    </message>
+    <message>
+        <source>Only reaching</source>
+        <translation>فقط ما يصل إلى</translation>
+    </message>
+    <message>
+        <source>Judged by the last service check; unchecked profiles are skipped.</source>
+        <translation>حسب آخر فحص للخدمات؛ تُتخطى ملفات التعريف غير المفحوصة.</translation>
     </message>
     <message>
         <source>Profiles from every checked group are pooled.</source>
@@ -5628,10 +6209,6 @@ Close without saving?</source>
     <message>
         <source>Per connection</source>
         <translation>لكل اتصال</translation>
-    </message>
-    <message>
-        <source>Advanced ▴</source>
-        <translation>متقدم ▴</translation>
     </message>
     <message>
         <source>Name cannot be empty.</source>
@@ -5891,6 +6468,10 @@ Close without saving?</source>
         <translation>تم الاتصال</translation>
     </message>
     <message>
+        <source>Stalls</source>
+        <translation>يتجمّد</translation>
+    </message>
+    <message>
         <source>%1 ms</source>
         <translation>%1 ms</translation>
     </message>
@@ -5917,6 +6498,10 @@ Close without saving?</source>
     <message>
         <source>Works through every hop above it.</source>
         <translation>يعمل عبر كل القفزات التي فوقها.</translation>
+    </message>
+    <message>
+        <source>Passes the test, but freezes once data flows.</source>
+        <translation>يجتاز الاختبار، لكنه يتجمّد عند تدفق البيانات.</translation>
     </message>
     <message>
         <source>Not reached</source>
@@ -5967,6 +6552,10 @@ Close without saving?</source>
         <translation>تعمل كل القفزات، لكن وكيل الوجهة التابع للمجموعة غير متاح.</translation>
     </message>
     <message>
+        <source>Every hop works, but the group&apos;s landing proxy stalls.</source>
+        <translation>تعمل كل القفزات، لكن وكيل الوجهة التابع للمجموعة يتجمّد.</translation>
+    </message>
+    <message>
         <source>Every hop works through the ones above it.</source>
         <translation>تعمل كل القفزات عبر القفزات التي فوقها.</translation>
     </message>
@@ -5985,6 +6574,22 @@ Close without saving?</source>
     <message>
         <source>Another test is running; try again when it finishes.</source>
         <translation>اختبار آخر قيد التشغيل؛ أعد المحاولة بعد انتهائه.</translation>
+    </message>
+    <message>
+        <source>A chain cannot be a hop of another chain.</source>
+        <translation>لا يمكن أن تكون السلسلة قفزةً في سلسلة أخرى.</translation>
+    </message>
+    <message>
+        <source>An auto selector cannot be used as a hop; it is not a fixed server.</source>
+        <translation>لا يمكن استخدام المحدِّد التلقائي كقفزة؛ فهو ليس خادمًا ثابتًا.</translation>
+    </message>
+    <message>
+        <source>A Direct profile can only be the final hop; move it to the top of the list.</source>
+        <translation>لا يمكن أن يكون ملف التعريف المباشر إلا القفزة الأخيرة؛ انقله إلى أعلى القائمة.</translation>
+    </message>
+    <message>
+        <source>Hop %1 uses TLS fragment Disorder, which works only on the top hop.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -6229,6 +6834,38 @@ Close without saving?</source>
         <source>Password</source>
         <translation>كلمة المرور</translation>
     </message>
+    <message>
+        <source>Connection Rotation Interval</source>
+        <translation>الفاصل الزمني لتدوير الاتصال</translation>
+    </message>
+    <message>
+        <source>Open a fresh connection for new streams after this long, such as 10m.</source>
+        <translation>يفتح اتصالًا جديدًا للتدفقات الجديدة بعد هذه المدة، مثل 10m.</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation type="unfinished">متقدم</translation>
+    </message>
+    <message>
+        <source>HTTP Version</source>
+        <translation type="unfinished">إصدار HTTP</translation>
+    </message>
+    <message>
+        <source>Auto uses HTTP/2 over TLS and HTTP/1.1 otherwise.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation type="unfinished">تلقائي</translation>
+    </message>
+    <message>
+        <source>Fail instead of falling back to a lower HTTP version.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disable version fallback</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>EditHysteria</name>
@@ -6385,6 +7022,276 @@ Close without saving?</source>
     </message>
 </context>
 <context>
+    <name>EditIKEv2</name>
+    <message>
+        <source>How IKE and ESP packets reach the server.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Transport</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Identity the server must present. Empty: its certificate must match the address.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remote ID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Identity sent to the server. Empty: derived from the credentials.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Local ID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CA certificate in PEM that signs the server certificate. Empty: the system store.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CA Certificate</source>
+        <translation type="unfinished">شهادة CA</translation>
+    </message>
+    <message>
+        <source>Not set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Block traffic outside the subnets the VPN server advertises.</source>
+        <translation type="unfinished">حظر حركة البيانات خارج الشبكات الفرعية التي يعلنها خادم VPN.</translation>
+    </message>
+    <message>
+        <source>Only route advertised network</source>
+        <translation type="unfinished">توجيه الشبكة المعلنة فقط</translation>
+    </message>
+    <message>
+        <source>How DNS uses the resolvers the VPN server pushes.</source>
+        <translation type="unfinished">كيفية استخدام DNS للمحلِّلات التي يرسلها خادم VPN.</translation>
+    </message>
+    <message>
+        <source>Tunnel DNS</source>
+        <translation type="unfinished">DNS النفق</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation type="unfinished">متقدم</translation>
+    </message>
+    <message>
+        <source>Authentication</source>
+        <translation type="unfinished">المصادقة</translation>
+    </message>
+    <message>
+        <source>Method</source>
+        <translation type="unfinished">الطريقة</translation>
+    </message>
+    <message>
+        <source>Pre-shared Key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Username</source>
+        <translation type="unfinished">اسم المستخدم</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation type="unfinished">كلمة المرور</translation>
+    </message>
+    <message>
+        <source>EAP identity. Empty: taken from the client certificate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>EAP Identity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name the inner TLS certificate must match. Empty: the remote ID or address.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Server Name</source>
+        <translation type="unfinished">اسم الخادم</translation>
+    </message>
+    <message>
+        <source>Client certificate chain in PEM.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Client Certificate</source>
+        <translation type="unfinished">شهادة العميل</translation>
+    </message>
+    <message>
+        <source>Unencrypted client private key in PEM.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Client Key</source>
+        <translation type="unfinished">مفتاح العميل</translation>
+    </message>
+    <message>
+        <source>CA certificate in PEM for the inner TLS. Empty: the CA certificate above.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>EAP CA Certificate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>UDP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>UDP encapsulation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TCP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pre-shared key</source>
+        <translation type="unfinished">المفتاح المشترك مسبقًا</translation>
+    </message>
+    <message>
+        <source>Username and password (EAP-MSCHAPv2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Certificate</source>
+        <translation type="unfinished">الشهادة</translation>
+    </message>
+    <message>
+        <source>EAP-TLS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Prefer</source>
+        <translation type="unfinished">تفضيل</translation>
+    </message>
+    <message>
+        <source>Strict</source>
+        <translation type="unfinished">صارم</translation>
+    </message>
+    <message>
+        <source>Advanced: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EditIKEv2Advanced</name>
+    <message>
+        <source>IKEv2 Advanced</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connection</source>
+        <translation type="unfinished">الاتصال</translation>
+    </message>
+    <message>
+        <source>UDP port used once NAT is detected. Empty: 4500.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>NAT Traversal Port</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Retry over TCP when the UDP handshake fails.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TCP fallback</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TCP port for the fallback. Empty: 4500.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TCP Fallback Port</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tunnel MTU. Empty: the largest that fits a 1500-byte path.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>MTU</source>
+        <translation type="unfinished">MTU</translation>
+    </message>
+    <message>
+        <source>Idle time before the server is probed. Empty: 2m.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DPD Interval</source>
+        <translation type="unfinished">فاصل DPD</translation>
+    </message>
+    <message>
+        <source>Proposals</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>IKE proposals in strongSwan format, one per line. Empty: secure defaults.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>IKE Proposals</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ESP proposals in strongSwan format, one per line. Empty: secure defaults.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ESP Proposals</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adds ML-KEM to the IKE key exchange; cannot be combined with IKE proposals.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Post-quantum</source>
+        <translation type="unfinished">ما بعد الكم</translation>
+    </message>
+    <message>
+        <source>Maximum lifetime of the IKE SA. Empty: 4h.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>IKE Lifetime</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Maximum lifetime of a Child SA. Empty: 2h.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Child Lifetime</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preferred</source>
+        <translation type="unfinished">مفضّل</translation>
+    </message>
+    <message>
+        <source>Required</source>
+        <translation type="unfinished">مطلوب</translation>
+    </message>
+</context>
+<context>
     <name>EditMasque</name>
     <message>
         <source>Base64 DER of the enrolled ECDSA P-256 key.</source>
@@ -6457,6 +7364,113 @@ Close without saving?</source>
     <message>
         <source>Search for a WARP endpoint that works on this network.</source>
         <translation>ابحث عن نقطة نهاية WARP تعمل على هذه الشبكة.</translation>
+    </message>
+    <message>
+        <source>Works only with HTTP/3.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EditMasqueClient</name>
+    <message>
+        <source>Connection Rotation Interval</source>
+        <translation>الفاصل الزمني لتدوير الاتصال</translation>
+    </message>
+    <message>
+        <source>Open a fresh connection for new streams after this long, such as 10m.</source>
+        <translation>يفتح اتصالًا جديدًا للتدفقات الجديدة بعد هذه المدة، مثل 10m.</translation>
+    </message>
+    <message>
+        <source>Username</source>
+        <translation type="unfinished">اسم المستخدم</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation type="unfinished">كلمة المرور</translation>
+    </message>
+    <message>
+        <source>Path</source>
+        <translation type="unfinished">المسار</translation>
+    </message>
+    <message>
+        <source>URI template of the server&apos;s IP proxying resource.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HTTP Version</source>
+        <translation type="unfinished">إصدار HTTP</translation>
+    </message>
+    <message>
+        <source>Auto is HTTP/3 with fallback to HTTP/2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation type="unfinished">تلقائي</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation type="unfinished">متقدم</translation>
+    </message>
+    <message>
+        <source>Fail instead of falling back to a lower HTTP version.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disable version fallback</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HTTP/2 CONNECT Mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plain sends a classic CONNECT for servers without Extended CONNECT.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Extended</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn off for servers that send raw IP packets in capsules.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Include context ID in capsules</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Protocol</source>
+        <translation type="unfinished">البروتوكول</translation>
+    </message>
+    <message>
+        <source>Upgrade token sent to the server.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Local Address</source>
+        <translation type="unfinished">العنوان المحلي</translation>
+    </message>
+    <message>
+        <source>Static tunnel addresses, comma-separated.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>assigned by the server</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Extra Headers</source>
+        <translation type="unfinished">الرؤوس الإضافية</translation>
+    </message>
+    <message>
+        <source>Extra request headers as Name=&quot;value&quot; pairs.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -6683,6 +7697,117 @@ Close without saving?</source>
         <source>Default</source>
         <translation>افتراضي</translation>
     </message>
+    <message>
+        <source>Stream Receive Window</source>
+        <translation>نافذة استقبال التدفق</translation>
+    </message>
+    <message>
+        <source>Connection Receive Window</source>
+        <translation>نافذة استقبال الاتصال</translation>
+    </message>
+    <message>
+        <source>Connection Rotation Interval</source>
+        <translation>الفاصل الزمني لتدوير الاتصال</translation>
+    </message>
+    <message>
+        <source>Flow-control window per stream, such as 8m. Empty: default.</source>
+        <translation>نافذة التحكم في التدفق لكل تدفق، مثل 8m. فارغ: الافتراضي.</translation>
+    </message>
+    <message>
+        <source>Flow-control window per connection, such as 16m. Empty: default.</source>
+        <translation>نافذة التحكم في التدفق لكل اتصال، مثل 16m. فارغ: الافتراضي.</translation>
+    </message>
+    <message>
+        <source>Open a fresh connection for new streams after this long, such as 10m.</source>
+        <translation>يفتح اتصالًا جديدًا للتدفقات الجديدة بعد هذه المدة، مثل 10m.</translation>
+    </message>
+</context>
+<context>
+    <name>EditNetBird</name>
+    <message>
+        <source>Management URL</source>
+        <translation>عنوان URL للإدارة</translation>
+    </message>
+    <message>
+        <source>Setup key</source>
+        <translation>مفتاح الإعداد</translation>
+    </message>
+    <message>
+        <source>Empty: sign in through the browser.</source>
+        <translation>فارغ: تسجيل الدخول عبر المتصفح.</translation>
+    </message>
+    <message>
+        <source>Hostname</source>
+        <translation>اسم المضيف</translation>
+    </message>
+    <message>
+        <source>Exit node</source>
+        <translation>عقدة الخروج</translation>
+    </message>
+    <message>
+        <source>Network ID, or a peer&apos;s name or address. Empty: the one the server applies.</source>
+        <translation>معرّف الشبكة، أو اسم نظير أو عنوانه. فارغ: ما يطبّقه الخادم.</translation>
+    </message>
+    <message>
+        <source>Tunnel DNS</source>
+        <translation>DNS النفق</translation>
+    </message>
+    <message>
+        <source>How DNS uses the resolvers the management server pushes.</source>
+        <translation>كيفية استخدام DNS للمحلّلات التي يرسلها خادم الإدارة.</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>متقدم</translation>
+    </message>
+    <message>
+        <source>Pre-shared key</source>
+        <translation>المفتاح المشترك مسبقًا</translation>
+    </message>
+    <message>
+        <source>Must be the same on every peer.</source>
+        <translation>يجب أن يكون نفسه على كل نظير.</translation>
+    </message>
+    <message>
+        <source>Post-quantum</source>
+        <translation>ما بعد الكم</translation>
+    </message>
+    <message>
+        <source>Preferred also connects to peers without it.</source>
+        <translation>«مفضّل» يتصل أيضًا بالنظراء الذين لا يدعمونه.</translation>
+    </message>
+    <message>
+        <source>Extra DNS labels</source>
+        <translation>تسميات DNS إضافية</translation>
+    </message>
+    <message>
+        <source>More DNS names for this device, comma-separated.</source>
+        <translation>أسماء DNS أخرى لهذا الجهاز، مفصولة بفواصل.</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>لا شيء</translation>
+    </message>
+    <message>
+        <source>Prefer</source>
+        <translation>تفضيل</translation>
+    </message>
+    <message>
+        <source>Strict</source>
+        <translation>صارم</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>إيقاف</translation>
+    </message>
+    <message>
+        <source>Preferred</source>
+        <translation>مفضّل</translation>
+    </message>
+    <message>
+        <source>Required</source>
+        <translation>مطلوب</translation>
+    </message>
 </context>
 <context>
     <name>EditOpenConnect</name>
@@ -6821,10 +7946,6 @@ Close without saving?</source>
     <message>
         <source>%1 is replaced at connect time</source>
         <translation>يُستبدل %1 عند الاتصال</translation>
-    </message>
-    <message>
-        <source>Already set</source>
-        <translation>مضبوط بالفعل</translation>
     </message>
     <message>
         <source>This protocol does not accept the reported OS &quot;%1&quot; set under Advanced.</source>
@@ -7493,10 +8614,6 @@ Close without saving?</source>
         <translation>مفتاح تغليف قناة التحكم</translation>
     </message>
     <message>
-        <source>Already set</source>
-        <translation>مضبوط بالفعل</translation>
-    </message>
-    <message>
         <source>Control Channel Wrap Type</source>
         <translation>نوع تغليف قناة التحكم</translation>
     </message>
@@ -7566,6 +8683,168 @@ Close without saving?</source>
     <message>
         <source>Choose file</source>
         <translation>اختيار ملف</translation>
+    </message>
+</context>
+<context>
+    <name>EditSSTP</name>
+    <message>
+        <source>Host header of the SSTP request. Empty: the TLS server name or address.</source>
+        <translation>ترويسة Host لطلب SSTP. فارغ: اسم خادم TLS أو العنوان.</translation>
+    </message>
+    <message>
+        <source>Host</source>
+        <translation type="unfinished">المضيف</translation>
+    </message>
+    <message>
+        <source>Block traffic outside the subnets the VPN server advertises.</source>
+        <translation type="unfinished">حظر حركة البيانات خارج الشبكات الفرعية التي يعلنها خادم VPN.</translation>
+    </message>
+    <message>
+        <source>Only route advertised network</source>
+        <translation type="unfinished">توجيه الشبكة المعلنة فقط</translation>
+    </message>
+    <message>
+        <source>How DNS uses the resolvers the VPN server pushes.</source>
+        <translation type="unfinished">كيفية استخدام DNS للمحلِّلات التي يرسلها خادم VPN.</translation>
+    </message>
+    <message>
+        <source>Tunnel DNS</source>
+        <translation type="unfinished">DNS النفق</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation type="unfinished">متقدم</translation>
+    </message>
+    <message>
+        <source>Authentication</source>
+        <translation type="unfinished">المصادقة</translation>
+    </message>
+    <message>
+        <source>Username</source>
+        <translation type="unfinished">اسم المستخدم</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation type="unfinished">كلمة المرور</translation>
+    </message>
+    <message>
+        <source>Client certificate chain in PEM, for EAP-TLS.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Client Certificate</source>
+        <translation type="unfinished">شهادة العميل</translation>
+    </message>
+    <message>
+        <source>Not set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unencrypted client private key in PEM.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Client Key</source>
+        <translation type="unfinished">مفتاح العميل</translation>
+    </message>
+    <message>
+        <source>EAP identity. Empty: the username, else taken from the client certificate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>EAP Identity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Prefer</source>
+        <translation type="unfinished">تفضيل</translation>
+    </message>
+    <message>
+        <source>Strict</source>
+        <translation type="unfinished">صارم</translation>
+    </message>
+    <message>
+        <source>Advanced: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EditSSTPAdvanced</name>
+    <message>
+        <source>SSTP Advanced</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connection</source>
+        <translation type="unfinished">الاتصال</translation>
+    </message>
+    <message>
+        <source>Tunnel MTU. Empty: 1500.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>MTU</source>
+        <translation type="unfinished">MTU</translation>
+    </message>
+    <message>
+        <source>Also encrypt packets with MPPE inside TLS, for servers that require it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>MPPE encryption</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sign-in Methods</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None checked: every method the credentials allow.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Used by PEAP and EAP-TLS. Until one of these or a client certificate is set, the TLS settings apply.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inner TLS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name the inner TLS certificate must match. Empty: the TLS server name or address.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Server Name</source>
+        <translation type="unfinished">اسم الخادم</translation>
+    </message>
+    <message>
+        <source>CA certificate in PEM for the inner TLS. Empty: the system store.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CA Certificate</source>
+        <translation type="unfinished">شهادة CA</translation>
+    </message>
+    <message>
+        <source>Not set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Skip the inner TLS certificate and hostname checks (unsafe).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Allow insecure</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Already set</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -7689,6 +8968,81 @@ Close without saving?</source>
     </message>
 </context>
 <context>
+    <name>EditSudoku</name>
+    <message>
+        <source>Private Key</source>
+        <translation>المفتاح الخاص</translation>
+    </message>
+    <message>
+        <source>Server Public Key</source>
+        <translation>المفتاح العام للخادم</translation>
+    </message>
+    <message>
+        <source>With the HTTP mask, UDP goes inside it and QUIC means HTTP/3.</source>
+        <translation>مع قناع HTTP يمر UDP بداخله، ويعني QUIC استخدام HTTP/3.</translation>
+    </message>
+    <message>
+        <source>UDP Mode</source>
+        <translation>وضع UDP</translation>
+    </message>
+    <message>
+        <source>UDP over QUIC</source>
+        <translation>UDP عبر QUIC</translation>
+    </message>
+    <message>
+        <source>Everything over TCP</source>
+        <translation>كل شيء عبر TCP</translation>
+    </message>
+    <message>
+        <source>Everything over QUIC</source>
+        <translation>كل شيء عبر QUIC</translation>
+    </message>
+    <message>
+        <source>Carries the traffic in HTTP requests; the server must have it enabled.</source>
+        <translation>ينقل حركة البيانات داخل طلبات HTTP؛ يجب أن يكون مفعّلًا على الخادم.</translation>
+    </message>
+    <message>
+        <source>HTTP mask</source>
+        <translation>قناع HTTP</translation>
+    </message>
+    <message>
+        <source>Host header, and the TLS name if SNI is unset. Empty: the server.</source>
+        <translation>ترويسة Host، واسم TLS إن لم يُحدَّد SNI. فارغ: الخادم.</translation>
+    </message>
+    <message>
+        <source>HTTP Mask Host</source>
+        <translation>مضيف قناع HTTP</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>متقدم</translation>
+    </message>
+    <message>
+        <source>TCP connections that share the traffic. Empty: 2.</source>
+        <translation>عدد اتصالات TCP التي تتقاسم حركة البيانات. فارغ: 2.</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>الاتصالات</translation>
+    </message>
+    <message>
+        <source>Padding added to the traffic, from 0 to 1; at most 0.2 is recommended.</source>
+        <translation>الحشو المضاف إلى حركة البيانات، من 0 إلى 1؛ يُنصح بألا يتجاوز 0.2.</translation>
+    </message>
+    <message>
+        <source>Padding Rate</source>
+        <translation>معدل الحشو</translation>
+    </message>
+    <message>
+        <source>How the encrypted bytes look on the wire; the server accepts both.</source>
+        <translation>شكل البايتات المشفّرة على الشبكة؛ يقبل الخادم النوعين.</translation>
+    </message>
+    <message>
+        <source>Table Type</source>
+        <translation>نوع الجدول</translation>
+    </message>
+</context>
+<context>
     <name>EditTailScale</name>
     <message>
         <source>Auth key</source>
@@ -7737,6 +9091,34 @@ Close without saving?</source>
     <message>
         <source>Global DNS</source>
         <translation>DNS شامل</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>متقدم</translation>
+    </message>
+    <message>
+        <source>ID of the relay region to use. Empty: the nearest one.</source>
+        <translation>معرّف منطقة الترحيل المستخدمة. فارغ: الأقرب.</translation>
+    </message>
+    <message>
+        <source>DERP region</source>
+        <translation>منطقة DERP</translation>
+    </message>
+    <message>
+        <source>Your own relay servers as host or host:port, comma-separated.</source>
+        <translation>خوادم الترحيل الخاصة بك بصيغة host أو host:port، مفصولة بفواصل.</translation>
+    </message>
+    <message>
+        <source>DERP servers</source>
+        <translation>خوادم DERP</translation>
+    </message>
+    <message>
+        <source>Never relay through the servers the control server lists.</source>
+        <translation>عدم الترحيل عبر الخوادم التي يدرجها خادم التحكم.</translation>
+    </message>
+    <message>
+        <source>Ignore the control server&apos;s DERP servers</source>
+        <translation>تجاهل خوادم DERP الخاصة بخادم التحكم</translation>
     </message>
 </context>
 <context>
@@ -8196,6 +9578,59 @@ Close without saving?</source>
     </message>
 </context>
 <context>
+    <name>EndpointRulePanel</name>
+    <message>
+        <source>The Endpoints tab adds and removes this rule. Here you can only move it, to choose which rules run before it.</source>
+        <translation>تتولى علامة تبويب نقاط النهاية إضافة هذه القاعدة وإزالتها. هنا يمكنك نقلها فقط، لاختيار القواعد التي تُنفَّذ قبلها.</translation>
+    </message>
+    <message>
+        <source>Then</source>
+        <translation>الإجراء</translation>
+    </message>
+    <message>
+        <source>Open the Endpoints tab</source>
+        <translation>فتح علامة تبويب نقاط النهاية</translation>
+    </message>
+    <message>
+        <source>%1 endpoint, from the Endpoints tab</source>
+        <translation>نقطة النهاية %1، من علامة تبويب نقاط النهاية</translation>
+    </message>
+    <message>
+        <source>Traffic to the networks this endpoint advertises goes into its tunnel.</source>
+        <translation>تذهب حركة البيانات إلى الشبكات التي تعلنها نقطة النهاية هذه عبر نفقها.</translation>
+    </message>
+    <message>
+        <source>An inner hop of %1.</source>
+        <translation>قفزة داخلية من %1.</translation>
+    </message>
+</context>
+<context>
+    <name>Engine::ConnectionManager</name>
+    <message>
+        <source>A background OwnBox (PID %1) owns Tun on this computer; stop it or use thronectl.</source>
+        <translation>يتحكم OwnBox آخر يعمل في الخلفية (PID %1) في Tun على هذا الحاسوب؛ أوقفه أو استخدم thronectl.</translation>
+    </message>
+</context>
+<context>
+    <name>Engine::CoreSupervisor</name>
+    <message>
+        <source>Core unavailable</source>
+        <translation>النواة غير متاحة</translation>
+    </message>
+    <message>
+        <source>The core did not connect within %1 s, restarting it.</source>
+        <translation>لم تتصل النواة خلال %1 ث، جارٍ إعادة تشغيلها.</translation>
+    </message>
+    <message>
+        <source>OwnBox could not open the local channel the core connects to (%1), so no profile can start.</source>
+        <translation>تعذّر على OwnBox فتح القناة المحلية التي تتصل بها النواة (%1)، لذلك لا يمكن بدء أي ملف تعريف.</translation>
+    </message>
+    <message>
+        <source>The core keeps exiting, so it is no longer restarted. Use Restart core to try again.</source>
+        <translation>تستمر النواة في الخروج، لذلك لن تُعاد تشغيلها بعد الآن. استخدم «إعادة تشغيل النواة» للمحاولة مجددًا.</translation>
+    </message>
+</context>
+<context>
     <name>GlobalHotkeys</name>
     <message>
         <source>This key can&apos;t be used in a global hotkey.</source>
@@ -8264,14 +9699,6 @@ Close without saving?</source>
         <source>This group was deleted while you were editing it.</source>
         <translation>تم حذف هذه المجموعة أثناء تعديلها.</translation>
     </message>
-    <message>
-        <source>Confirmation</source>
-        <translation>تأكيد</translation>
-    </message>
-    <message>
-        <source>Remove %1?</source>
-        <translation>هل تريد إزالة %1؟</translation>
-    </message>
 </context>
 <context>
     <name>GuiStartup</name>
@@ -8282,6 +9709,25 @@ Close without saving?</source>
     <message>
         <source>OwnBox is running in the background</source>
         <translation>OwnBox يعمل في الخلفية</translation>
+    </message>
+</context>
+<context>
+    <name>HandshakePicker</name>
+    <message>
+        <source>Proxy handshake through</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select a profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select the profile that carries the handshake.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only the handshake goes through that profile; the traffic goes straight to the server.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -8575,8 +10021,8 @@ Close without saving?</source>
         <translation>إيقاف</translation>
     </message>
     <message>
-        <source>Routing Settings</source>
-        <translation>إعدادات التوجيه</translation>
+        <source>Network Settings</source>
+        <translation>إعدادات الشبكة</translation>
     </message>
     <message>
         <source>Paste from clipboard</source>
@@ -8727,8 +10173,8 @@ Close without saving?</source>
         <translation>الانتقال إلى ملف التعريف قيد التشغيل</translation>
     </message>
     <message>
-        <source>All groups</source>
-        <translation>كل المجموعات</translation>
+        <source>Right-click for all groups</source>
+        <translation>انقر بالزر الأيمن لعرض كل المجموعات</translation>
     </message>
     <message>
         <source>Filter groups</source>
@@ -8849,10 +10295,6 @@ Close without saving?</source>
     <message>
         <source>Failed to close connections: %1</source>
         <translation>تعذّر إغلاق الاتصالات: %1</translation>
-    </message>
-    <message>
-        <source>IPC error</source>
-        <translation>خطأ IPC</translation>
     </message>
     <message>
         <source>Collapse all</source>
@@ -9251,6 +10693,10 @@ Close without saving?</source>
         <translation>إعادة التشغيل بصفة المسؤول</translation>
     </message>
     <message>
+        <source>Start core again</source>
+        <translation>تشغيل النواة مرة أخرى</translation>
+    </message>
+    <message>
         <source>Retry</source>
         <translation>إعادة المحاولة</translation>
     </message>
@@ -9333,10 +10779,6 @@ Close without saving?</source>
     <message>
         <source>Failed to start profile %1</source>
         <translation>تعذّر بدء ملف التعريف %1</translation>
-    </message>
-    <message>
-        <source>Stop return error</source>
-        <translation>خطأ إرجاع الإيقاف</translation>
     </message>
     <message>
         <source>Stopping profile %1</source>
@@ -9490,12 +10932,12 @@ Close without saving?</source>
         <translation>هل تريد تحديث جميع الاشتراكات؟</translation>
     </message>
     <message>
-        <source>Block ads</source>
-        <translation>حظر الإعلانات</translation>
+        <source>Enable ad blocker</source>
+        <translation>تفعيل مانع الإعلانات</translation>
     </message>
     <message>
-        <source>Toggle WARP</source>
-        <translation>تفعيل WARP أو تعطيله</translation>
+        <source>Enable WARP</source>
+        <translation>تفعيل WARP</translation>
     </message>
     <message>
         <source> Test result(s) copied to clipboard!</source>
@@ -9674,6 +11116,10 @@ Close without saving?</source>
         <translation>غير متاح</translation>
     </message>
     <message>
+        <source>Stalls</source>
+        <translation>يتجمّد</translation>
+    </message>
+    <message>
         <source>Failed to stop tests</source>
         <translation>تعذّر إيقاف الاختبارات</translation>
     </message>
@@ -9714,10 +11160,6 @@ Close without saving?</source>
         <translation>انتهى اختبار عنوان IP الخارجي!</translation>
     </message>
     <message>
-        <source>Failed to build batch test config: </source>
-        <translation>تعذّر إنشاء تكوين اختبار الدفعة: </translation>
-    </message>
-    <message>
         <source>Speed test finished!</source>
         <translation>انتهى اختبار السرعة!</translation>
     </message>
@@ -9734,8 +11176,8 @@ Close without saving?</source>
         <translation>تفعيل النافذة الرئيسية</translation>
     </message>
     <message>
-        <source>Open Routing Settings</source>
-        <translation>فتح إعدادات التوجيه</translation>
+        <source>Open Network Settings</source>
+        <translation>فتح إعدادات الشبكة</translation>
     </message>
     <message>
         <source>Proxy mode</source>
@@ -9816,10 +11258,10 @@ Grant them once with a Windows confirmation; OwnBox itself keeps running as a st
     <message>
         <source>The core did not get administrator rights, although they were granted. The log shows why.
 
-Restart OwnBox as administrator to use Tun mode and the kill switch.</source>
+Start the core again, or restart OwnBox as administrator to use Tun mode and the kill switch.</source>
         <translation>لم تحصل النواة على صلاحيات المسؤول، رغم منحها. يوضّح السجل السبب.
 
-أعد تشغيل OwnBox بصلاحيات المسؤول لاستخدام وضع Tun ومفتاح الإيقاف الطارئ.</translation>
+شغّل النواة مرة أخرى، أو أعد تشغيل OwnBox بصلاحيات المسؤول لاستخدام وضع Tun ومفتاح الإيقاف الطارئ.</translation>
     </message>
     <message>
         <source>OwnBox can restart as administrator instead.</source>
@@ -9853,16 +11295,16 @@ Restart OwnBox as administrator to use Tun mode and the kill switch.</source>
         <translation>نافذة الإعدادات مفتوحة؛ أغلقها وحاول مرة أخرى.</translation>
     </message>
     <message>
-        <source>Routing Settings is open; close it and try again.</source>
-        <translation>إعدادات التوجيه مفتوحة؛ أغلقها وحاول مرة أخرى.</translation>
+        <source>Network Settings is open; close it and try again.</source>
+        <translation>إعدادات الشبكة مفتوحة؛ أغلقها وحاول مرة أخرى.</translation>
     </message>
     <message>
         <source>One of the profiles to delete is open in an editor. Close it first.</source>
         <translation>أحد ملفات التعريف المراد حذفها مفتوح في المحرر. أغلقه أولًا.</translation>
     </message>
     <message>
-        <source>WARP has no config yet: click Generate WARP config in Routing Settings &gt; Exit.</source>
-        <translation>لا يوجد تكوين لـ WARP بعد: انقر «إنشاء تكوين WARP» في إعدادات التوجيه &gt; الخروج.</translation>
+        <source>WARP has no config yet: click Generate WARP config in Network Settings &gt; WARP.</source>
+        <translation>لا يوجد تكوين لـ WARP بعد: انقر «إنشاء تكوين WARP» في إعدادات الشبكة &gt; WARP.</translation>
     </message>
     <message>
         <source>Add this routing profile?
@@ -9891,8 +11333,8 @@ URL: %2</source>
         <translation>الصين</translation>
     </message>
     <message>
-        <source>Close Routing Settings before switching the routing profile.</source>
-        <translation>أغلق إعدادات التوجيه قبل تبديل ملف تعريف التوجيه.</translation>
+        <source>Close Network Settings before switching the routing profile.</source>
+        <translation>أغلق إعدادات الشبكة قبل تبديل ملف تعريف التوجيه.</translation>
     </message>
     <message>
         <source>Disabled</source>
@@ -9935,6 +11377,10 @@ Please try again.</source>
         <translation>جارٍ اختبار URL</translation>
     </message>
     <message>
+        <source>Checking for stalls</source>
+        <translation>جارٍ التحقق من التجمّد</translation>
+    </message>
+    <message>
         <source>Running service check</source>
         <translation>جارٍ فحص الخدمات</translation>
     </message>
@@ -9959,12 +11405,20 @@ Please try again.</source>
         <translation>%1 تم بنجاح</translation>
     </message>
     <message>
+        <source>%1 stall</source>
+        <translation>%1 تجمّد</translation>
+    </message>
+    <message>
         <source>%1 failed</source>
         <translation>%1 فشل</translation>
     </message>
     <message>
         <source>%1 under 100 ms · %2 under 300 ms · %3 slower · %4 failed</source>
         <translation>%1 أقل من 100 ms · %2 أقل من 300 ms · %3 أبطأ · %4 فشل</translation>
+    </message>
+    <message>
+        <source>%1 under 100 ms · %2 under 300 ms · %3 slower · %4 stall · %5 failed</source>
+        <translation>%1 أقل من 100 ms · %2 أقل من 300 ms · %3 أبطأ · %4 تجمّد · %5 فشل</translation>
     </message>
     <message>
         <source>URL test done</source>
@@ -10087,10 +11541,6 @@ Error: %1</source>
         <translation>نقل إلى المجموعة</translation>
     </message>
     <message>
-        <source>Selected profile</source>
-        <translation>ملف التعريف المحدد</translation>
-    </message>
-    <message>
         <source>Edit current profile</source>
         <translation>تعديل ملف التعريف الحالي</translation>
     </message>
@@ -10183,6 +11633,18 @@ Error: %2</source>
         <translation>تصدير التكوين</translation>
     </message>
     <message>
+        <source>Cannot write to: %1</source>
+        <translation>تعذّر الكتابة إلى: %1</translation>
+    </message>
+    <message>
+        <source>Connection list options</source>
+        <translation>خيارات قائمة الاتصالات</translation>
+    </message>
+    <message>
+        <source>Show recently closed connections</source>
+        <translation>إظهار الاتصالات المغلقة مؤخرًا</translation>
+    </message>
+    <message>
         <source>Graph options</source>
         <translation>خيارات الرسم البياني</translation>
     </message>
@@ -10236,6 +11698,81 @@ Error: %2</source>
     <message>
         <source>Traffic resets on %1</source>
         <translation>يُعاد ضبط حركة البيانات في %1</translation>
+    </message>
+    <message>
+        <source>Domains are already being resolved; try again when that finishes.</source>
+        <translation>يجري بالفعل تحليل النطاقات؛ حاول مجددًا بعد انتهائه.</translation>
+    </message>
+    <message>
+        <source>The %1 list is turned off in this routing profile; turn it on and try again.</source>
+        <translation>قائمة %1 معطّلة في ملف تعريف التوجيه هذا؛ فعّلها وحاول مرة أخرى.</translation>
+    </message>
+    <message numerus="yes">
+        <source>Routing rules use %n auto selector(s), %1 with a working profile</source>
+        <translation>
+            <numerusform>عدد المحدّدات التلقائية التي تستخدمها قواعد التوجيه: %n، منها %1 لديها ملف تعريف يعمل</numerusform>
+            <numerusform>عدد المحدّدات التلقائية التي تستخدمها قواعد التوجيه: %n، منها %1 لديها ملف تعريف يعمل</numerusform>
+            <numerusform>عدد المحدّدات التلقائية التي تستخدمها قواعد التوجيه: %n، منها %1 لديها ملف تعريف يعمل</numerusform>
+            <numerusform>عدد المحدّدات التلقائية التي تستخدمها قواعد التوجيه: %n، منها %1 لديها ملف تعريف يعمل</numerusform>
+            <numerusform>عدد المحدّدات التلقائية التي تستخدمها قواعد التوجيه: %n، منها %1 لديها ملف تعريف يعمل</numerusform>
+            <numerusform>عدد المحدّدات التلقائية التي تستخدمها قواعد التوجيه: %n، منها %1 لديها ملف تعريف يعمل</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Compound test</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose at least one service for the compound test&apos;s service check.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Compound test: %1 of %2 profiles passed the URL test.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Compound test: only the %1 fastest of %2 profiles go on to the service check.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None of the compound test&apos;s services are in the current service list.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Compound test: %1 of %2 profiles reach the chosen services.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Compound test finished!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter connections</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Jump to latest logs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter profiles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation type="unfinished">الحالة</translation>
+    </message>
+    <message>
+        <source>Profile Groups</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Status and Logs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search logs</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -10321,6 +11858,252 @@ Error: %2</source>
     </message>
 </context>
 <context>
+    <name>PemDialog</name>
+    <message>
+        <source>Choose file</source>
+        <translation>اختيار ملف</translation>
+    </message>
+    <message>
+        <source>Certificates and keys (*.pem *.crt *.cer *.der *.key);;All files (*)</source>
+        <translation>الشهادات والمفاتيح (*.pem *.crt *.cer *.der *.key);;جميع الملفات (*)</translation>
+    </message>
+    <message>
+        <source>This file holds no certificate.</source>
+        <translation>لا يحتوي هذا الملف على شهادة.</translation>
+    </message>
+    <message>
+        <source>This file holds no private key.</source>
+        <translation>لا يحتوي هذا الملف على مفتاح خاص.</translation>
+    </message>
+    <message>
+        <source>This file holds no OpenVPN key.</source>
+        <translation>لا يحتوي هذا الملف على مفتاح OpenVPN.</translation>
+    </message>
+</context>
+<context>
+    <name>ProcessPicker</name>
+    <message>
+        <source>%1 holds many other programs, and the rule catches all of them.</source>
+        <translation>يضم %1 برامج أخرى كثيرة، وتشمل القاعدة جميعها.</translation>
+    </message>
+    <message>
+        <source>%1 is a script: what connects is the interpreter that runs it, which other scripts share.</source>
+        <translation>%1 نص برمجي: ما يتصل فعليًا هو المفسِّر الذي يشغّله، وهو مشترك مع نصوص برمجية أخرى.</translation>
+    </message>
+    <message>
+        <source>%1 runs many unrelated programs, so the rule catches all of them.</source>
+        <translation>يشغّل %1 برامج كثيرة غير مرتبطة ببعضها، لذلك تشمل القاعدة جميعها.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n d ago</source>
+        <translation>
+            <numerusform>منذ %n ي</numerusform>
+            <numerusform>منذ %n ي</numerusform>
+            <numerusform>منذ %n ي</numerusform>
+            <numerusform>منذ %n ي</numerusform>
+            <numerusform>منذ %n ي</numerusform>
+            <numerusform>منذ %n ي</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n h ago</source>
+        <translation>
+            <numerusform>منذ %n س</numerusform>
+            <numerusform>منذ %n س</numerusform>
+            <numerusform>منذ %n س</numerusform>
+            <numerusform>منذ %n س</numerusform>
+            <numerusform>منذ %n س</numerusform>
+            <numerusform>منذ %n س</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n min ago</source>
+        <translation>
+            <numerusform>منذ %n د</numerusform>
+            <numerusform>منذ %n د</numerusform>
+            <numerusform>منذ %n د</numerusform>
+            <numerusform>منذ %n د</numerusform>
+            <numerusform>منذ %n د</numerusform>
+            <numerusform>منذ %n د</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Activity</source>
+        <translation>النشاط</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>إضافة</translation>
+    </message>
+    <message>
+        <source>Add Programs</source>
+        <translation>إضافة برامج</translation>
+    </message>
+    <message>
+        <source>Adds: %1</source>
+        <translation>الإضافات: %1</translation>
+    </message>
+    <message>
+        <source>App folder</source>
+        <translation>مجلد التطبيق</translation>
+    </message>
+    <message>
+        <source>Applications (*.app);;All files (*)</source>
+        <translation>التطبيقات (*.app);;كل الملفات (*)</translation>
+    </message>
+    <message>
+        <source>Apps like %1 often connect from helper programs inside the bundle; match by app folder to catch them too.</source>
+        <translation>كثيرًا ما تتصل تطبيقات مثل %1 عبر برامج مساعدة داخل الحزمة، لذلك طابِق حسب مجلد التطبيق لتشملها أيضًا.</translation>
+    </message>
+    <message>
+        <source>Browse</source>
+        <translation>استعراض</translation>
+    </message>
+    <message>
+        <source>Choose</source>
+        <translation>اختيار</translation>
+    </message>
+    <message>
+        <source>Choose a Program</source>
+        <translation>اختيار برنامج</translation>
+    </message>
+    <message>
+        <source>Chosen file</source>
+        <translation>الملف المختار</translation>
+    </message>
+    <message>
+        <source>Connected now</source>
+        <translation>متصل الآن</translation>
+    </message>
+    <message>
+        <source>Everything, with services and system programs</source>
+        <translation>كل شيء، بما في ذلك الخدمات وبرامج النظام</translation>
+    </message>
+    <message>
+        <source>Exact path</source>
+        <translation>المسار الدقيق</translation>
+    </message>
+    <message>
+        <source>Looking for programs…</source>
+        <translation>جارٍ البحث عن البرامج…</translation>
+    </message>
+    <message>
+        <source>Match by:</source>
+        <translation>المطابقة حسب:</translation>
+    </message>
+    <message>
+        <source>Matches every program in the app&apos;s folder (process_path_regex).</source>
+        <translation>يطابق كل برنامج في مجلد التطبيق (process_path_regex).</translation>
+    </message>
+    <message>
+        <source>Matches only this file (process_path).</source>
+        <translation>يطابق هذا الملف فقط (process_path).</translation>
+    </message>
+    <message>
+        <source>Matches the program wherever it is installed (process_name).</source>
+        <translation>يطابق البرنامج أينما كان مثبّتًا (process_name).</translation>
+    </message>
+    <message>
+        <source>More warnings for the other selected programs.</source>
+        <translation>تحذيرات إضافية للبرامج المحددة الأخرى.</translation>
+    </message>
+    <message>
+        <source>Path</source>
+        <translation>المسار</translation>
+    </message>
+    <message>
+        <source>Program</source>
+        <translation>البرنامج</translation>
+    </message>
+    <message>
+        <source>Program name</source>
+        <translation>اسم البرنامج</translation>
+    </message>
+    <message>
+        <source>Programs</source>
+        <translation>البرامج</translation>
+    </message>
+    <message>
+        <source>Programs (*.exe);;All files (*)</source>
+        <translation>البرامج (*.exe);;كل الملفات (*)</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>تحديث</translation>
+    </message>
+    <message>
+        <source>Running</source>
+        <translation>قيد التشغيل</translation>
+    </message>
+    <message>
+        <source>Running (%1)</source>
+        <translation>قيد التشغيل (%1)</translation>
+    </message>
+    <message>
+        <source>Search by name or path</source>
+        <translation>بحث بالاسم أو المسار</translation>
+    </message>
+    <message>
+        <source>Seen %1</source>
+        <translation>شوهد %1</translation>
+    </message>
+    <message>
+        <source>Select a program, or browse for one.</source>
+        <translation>حدّد برنامجًا، أو استعرض للعثور على واحد.</translation>
+    </message>
+    <message>
+        <source>Select one or more programs, or browse for one.</source>
+        <translation>حدّد برنامجًا واحدًا أو أكثر، أو استعرض للعثور على برنامج.</translation>
+    </message>
+    <message>
+        <source>Service: %1</source>
+        <translation>الخدمة: %1</translation>
+    </message>
+    <message>
+        <source>Some programs could not be listed: %1</source>
+        <translation>تعذّر عرض بعض البرامج: %1</translation>
+    </message>
+    <message>
+        <source>The core could not read where %1 is, so it can only be matched by name.</source>
+        <translation>تعذّر على النواة تحديد موقع %1، لذلك لا يمكن مطابقته إلا بالاسم.</translation>
+    </message>
+    <message>
+        <source>The core could not read where this program is.</source>
+        <translation>تعذّر على النواة تحديد موقع هذا البرنامج.</translation>
+    </message>
+    <message>
+        <source>The core did not answer, so running programs are not listed.</source>
+        <translation>لم تستجب النواة، لذلك لا تُعرض البرامج قيد التشغيل.</translation>
+    </message>
+    <message>
+        <source>The core is not connected, so running programs are not listed.</source>
+        <translation>النواة غير متصلة، لذلك لا تُعرض البرامج قيد التشغيل.</translation>
+    </message>
+    <message>
+        <source>The path of %1 has a version number in it, so the rule stops matching after an update.</source>
+        <translation>يحتوي مسار %1 على رقم إصدار، لذلك تتوقف القاعدة عن المطابقة بعد التحديث.</translation>
+    </message>
+    <message numerus="yes">
+        <source>and %n more</source>
+        <translation>
+            <numerusform>و%n برنامج آخر</numerusform>
+            <numerusform>وبرنامج واحد آخر</numerusform>
+            <numerusform>وبرنامجان آخران</numerusform>
+            <numerusform>و%n برامج أخرى</numerusform>
+            <numerusform>و%n برنامجًا آخر</numerusform>
+            <numerusform>و%n برنامج آخر</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>just now</source>
+        <translation>الآن</translation>
+    </message>
+    <message>
+        <source>Choose a program</source>
+        <translation>اختيار برنامج</translation>
+    </message>
+</context>
+<context>
     <name>ProfilesTableFilterHeader</name>
     <message>
         <source>Filter...</source>
@@ -10341,6 +12124,22 @@ Error: %2</source>
     <message>
         <source>Enable Filter</source>
         <translation>تفعيل التصفية</translation>
+    </message>
+    <message>
+        <source>Filter by type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter by address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter by name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter by test result</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -10385,6 +12184,10 @@ Error: %2</source>
         <source>The network was down during the test, so it says nothing about this profile.</source>
         <translation>كانت الشبكة غير متصلة أثناء الاختبار، لذلك لا تدل النتيجة على شيء بشأن ملف التعريف هذا.</translation>
     </message>
+    <message>
+        <source>Passes the test, but freezes once data flows.</source>
+        <translation>يجتاز الاختبار، لكنه يتجمّد عند تدفق البيانات.</translation>
+    </message>
 </context>
 <context>
     <name>ProxyItem</name>
@@ -10398,6 +12201,44 @@ Error: %2</source>
     </message>
 </context>
 <context>
+    <name>QAbstractSpinBox</name>
+    <message>
+        <source>&amp;Select All</source>
+        <translation>تحديد الكل (&amp;S)</translation>
+    </message>
+    <message>
+        <source>&amp;Step up</source>
+        <translation>زيادة (&amp;S)</translation>
+    </message>
+    <message>
+        <source>Step &amp;down</source>
+        <translation>تقليل (&amp;d)</translation>
+    </message>
+</context>
+<context>
+    <name>QGnomeTheme</name>
+    <message>
+        <source>&amp;OK</source>
+        <translation>موافق (&amp;O)</translation>
+    </message>
+    <message>
+        <source>&amp;Save</source>
+        <translation>حفظ (&amp;S)</translation>
+    </message>
+    <message>
+        <source>&amp;Cancel</source>
+        <translation>إلغاء (&amp;C)</translation>
+    </message>
+    <message>
+        <source>&amp;Close</source>
+        <translation>إغلاق (&amp;C)</translation>
+    </message>
+    <message>
+        <source>Close without Saving</source>
+        <translation>إغلاق دون حفظ</translation>
+    </message>
+</context>
+<context>
     <name>QGuiApplication</name>
     <message>
         <source>QT_LAYOUT_DIRECTION</source>
@@ -10405,15 +12246,49 @@ Error: %2</source>
     </message>
 </context>
 <context>
+    <name>QKeySequenceEdit</name>
+    <message>
+        <source>Press shortcut</source>
+        <translation>اضغط الاختصار</translation>
+    </message>
+    <message>
+        <source>%1, ...</source>
+        <translation>%1، ...</translation>
+    </message>
+</context>
+<context>
+    <name>QLineEdit</name>
+    <message>
+        <source>&amp;Undo</source>
+        <translation>تراجع (&amp;U)</translation>
+    </message>
+    <message>
+        <source>&amp;Redo</source>
+        <translation>إعادة (&amp;R)</translation>
+    </message>
+    <message>
+        <source>Cu&amp;t</source>
+        <translation>قص (&amp;t)</translation>
+    </message>
+    <message>
+        <source>&amp;Copy</source>
+        <translation>نسخ (&amp;C)</translation>
+    </message>
+    <message>
+        <source>&amp;Paste</source>
+        <translation>لصق (&amp;P)</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>حذف</translation>
+    </message>
+    <message>
+        <source>Select All</source>
+        <translation>تحديد الكل</translation>
+    </message>
+</context>
+<context>
     <name>QObject</name>
-    <message>
-        <source>Canceled</source>
-        <translation>أُلغي</translation>
-    </message>
-    <message>
-        <source>Speed test failed</source>
-        <translation>فشل اختبار السرعة</translation>
-    </message>
     <message>
         <source>Auto Selector</source>
         <translation>محدِّد تلقائي</translation>
@@ -10459,16 +12334,24 @@ Error: %2</source>
         <translation>ملف تعريف Tailscale</translation>
     </message>
     <message>
-        <source>OpenVPN, OpenConnect or IKEv2 profile</source>
-        <translation>ملف تعريف OpenVPN أو OpenConnect أو IKEv2</translation>
-    </message>
-    <message>
         <source>filtered out by name</source>
         <translation>مستبعد حسب الاسم</translation>
     </message>
     <message>
         <source>filtered out by country</source>
         <translation>مستبعد حسب الدولة</translation>
+    </message>
+    <message>
+        <source>filtered out by service</source>
+        <translation>مستبعد حسب الخدمة</translation>
+    </message>
+    <message>
+        <source>not checked for the chosen services</source>
+        <translation>لم تُفحص للخدمات المختارة</translation>
+    </message>
+    <message>
+        <source>Auto selector has no usable members</source>
+        <translation>لا يحتوي المحدِّد التلقائي على ملفات تعريف صالحة للاستخدام</translation>
     </message>
     <message>
         <source>Xray full config cannot be combined with the group&apos;s proxies</source>
@@ -10521,10 +12404,6 @@ Error: %2</source>
     <message>
         <source>%1 is listed as a routing profile endpoint but a hop of it no longer exists</source>
         <translation>%1 مُدرَج كنقطة نهاية لملف تعريف التوجيه، لكن إحدى قفزاته لم تعد موجودة.</translation>
-    </message>
-    <message>
-        <source>%1 is listed as a routing profile endpoint, so its last hop must be an OpenVPN, OpenConnect or IKEv2 profile</source>
-        <translation>%1 مُدرَج كنقطة نهاية لملف تعريف التوجيه، لذلك يجب أن تكون آخر قفزة فيه ملف تعريف OpenVPN أو OpenConnect أو IKEv2.</translation>
     </message>
     <message>
         <source>Hops of the routing profile endpoint %1 cannot use an extra core, a full config, or be a chain</source>
@@ -10687,10 +12566,6 @@ Error: %2</source>
         <translation>تمت إزالة ملفات التعريف غير الصالحة (%1):</translation>
     </message>
     <message>
-        <source>The running profile was kept.</source>
-        <translation>تم الإبقاء على ملف التعريف قيد التشغيل.</translation>
-    </message>
-    <message>
         <source>Removed %1 unavailable profiles:</source>
         <translation>تمت إزالة ملفات التعريف غير المتاحة (%1):</translation>
     </message>
@@ -10815,6 +12690,10 @@ Deleted %5 Profiles:
     <message>
         <source>could not parse a routing profile from the response</source>
         <translation>تعذّر تحليل ملف تعريف توجيه من الاستجابة.</translation>
+    </message>
+    <message>
+        <source>The download failed (%1). The copy that came with OwnBox is used until the next update.</source>
+        <translation>فشل التنزيل (%1). ستُستخدم النسخة المرفقة مع OwnBox حتى التحديث التالي.</translation>
     </message>
     <message>
         <source>the routing profile is not in the Happ format</source>
@@ -11473,6 +13352,10 @@ How to update?</source>
         <translation>غير معروف</translation>
     </message>
     <message>
+        <source>Stalls</source>
+        <translation>يتجمّد</translation>
+    </message>
+    <message>
         <source>The schema is empty</source>
         <translation>المخطط فارغ</translation>
     </message>
@@ -11755,8 +13638,8 @@ How to update?</source>
         <translation>أغلق محرر هذه المجموعة أو محرر أحد ملفات تعريفها أولًا.</translation>
     </message>
     <message>
-        <source>Close Routing Settings or the editor of this group&apos;s routing profile first.</source>
-        <translation>أغلق إعدادات التوجيه أو محرر ملف تعريف التوجيه الخاص بهذه المجموعة أولًا.</translation>
+        <source>Close Network Settings or the editor of this group&apos;s routing profile first.</source>
+        <translation>أغلق إعدادات الشبكة أو محرر ملف تعريف التوجيه الخاص بهذه المجموعة أولًا.</translation>
     </message>
     <message>
         <source>This group no longer exists.</source>
@@ -11893,19 +13776,15 @@ How to update?</source>
         <source>The WARP profile could not be built</source>
         <translation>تعذّر إنشاء ملف تعريف WARP</translation>
     </message>
-    <message>
-        <source>The routing profile sends traffic to %1, which holds an auto selector; such a chain can only be started, not used in routing rules</source>
-        <translation>ملف تعريف التوجيه يرسل حركة البيانات إلى %1 الذي يحتوي على محدّد تلقائي، ويمكن تشغيل هذه السلسلة فقط ولا يمكن استخدامها في قواعد التوجيه.</translation>
-    </message>
     <message numerus="yes">
-        <source>[Auto selector] Left out %n profile(s) that cannot be reached through the hops in front of the selector (custom Xray configs, or too many switches between %1 and Xray).</source>
+        <source>[Auto selector] Left out %n profile(s) that cannot be reached through the hops in front of the selector (Direct profiles, custom Xray configs, or too many switches between %1 and Xray).</source>
         <translation>
-            <numerusform>[المحدّد التلقائي] لم يُستبعد أي ملف تعريف لا يمكن الوصول إليه عبر القفزات قبل المحدّد (تكوينات Xray مخصّصة، أو عدد كبير جدًا من التبديلات بين %1 و Xray).</numerusform>
-            <numerusform>[المحدّد التلقائي] تم استبعاد ملف تعريف واحد لا يمكن الوصول إليه عبر القفزات قبل المحدّد (تكوينات Xray مخصّصة، أو عدد كبير جدًا من التبديلات بين %1 و Xray).</numerusform>
-            <numerusform>[المحدّد التلقائي] تم استبعاد ملفين من ملفات التعريف لا يمكن الوصول إليهما عبر القفزات قبل المحدّد (تكوينات Xray مخصّصة، أو عدد كبير جدًا من التبديلات بين %1 و Xray).</numerusform>
-            <numerusform>[المحدّد التلقائي] تم استبعاد %n ملفات تعريف لا يمكن الوصول إليها عبر القفزات قبل المحدّد (تكوينات Xray مخصّصة، أو عدد كبير جدًا من التبديلات بين %1 و Xray).</numerusform>
-            <numerusform>[المحدّد التلقائي] تم استبعاد %n ملفًا من ملفات التعريف لا يمكن الوصول إليها عبر القفزات قبل المحدّد (تكوينات Xray مخصّصة، أو عدد كبير جدًا من التبديلات بين %1 و Xray).</numerusform>
-            <numerusform>[المحدّد التلقائي] تم استبعاد %n ملف تعريف لا يمكن الوصول إليه عبر القفزات قبل المحدّد (تكوينات Xray مخصّصة، أو عدد كبير جدًا من التبديلات بين %1 و Xray).</numerusform>
+            <numerusform>[المحدّد التلقائي] لم يُستبعد أي ملف تعريف لا يمكن الوصول إليه عبر القفزات قبل المحدّد (ملفات تعريف مباشرة، أو تكوينات Xray مخصّصة، أو عدد كبير جدًا من التبديلات بين %1 و Xray).</numerusform>
+            <numerusform>[المحدّد التلقائي] تم استبعاد ملف تعريف واحد لا يمكن الوصول إليه عبر القفزات قبل المحدّد (ملفات تعريف مباشرة، أو تكوينات Xray مخصّصة، أو عدد كبير جدًا من التبديلات بين %1 و Xray).</numerusform>
+            <numerusform>[المحدّد التلقائي] تم استبعاد ملفين من ملفات التعريف لا يمكن الوصول إليهما عبر القفزات قبل المحدّد (ملفات تعريف مباشرة، أو تكوينات Xray مخصّصة، أو عدد كبير جدًا من التبديلات بين %1 و Xray).</numerusform>
+            <numerusform>[المحدّد التلقائي] تم استبعاد %n ملفات تعريف لا يمكن الوصول إليها عبر القفزات قبل المحدّد (ملفات تعريف مباشرة، أو تكوينات Xray مخصّصة، أو عدد كبير جدًا من التبديلات بين %1 و Xray).</numerusform>
+            <numerusform>[المحدّد التلقائي] تم استبعاد %n ملفًا من ملفات التعريف لا يمكن الوصول إليها عبر القفزات قبل المحدّد (ملفات تعريف مباشرة، أو تكوينات Xray مخصّصة، أو عدد كبير جدًا من التبديلات بين %1 و Xray).</numerusform>
+            <numerusform>[المحدّد التلقائي] تم استبعاد %n ملف تعريف لا يمكن الوصول إليه عبر القفزات قبل المحدّد (ملفات تعريف مباشرة، أو تكوينات Xray مخصّصة، أو عدد كبير جدًا من التبديلات بين %1 و Xray).</numerusform>
         </translation>
     </message>
     <message>
@@ -11915,10 +13794,6 @@ How to update?</source>
     <message>
         <source>Extra Core profiles and custom configs cannot share a chain with an auto selector</source>
         <translation>لا يمكن لملفات تعريف النواة الإضافية والتكوينات المخصّصة أن تشترك في سلسلة مع محدّد تلقائي.</translation>
-    </message>
-    <message>
-        <source>The group&apos;s front or landing proxy no longer exists</source>
-        <translation>الوكيل الأمامي أو الوكيل الختامي للمجموعة لم يعد موجودًا.</translation>
     </message>
     <message>
         <source>Chains with an auto selector cannot be tested hop by hop; test its members instead</source>
@@ -12053,6 +13928,10 @@ How to update?</source>
         <translation>مشتبه بها: %1</translation>
     </message>
     <message>
+        <source>%1 stalling</source>
+        <translation>يتجمّد: %1</translation>
+    </message>
+    <message>
         <source>Auto selector on %1, tier %2 (%3 of %4 working)</source>
         <translation>المحدّد التلقائي على %1، المستوى %2 (يعمل منها: %3 من %4)</translation>
     </message>
@@ -12065,12 +13944,16 @@ How to update?</source>
 
 Windows then ignores the adapter binding that keeps OwnBox&apos;s own connections out of the Tun, so they loop back into it and fail.
 
-To fix this, share the hotspot from the ownbox-tun adapter instead of &quot;%1&quot; (Settings &gt; Mobile hotspot &gt; Share my internet connection from), or turn the hotspot off while using Tun mode.</source>
+To fix this, share the hotspot from the ownbox-tun adapter instead of &quot;%1&quot; (Settings &gt; Mobile hotspot &gt; Share my internet connection from), or turn the hotspot off while using Tun mode.
+
+If ownbox-tun is missing from Windows Settings, see https://throneproj.github.io/guides/recipes/#hotspot for the workaround.</source>
         <translation>إعادة توجيه IPv4 مفعّلة لمحوِّل الشبكة &quot;%1&quot;، ويحدث ذلك عادةً بسبب مشاركة نقطة الاتصال المحمولة أو مشاركة الاتصال بالإنترنت لهذا المحوِّل.
 
 عندها يتجاهل Windows ربط المحوِّل الذي يُبقي اتصالات OwnBox نفسها خارج Tun، فتعود هذه الاتصالات إلى Tun وتفشل.
 
-لإصلاح ذلك، شارِك نقطة الاتصال من محوِّل ownbox-tun بدلًا من &quot;%1&quot; (الإعدادات &gt; نقطة الاتصال المحمولة &gt; مشاركة اتصالي بالإنترنت من)، أو أوقف نقطة الاتصال أثناء استخدام وضع Tun.</translation>
+لإصلاح ذلك، شارِك نقطة الاتصال من محوِّل ownbox-tun بدلًا من &quot;%1&quot; (الإعدادات &gt; نقطة الاتصال المحمولة &gt; مشاركة اتصالي بالإنترنت من)، أو أوقف نقطة الاتصال أثناء استخدام وضع Tun.
+
+إذا لم يظهر ownbox-tun في إعدادات Windows، راجع https://throneproj.github.io/guides/recipes/#hotspot للاطلاع على الحل البديل.</translation>
     </message>
     <message>
         <source>System DNS not restored</source>
@@ -12129,6 +14012,10 @@ OwnBox keeps retrying in the background, and restarting OwnBox retries as well.<
         <translation>الاتصالات الفعلية تفشل — ستُعاد المحاولة قريبًا</translation>
     </message>
     <message>
+        <source>connections freeze once data flows</source>
+        <translation>تتجمّد الاتصالات عند تدفق البيانات</translation>
+    </message>
+    <message>
         <source>recovering</source>
         <translation>في طور التعافي</translation>
     </message>
@@ -12171,6 +14058,141 @@ OwnBox keeps retrying in the background, and restarting OwnBox retries as well.<
     <message>
         <source>`scramble` is a patched OpenVPN obfuscation that the OpenVPN endpoint does not implement, so the server would refuse every connection.</source>
         <translation>`scramble` تمويه خاص بنسخة OpenVPN معدّلة لا تنفّذه نقطة نهاية OpenVPN، لذلك سيرفض الخادم كل اتصال.</translation>
+    </message>
+    <message>
+        <source>%1 is listed as a routing profile endpoint, so its last hop must be an OpenVPN, OpenConnect, IKEv2, SSTP, Tailscale or NetBird profile</source>
+        <translation>%1 مُدرَج كنقطة نهاية لملف تعريف التوجيه، لذلك يجب أن تكون آخر قفزة فيه ملف تعريف OpenVPN أو OpenConnect أو IKEv2 أو SSTP أو Tailscale أو NetBird.</translation>
+    </message>
+    <message>
+        <source>OpenVPN, OpenConnect, IKEv2, SSTP or NetBird profile</source>
+        <translation>ملف تعريف OpenVPN أو OpenConnect أو IKEv2 أو SSTP أو NetBird</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>إيقاف</translation>
+    </message>
+    <message>
+        <source>Segment</source>
+        <translation>مقطع</translation>
+    </message>
+    <message>
+        <source>Disorder</source>
+        <translation>خارج الترتيب</translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation>سجل</translation>
+    </message>
+    <message>
+        <source>The changes could not be saved.</source>
+        <translation>تعذّر حفظ التغييرات.</translation>
+    </message>
+    <message>
+        <source>Group &quot;%1&quot; cannot use &quot;%2&quot; as its front proxy; pick another one in the group&apos;s settings.</source>
+        <translation>لا يمكن للمجموعة &quot;%1&quot; استخدام &quot;%2&quot; كوكيل أمامي؛ اختر وكيلًا آخر في إعدادات المجموعة.</translation>
+    </message>
+    <message>
+        <source>Group &quot;%1&quot; cannot use &quot;%2&quot; as its landing proxy; pick another one in the group&apos;s settings.</source>
+        <translation>لا يمكن للمجموعة &quot;%1&quot; استخدام &quot;%2&quot; كوكيل ختامي؛ اختر وكيلًا آخر في إعدادات المجموعة.</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; does not work with the front or landing proxy of its group &quot;%2&quot;. %3</source>
+        <translation>لا يعمل &quot;%1&quot; مع الوكيل الأمامي أو الختامي لمجموعته &quot;%2&quot;. %3</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; can only be dialed directly, so it cannot run behind the front proxy of its group &quot;%2&quot;.</source>
+        <translation>لا يمكن الاتصال بـ &quot;%1&quot; إلا مباشرةً، لذلك لا يمكنه العمل خلف الوكيل الأمامي لمجموعته &quot;%2&quot;.</translation>
+    </message>
+    <message>
+        <source>behind a group proxy that cannot be used</source>
+        <translation>خلف وكيل مجموعة لا يمكن استخدامه</translation>
+    </message>
+    <message>
+        <source>[Auto selector] Left out %1, because the other profiles already run through it.</source>
+        <translation>[المحدّد التلقائي] تم استبعاد %1 لأن ملفات التعريف الأخرى تمرّ عبره بالفعل.</translation>
+    </message>
+    <message>
+        <source>it was edited or deleted during the download</source>
+        <translation>تم تعديله أو حذفه أثناء التنزيل</translation>
+    </message>
+    <message>
+        <source>%1 is left out because the core refuses it without its env section, which is used only when the profile itself is started: %2</source>
+        <translation>تم استبعاد %1 لأن النواة ترفضه من دون قسم env، وهذا القسم لا يُستخدم إلا عند تشغيل ملف التعريف نفسه: %2</translation>
+    </message>
+    <message>
+        <source>Direct profile behind the group&apos;s front proxy</source>
+        <translation>ملف تعريف مباشر خلف الوكيل الأمامي للمجموعة</translation>
+    </message>
+    <message>
+        <source>File contents not imported: %1. Paste them in the profile editor, or set the full path under Advanced.</source>
+        <translation>لم يتم استيراد محتويات الملفات: %1. الصقها في محرر ملف التعريف، أو اضبط المسار الكامل في الإعدادات المتقدمة.</translation>
+    </message>
+    <message>
+        <source>`verify-hash` was ignored; the server is still checked against the CA certificate.</source>
+        <translation>تم تجاهل `verify-hash`؛ ولا يزال يتم التحقق من الخادم باستخدام شهادة CA.</translation>
+    </message>
+    <message>
+        <source>%1 is left out because a geo file or category it names is missing: %2</source>
+        <translation>تم استبعاد %1 لأن ملف البيانات الجغرافية أو الفئة التي يشير إليها غير موجودة: %2</translation>
+    </message>
+    <message>
+        <source>%1 would run twice in this configuration, but a Tailscale or NetBird profile can only run once</source>
+        <translation>سيعمل %1 مرتين في هذا التكوين، لكن ملف تعريف Tailscale أو NetBird لا يمكن أن يعمل إلا مرة واحدة</translation>
+    </message>
+    <message>
+        <source>Tailscale and NetBird profiles cannot be tested</source>
+        <translation>لا يمكن اختبار ملفات تعريف Tailscale و NetBird</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; has no usable profile, so the routing rules that use it block their traffic</source>
+        <translation>لا يوجد في &quot;%1&quot; ملف تعريف صالح للاستخدام، لذلك تحظر قواعد التوجيه التي تستخدمه حركة مرورها</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is idle — checks resume with the next connection</source>
+        <translation>&quot;%1&quot; خامل — تُستأنف عمليات الفحص مع الاتصال التالي</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is looking for a working profile among %2</source>
+        <translation>يبحث &quot;%1&quot; عن ملف تعريف يعمل من بين %2</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is on %2 (%3 working)</source>
+        <translation>&quot;%1&quot; على %2 (يعمل منها: %3)</translation>
+    </message>
+    <message numerus="yes">
+        <source>[Auto selector] Left out %n profile(s) of &quot;%1&quot;: routing rules run at most %2 tunnels and Xray profiles of one selector.</source>
+        <translation>
+            <numerusform>[المحدّد التلقائي] عدد ملفات التعريف المستبعدة من &quot;%1&quot;: %n. تشغّل قواعد التوجيه %2 كحد أقصى من الأنفاق وملفات تعريف Xray لمحدّد واحد.</numerusform>
+            <numerusform>[المحدّد التلقائي] عدد ملفات التعريف المستبعدة من &quot;%1&quot;: %n. تشغّل قواعد التوجيه %2 كحد أقصى من الأنفاق وملفات تعريف Xray لمحدّد واحد.</numerusform>
+            <numerusform>[المحدّد التلقائي] عدد ملفات التعريف المستبعدة من &quot;%1&quot;: %n. تشغّل قواعد التوجيه %2 كحد أقصى من الأنفاق وملفات تعريف Xray لمحدّد واحد.</numerusform>
+            <numerusform>[المحدّد التلقائي] عدد ملفات التعريف المستبعدة من &quot;%1&quot;: %n. تشغّل قواعد التوجيه %2 كحد أقصى من الأنفاق وملفات تعريف Xray لمحدّد واحد.</numerusform>
+            <numerusform>[المحدّد التلقائي] عدد ملفات التعريف المستبعدة من &quot;%1&quot;: %n. تشغّل قواعد التوجيه %2 كحد أقصى من الأنفاق وملفات تعريف Xray لمحدّد واحد.</numerusform>
+            <numerusform>[المحدّد التلقائي] عدد ملفات التعريف المستبعدة من &quot;%1&quot;: %n. تشغّل قواعد التوجيه %2 كحد أقصى من الأنفاق وملفات تعريف Xray لمحدّد واحد.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>[Auto selector] The routing rules that use &quot;%1&quot; block their traffic: %2</source>
+        <translation>[المحدّد التلقائي] قواعد التوجيه التي تستخدم &quot;%1&quot; تحظر حركة مرورها: %2</translation>
+    </message>
+    <message>
+        <source>Canceled</source>
+        <translation>أُلغي</translation>
+    </message>
+    <message>
+        <source>Speed test failed</source>
+        <translation>فشل اختبار السرعة</translation>
+    </message>
+    <message>
+        <source>An auto selector&apos;s group cannot use an Extra Core profile or a custom config as its front or landing proxy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>IPsec</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Download failed: the file arrived incomplete.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -12249,6 +14271,222 @@ OwnBox keeps retrying in the background, and restarting OwnBox retries as well.<
     </message>
 </context>
 <context>
+    <name>QScrollBar</name>
+    <message>
+        <source>Scroll here</source>
+        <translation>التمرير إلى هنا</translation>
+    </message>
+    <message>
+        <source>Left edge</source>
+        <translation>الحافة اليسرى</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>أعلى</translation>
+    </message>
+    <message>
+        <source>Right edge</source>
+        <translation>الحافة اليمنى</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>أسفل</translation>
+    </message>
+    <message>
+        <source>Page left</source>
+        <translation>صفحة لليسار</translation>
+    </message>
+    <message>
+        <source>Page up</source>
+        <translation>صفحة لأعلى</translation>
+    </message>
+    <message>
+        <source>Page right</source>
+        <translation>صفحة لليمين</translation>
+    </message>
+    <message>
+        <source>Page down</source>
+        <translation>صفحة لأسفل</translation>
+    </message>
+    <message>
+        <source>Scroll left</source>
+        <translation>تمرير لليسار</translation>
+    </message>
+    <message>
+        <source>Scroll up</source>
+        <translation>تمرير لأعلى</translation>
+    </message>
+    <message>
+        <source>Scroll right</source>
+        <translation>تمرير لليمين</translation>
+    </message>
+    <message>
+        <source>Scroll down</source>
+        <translation>تمرير لأسفل</translation>
+    </message>
+</context>
+<context>
+    <name>QWidgetTextControl</name>
+    <message>
+        <source>&amp;Undo</source>
+        <translation>تراجع (&amp;U)</translation>
+    </message>
+    <message>
+        <source>&amp;Redo</source>
+        <translation>إعادة (&amp;R)</translation>
+    </message>
+    <message>
+        <source>Cu&amp;t</source>
+        <translation>قص (&amp;t)</translation>
+    </message>
+    <message>
+        <source>&amp;Copy</source>
+        <translation>نسخ (&amp;C)</translation>
+    </message>
+    <message>
+        <source>Copy &amp;Link Location</source>
+        <translation>نسخ موقع الرابط (&amp;L)</translation>
+    </message>
+    <message>
+        <source>&amp;Paste</source>
+        <translation>لصق (&amp;P)</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>حذف</translation>
+    </message>
+    <message>
+        <source>Select All</source>
+        <translation>تحديد الكل</translation>
+    </message>
+</context>
+<context>
+    <name>QuickListEditor</name>
+    <message>
+        <source>Off: kept in the profile but left out of the config.</source>
+        <translation>معطّل: محفوظ في ملف التعريف، لكنه مُستبعد من التكوين.</translation>
+    </message>
+    <message>
+        <source>example.com, 10.0.0.0/8, app.exe or ruleset:name</source>
+        <translation>example.com, 10.0.0.0/8, app.exe أو ruleset:name</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>إضافة</translation>
+    </message>
+    <message>
+        <source>%1 list</source>
+        <translation>قائمة %1</translation>
+    </message>
+    <message>
+        <source>The %1 list also has rows at %2.</source>
+        <translation>تحتوي قائمة %1 أيضًا على صفوف في %2.</translation>
+    </message>
+    <message>
+        <source>Edit as text</source>
+        <translation>تعديل كنص</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>تم</translation>
+    </message>
+    <message>
+        <source>One entry per line</source>
+        <translation>مدخل واحد في كل سطر</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>نسخ</translation>
+    </message>
+    <message>
+        <source>Copy all</source>
+        <translation>نسخ الكل</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>إزالة</translation>
+    </message>
+    <message>
+        <source>%1 (text)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit %1 as text</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>QuickLists</name>
+    <message>
+        <source>Already in this list.</source>
+        <translation>موجود بالفعل في هذه القائمة.</translation>
+    </message>
+    <message>
+        <source>Add a prefix such as keyword: or processName: to say what this is.</source>
+        <translation>أضف بادئة مثل keyword: أو processName: لتوضيح نوع القيمة.</translation>
+    </message>
+    <message>
+        <source>domain</source>
+        <translation>نطاق</translation>
+    </message>
+    <message>
+        <source>suffix</source>
+        <translation>لاحقة</translation>
+    </message>
+    <message>
+        <source>keyword</source>
+        <translation>كلمة مفتاحية</translation>
+    </message>
+    <message>
+        <source>regex</source>
+        <translation>تعبير نمطي</translation>
+    </message>
+    <message>
+        <source>rule-set</source>
+        <translation>مجموعة قواعد</translation>
+    </message>
+    <message>
+        <source>ip</source>
+        <translation>IP</translation>
+    </message>
+    <message>
+        <source>process</source>
+        <translation>عملية</translation>
+    </message>
+    <message>
+        <source>path</source>
+        <translation>مسار</translation>
+    </message>
+    <message>
+        <source>Empty, left out of the config</source>
+        <translation>فارغ، لذلك يُستبعد من التكوين</translation>
+    </message>
+    <message>
+        <source>1 entry</source>
+        <translation>مدخل واحد</translation>
+    </message>
+    <message>
+        <source>%1 entries</source>
+        <translation>عدد المدخلات: %1</translation>
+    </message>
+    <message>
+        <source>1 error</source>
+        <translation>خطأ واحد</translation>
+    </message>
+    <message>
+        <source>%1 errors</source>
+        <translation>عدد الأخطاء: %1</translation>
+    </message>
+    <message>
+        <source>Like Proxy, but skips WARP while it is on.</source>
+        <translation>مثل الوكيل، لكنه يتجاوز WARP عند تشغيله.</translation>
+    </message>
+</context>
+<context>
     <name>Qv2ray::ui::widgets::AutoCompleteTextEdit</name>
     <message>
         <source>You can not input space characters here.</source>
@@ -12278,8 +14516,8 @@ OwnBox keeps retrying in the background, and restarting OwnBox retries as well.<
         <translation>منع التعديلات</translation>
     </message>
     <message>
-        <source>Use the route object as written, without OwnBox&apos;s DNS and Xray additions.</source>
-        <translation>استخدم كائن المسار كما هو مكتوب، دون إضافات DNS و Xray الخاصة بـ OwnBox.</translation>
+        <source>Use the route object as written; OwnBox adds only the rules that Xray profiles and endpoints need.</source>
+        <translation>استخدم كائن المسار كما هو مكتوب؛ يضيف OwnBox فقط القواعد التي تحتاجها ملفات تعريف Xray ونقاط النهاية.</translation>
     </message>
     <message>
         <source>Format JSON</source>
@@ -12345,6 +14583,103 @@ OwnBox keeps retrying in the background, and restarting OwnBox retries as well.<
     </message>
 </context>
 <context>
+    <name>RemoteApi::Router</name>
+    <message>
+        <source>[API] %1</source>
+        <translation>[API] %1</translation>
+    </message>
+    <message>
+        <source>[API] %1 %2 from %3</source>
+        <translation>[API] %1 %2 من %3</translation>
+    </message>
+    <message>
+        <source>[API] Lowest latency: %1 (%2 ms)</source>
+        <translation>[API] أقل زمن استجابة: %1 (%2 ms)</translation>
+    </message>
+    <message numerus="yes">
+        <source>[API] Testing %n profile(s) to find the lowest latency</source>
+        <translation>
+            <numerusform>[API] جارٍ اختبار %n ملف تعريف للعثور على أقل زمن استجابة</numerusform>
+            <numerusform>[API] جارٍ اختبار ملف تعريف واحد للعثور على أقل زمن استجابة</numerusform>
+            <numerusform>[API] جارٍ اختبار ملفي تعريف للعثور على أقل زمن استجابة</numerusform>
+            <numerusform>[API] جارٍ اختبار %n ملفَ تعريف للعثور على أقل زمن استجابة</numerusform>
+            <numerusform>[API] جارٍ اختبار %n من ملفات التعريف للعثور على أقل زمن استجابة</numerusform>
+            <numerusform>[API] جارٍ اختبار %n ملف تعريف للعثور على أقل زمن استجابة</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>RemoteApi::Server</name>
+    <message>
+        <source>Cannot listen on port %1: %2</source>
+        <translation>تعذّر الاستماع على المنفذ %1: %2</translation>
+    </message>
+    <message>
+        <source>Closed the connection from %1: %2</source>
+        <translation>أُغلق الاتصال من %1: %2</translation>
+    </message>
+    <message>
+        <source>Listening on %1:%2</source>
+        <translation>جارٍ الاستماع على %1:%2</translation>
+    </message>
+    <message>
+        <source>Listening on port %1 (local network)</source>
+        <translation>جارٍ الاستماع على المنفذ %1 (الشبكة المحلية)</translation>
+    </message>
+    <message>
+        <source>Not listening: the key is missing or invalid</source>
+        <translation>الاستماع متوقف: المفتاح مفقود أو غير صالح</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>متوقف</translation>
+    </message>
+    <message>
+        <source>Port %1 is in use</source>
+        <translation>المنفذ %1 قيد الاستخدام</translation>
+    </message>
+    <message>
+        <source>Refused %1: not in the allowed addresses</source>
+        <translation>رُفض %1: ليس ضمن العناوين المسموح بها</translation>
+    </message>
+    <message>
+        <source>Refused %1: too many connections</source>
+        <translation>رُفض %1: تجاوز عدد الاتصالات الحد</translation>
+    </message>
+    <message>
+        <source>Refused %1: too many failed attempts</source>
+        <translation>رُفض %1: تجاوز عدد المحاولات الفاشلة الحد</translation>
+    </message>
+    <message>
+        <source>Stopped listening</source>
+        <translation>توقف الاستماع</translation>
+    </message>
+    <message>
+        <source>The request was dropped without an answer</source>
+        <translation>أُسقط الطلب دون رد</translation>
+    </message>
+    <message>
+        <source>The response is too large</source>
+        <translation>الاستجابة كبيرة جدًا</translation>
+    </message>
+    <message>
+        <source>OwnBox is shutting down</source>
+        <translation>جارٍ إيقاف OwnBox</translation>
+    </message>
+    <message>
+        <source>a frame failed authentication, most likely the key is wrong</source>
+        <translation>تعذّرت المصادقة على أحد الإطارات، والأرجح أن المفتاح غير صحيح</translation>
+    </message>
+    <message>
+        <source>invalid frame length</source>
+        <translation>طول الإطار غير صالح</translation>
+    </message>
+    <message>
+        <source>unsupported protocol version</source>
+        <translation>إصدار البروتوكول غير مدعوم</translation>
+    </message>
+</context>
+<context>
     <name>ResolverSourceWidget</name>
     <message>
         <source>IP list</source>
@@ -12390,6 +14725,14 @@ OwnBox keeps retrying in the background, and restarting OwnBox retries as well.<
         <source>This IP list no longer exists, so it adds no resolvers.</source>
         <translation>قائمة عناوين IP هذه لم تعد موجودة، لذلك لا تضيف أي محلِّلات.</translation>
     </message>
+    <message>
+        <source>Only the first %1 resolvers are used: MasterDNS takes at most %2 pairs of domain and resolver.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only the first %1 resolvers are used.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>RouteDnsEditor</name>
@@ -12398,8 +14741,8 @@ OwnBox keeps retrying in the background, and restarting OwnBox retries as well.<
         <translation>استخدام إعدادات DNS العامة</translation>
     </message>
     <message>
-        <source>The servers set in Routing Settings &gt; DNS.</source>
-        <translation>الخوادم المحددة في إعدادات التوجيه &gt; DNS.</translation>
+        <source>The servers set in Network Settings &gt; DNS.</source>
+        <translation>الخوادم المحددة في إعدادات الشبكة &gt; DNS.</translation>
     </message>
     <message>
         <source>Use custom DNS settings</source>
@@ -12410,8 +14753,8 @@ OwnBox keeps retrying in the background, and restarting OwnBox retries as well.<
         <translation>تحلّ هذه الخوادم محل الخوادم العامة أثناء استخدام ملف تعريف التوجيه هذا.</translation>
     </message>
     <message>
-        <source>Routing Settings use a custom DNS object, so that object applies instead of the values below.</source>
-        <translation>تستخدم إعدادات التوجيه كائن DNS مخصّصًا، لذلك يُطبَّق هذا الكائن بدلًا من القيم الموجودة أدناه.</translation>
+        <source>Network Settings use a custom DNS object, so that object applies instead of the values below.</source>
+        <translation>تستخدم إعدادات الشبكة كائن DNS مخصّصًا، لذلك يُطبَّق هذا الكائن بدلًا من القيم الموجودة أدناه.</translation>
     </message>
     <message>
         <source>DNS servers, e.g. tls://8.8.8.8, https://domain/path or localhost.</source>
@@ -12438,6 +14781,10 @@ OwnBox keeps retrying in the background, and restarting OwnBox retries as well.<
         <translation>خادم DNS الافتراضي</translation>
     </message>
     <message>
+        <source>auto: direct for a profile that proxies only listed sites, otherwise remote.</source>
+        <translation>auto: مباشر (direct) لملف التعريف الذي يمرّر عبر الوكيل المواقع المدرجة فقط، وإلا فبعيد (remote).</translation>
+    </message>
+    <message>
         <source>Enable DNS routing</source>
         <translation>تفعيل توجيه DNS</translation>
     </message>
@@ -12458,24 +14805,274 @@ OwnBox keeps retrying in the background, and restarting OwnBox retries as well.<
         <translation>لا تُوزِّع أي عناوين IPv6 وهمية؛ ويُرد على استعلامات AAAA بنتيجة فارغة.</translation>
     </message>
     <message>
-        <source>The resolver for DNS server names, the hosts file, predefined answers and the advanced DNS settings always come from Routing Settings &gt; DNS.</source>
-        <translation>يأتي دائمًا من إعدادات التوجيه &gt; DNS: المحلِّل الخاص بأسماء خوادم DNS، وملف hosts، والردود المحددة مسبقًا، وإعدادات DNS المتقدمة.</translation>
+        <source>The resolver for DNS server names, the hosts file, predefined answers and the advanced DNS settings always come from Network Settings &gt; DNS.</source>
+        <translation>يأتي دائمًا من إعدادات الشبكة &gt; DNS: المحلِّل الخاص بأسماء خوادم DNS، وملف hosts، والردود المحددة مسبقًا، وإعدادات DNS المتقدمة.</translation>
+    </message>
+</context>
+<context>
+    <name>RouteEditor</name>
+    <message>
+        <source>Protocol</source>
+        <translation>البروتوكول</translation>
+    </message>
+    <message>
+        <source>Proxy</source>
+        <translation>الوكيل</translation>
+    </message>
+    <message>
+        <source>Direct</source>
+        <translation>مباشر</translation>
+    </message>
+    <message>
+        <source>Bypass WARP</source>
+        <translation>تجاوز WARP</translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation>حظر</translation>
+    </message>
+    <message>
+        <source>Hijack DNS</source>
+        <translation>اعتراض DNS</translation>
+    </message>
+    <message>
+        <source>Sniff</source>
+        <translation>كشف البروتوكول</translation>
+    </message>
+    <message>
+        <source>Resolve</source>
+        <translation>تحليل</translation>
+    </message>
+    <message>
+        <source>Set route options</source>
+        <translation>تعيين خيارات المسار</translation>
+    </message>
+    <message>
+        <source>Bypass</source>
+        <translation>تجاوز</translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation>ملف تعريف</translation>
+    </message>
+    <message>
+        <source>Other action</source>
+        <translation>إجراء آخر</translation>
+    </message>
+    <message>
+        <source>Missing profile (id %1)</source>
+        <translation>ملف تعريف مفقود (المعرّف %1)</translation>
+    </message>
+    <message>
+        <source>Destination</source>
+        <translation>الوجهة</translation>
+    </message>
+    <message>
+        <source>Destination port</source>
+        <translation>منفذ الوجهة</translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation>المصدر</translation>
+    </message>
+    <message>
+        <source>Source port</source>
+        <translation>منفذ المصدر</translation>
+    </message>
+    <message>
+        <source>IP version</source>
+        <translation>إصدار IP</translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation>الشبكة</translation>
+    </message>
+    <message>
+        <source>Protocol (sniffed)</source>
+        <translation>البروتوكول (المكتشف)</translation>
+    </message>
+    <message>
+        <source>Inbound</source>
+        <translation>الوارد</translation>
+    </message>
+    <message>
+        <source>Domain</source>
+        <translation>النطاق</translation>
+    </message>
+    <message>
+        <source>Domain suffix</source>
+        <translation>لاحقة النطاق</translation>
+    </message>
+    <message>
+        <source>Domain keyword</source>
+        <translation>كلمة مفتاحية للنطاق</translation>
+    </message>
+    <message>
+        <source>Domain regex</source>
+        <translation>تعبير نمطي للنطاق</translation>
+    </message>
+    <message>
+        <source>Source IP range</source>
+        <translation>نطاق عناوين IP المصدر</translation>
+    </message>
+    <message>
+        <source>Source private IP</source>
+        <translation>عنوان IP خاص للمصدر</translation>
+    </message>
+    <message>
+        <source>IP range</source>
+        <translation>نطاق عناوين IP</translation>
+    </message>
+    <message>
+        <source>Private IP</source>
+        <translation>عنوان IP خاص</translation>
+    </message>
+    <message>
+        <source>Source port range</source>
+        <translation>نطاق منافذ المصدر</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>المنفذ</translation>
+    </message>
+    <message>
+        <source>Port range</source>
+        <translation>نطاق المنافذ</translation>
+    </message>
+    <message>
+        <source>Process name</source>
+        <translation>اسم العملية</translation>
+    </message>
+    <message>
+        <source>Process path</source>
+        <translation>مسار العملية</translation>
+    </message>
+    <message>
+        <source>Process path regex</source>
+        <translation>التعبير النمطي لمسار العملية</translation>
+    </message>
+    <message>
+        <source>Package name</source>
+        <translation>اسم الحزمة</translation>
+    </message>
+    <message>
+        <source>Wi-Fi name (SSID)</source>
+        <translation>اسم Wi-Fi (SSID)</translation>
+    </message>
+    <message>
+        <source>Wi-Fi BSSID</source>
+        <translation>BSSID الخاص بـ Wi-Fi</translation>
+    </message>
+    <message>
+        <source>Rule-set</source>
+        <translation>مجموعة القواعد</translation>
+    </message>
+    <message>
+        <source>Invert</source>
+        <translation>عكس</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>الإجراء</translation>
+    </message>
+    <message>
+        <source>Outbound</source>
+        <translation>الصادر</translation>
+    </message>
+    <message>
+        <source>Override address</source>
+        <translation>استبدال العنوان</translation>
+    </message>
+    <message>
+        <source>Override port</source>
+        <translation>استبدال المنفذ</translation>
+    </message>
+    <message>
+        <source>Fallback delay</source>
+        <translation>تأخير الاحتياط</translation>
+    </message>
+    <message>
+        <source>Spoof SNI</source>
+        <translation>تزييف SNI</translation>
+    </message>
+    <message>
+        <source>Spoof method</source>
+        <translation>طريقة التزييف</translation>
+    </message>
+    <message>
+        <source>Reject with</source>
+        <translation>الرفض بـ</translation>
+    </message>
+    <message>
+        <source>Never switch to drop</source>
+        <translation>لا تتحول أبدًا إلى الإسقاط</translation>
+    </message>
+    <message>
+        <source>Use the sniffed domain as the destination</source>
+        <translation>استخدام النطاق المكتشف كوجهة</translation>
+    </message>
+    <message>
+        <source>Strategy</source>
+        <translation>الاستراتيجية</translation>
+    </message>
+    <message>
+        <source>Ports</source>
+        <translation>المنافذ</translation>
+    </message>
+    <message>
+        <source>App</source>
+        <translation>التطبيق</translation>
+    </message>
+    <message>
+        <source>Connection</source>
+        <translation>الاتصال</translation>
+    </message>
+    <message>
+        <source>any private address</source>
+        <translation>أي عنوان خاص</translation>
+    </message>
+    <message>
+        <source>%1 and %2 more</source>
+        <translation>%1 و%2 أخرى</translation>
+    </message>
+    <message>
+        <source>All traffic</source>
+        <translation>كل حركة البيانات</translation>
+    </message>
+    <message>
+        <source>Not: %1</source>
+        <translation>ليس: %1</translation>
+    </message>
+    <message>
+        <source>This rule has no conditions, so it would catch all traffic. Add a condition, or turn the rule off.</source>
+        <translation>لا تحتوي هذه القاعدة على أي شروط، لذلك ستشمل كل حركة البيانات. أضف شرطًا، أو عطّل القاعدة.</translation>
+    </message>
+    <message>
+        <source>Fragment TLS</source>
+        <translation>تقسيم TLS</translation>
+    </message>
+    <message>
+        <source>Gateway MAC</source>
+        <translation>MAC البوابة</translation>
+    </message>
+    <message>
+        <source>Local network</source>
+        <translation>الشبكة المحلية</translation>
+    </message>
+    <message>
+        <source>Only for rule matching</source>
+        <translation>لمطابقة القواعد فقط</translation>
+    </message>
+</context>
+<context>
+    <name>RouteEditor::ValueChip</name>
+    <message>
+        <source>Remove</source>
+        <translation>إزالة</translation>
     </message>
 </context>
 <context>
     <name>RouteItem</name>
-    <message>
-        <source>No node connected</source>
-        <translation>لا توجد عقدة متصلة</translation>
-    </message>
-    <message>
-        <source>This download requires a proxy. Connect a node first, or fetch directly from %1 just this once. The server will see your network address. Your proxy settings will stay unchanged.</source>
-        <translation>يتطلب هذا التنزيل وكيلا. اتصل بعقدة أولا أو نزّل من %1 مباشرة لهذه المرة فقط. سيرى الخادم عنوان شبكتك. ستبقى إعدادات الوكيل دون تغيير.</translation>
-    </message>
-    <message>
-        <source>Use direct connection once</source>
-        <translation>اتصال مباشر لهذه المرة فقط</translation>
-    </message>
     <message>
         <source>Routing Profile</source>
         <translation>ملف تعريف التوجيه</translation>
@@ -12589,10 +15186,6 @@ OwnBox keeps retrying in the background, and restarting OwnBox retries as well.<
         <translation>السماح بالتوجيه إلى القفزات الداخلية</translation>
     </message>
     <message>
-        <source>Add a rule for each OpenVPN, OpenConnect or IKEv2 hop behind this exit.</source>
-        <translation>أضف قاعدة لكل قفزة OpenVPN أو OpenConnect أو IKEv2 خلف هذا الخروج.</translation>
-    </message>
-    <message>
         <source>%1 route prefer</source>
         <translation>تفضيل المسار %1</translation>
     </message>
@@ -12645,8 +15238,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>متابعة التحرير</translation>
     </message>
     <message>
-        <source>Final Exit</source>
-        <translation>الخروج النهائي</translation>
+        <source>Default outbound</source>
+        <translation>الصادر الافتراضي</translation>
     </message>
     <message>
         <source>Remote profile</source>
@@ -12665,12 +15258,349 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>كل تحديث يستبدل القواعد المستمدة من الرابط، لذلك لا تبقى التعديلات عليها إلا حتى التحديث التالي. القواعد المضافة هنا تبقى محفوظة.</translation>
     </message>
     <message>
-        <source>OpenVPN, OpenConnect and IKEv2 profiles started together with this routing profile. Each one adds an endpoint rule to the list, which you can move but not edit.</source>
-        <translation>ملفات تعريف OpenVPN و OpenConnect و IKEv2 التي تُشغَّل مع ملف تعريف التوجيه هذا. يضيف كل منها قاعدة نقطة نهاية إلى القائمة، ويمكن نقلها ولكن لا يمكن تعديلها.</translation>
-    </message>
-    <message>
         <source>Choose a profile</source>
         <translation>اختر ملف تعريف</translation>
+    </message>
+    <message>
+        <source>Add a rule for each OpenVPN, OpenConnect, IKEv2, SSTP, Tailscale or NetBird hop behind this exit.</source>
+        <translation>أضف قاعدة لكل قفزة OpenVPN أو OpenConnect أو IKEv2 أو SSTP أو Tailscale أو NetBird خلف هذا الخروج.</translation>
+    </message>
+    <message>
+        <source>OpenVPN, OpenConnect, IKEv2, SSTP, Tailscale and NetBird profiles started together with this routing profile. Each one adds an endpoint rule to the list, which you can move but not edit.</source>
+        <translation>ملفات تعريف OpenVPN و OpenConnect و IKEv2 و SSTP و Tailscale و NetBird التي تُشغَّل مع ملف تعريف التوجيه هذا. يضيف كل منها قاعدة نقطة نهاية إلى القائمة، ويمكن نقلها ولكن لا يمكن تعديلها.</translation>
+    </message>
+    <message>
+        <source>No node connected</source>
+        <translation>لا توجد عقدة متصلة</translation>
+    </message>
+    <message>
+        <source>This download requires a proxy. Connect a node first, or fetch directly from %1 just this once. The server will see your network address. Your proxy settings will stay unchanged.</source>
+        <translation>يتطلب هذا التنزيل وكيلا. اتصل بعقدة أولا أو نزّل من %1 مباشرة لهذه المرة فقط. سيرى الخادم عنوان شبكتك. ستبقى إعدادات الوكيل دون تغيير.</translation>
+    </message>
+    <message>
+        <source>Use direct connection once</source>
+        <translation>اتصال مباشر لهذه المرة فقط</translation>
+    </message>
+</context>
+<context>
+    <name>RouteRuleEditor</name>
+    <message>
+        <source>Rule name</source>
+        <translation>اسم القاعدة</translation>
+    </message>
+    <message>
+        <source>AND</source>
+        <translation>AND</translation>
+    </message>
+    <message>
+        <source>OR</source>
+        <translation>OR</translation>
+    </message>
+    <message>
+        <source>+ Add condition</source>
+        <translation>+ إضافة شرط</translation>
+    </message>
+    <message>
+        <source>Invert: match only what this rule would not match</source>
+        <translation>عكس: يطابق ما لن تطابقه هذه القاعدة فقط</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>افتراضي</translation>
+    </message>
+    <message>
+        <source>Drop</source>
+        <translation>إسقاط</translation>
+    </message>
+    <message>
+        <source>Reply</source>
+        <translation>رد</translation>
+    </message>
+    <message>
+        <source>Otherwise sing-box drops instead after 50 rejects in 30 s.</source>
+        <translation>وإلا فإن sing-box يُسقط بدلًا من ذلك بعد 50 رفضًا خلال 30 ث.</translation>
+    </message>
+    <message>
+        <source>IPv4 only</source>
+        <translation>IPv4 فقط</translation>
+    </message>
+    <message>
+        <source>IPv6 only</source>
+        <translation>IPv6 فقط</translation>
+    </message>
+    <message>
+        <source>Prefer IPv4</source>
+        <translation>تفضيل IPv4</translation>
+    </message>
+    <message>
+        <source>Prefer IPv6</source>
+        <translation>تفضيل IPv6</translation>
+    </message>
+    <message>
+        <source>Connection options</source>
+        <translation>خيارات الاتصال</translation>
+    </message>
+    <message>
+        <source>Override, TLS fragment, TLS spoof</source>
+        <translation>الاستبدال، وتقسيم TLS، وتزييف TLS</translation>
+    </message>
+    <message>
+        <source>Keep the original</source>
+        <translation>الاحتفاظ بالأصل</translation>
+    </message>
+    <message>
+        <source>Fallback delay, such as 500ms</source>
+        <translation>تأخير الاحتياط، مثل 500ms</translation>
+    </message>
+    <message>
+        <source>Server name to send</source>
+        <translation>اسم الخادم المراد إرساله</translation>
+    </message>
+    <message>
+        <source>Default method</source>
+        <translation>الطريقة الافتراضية</translation>
+    </message>
+    <message>
+        <source>sing-box JSON</source>
+        <translation>sing-box JSON</translation>
+    </message>
+    <message>
+        <source>Add a value</source>
+        <translation>إضافة قيمة</translation>
+    </message>
+    <message>
+        <source>Choose app</source>
+        <translation>اختيار تطبيق</translation>
+    </message>
+    <message>
+        <source>Pick a running program, or one that has used the network</source>
+        <translation>اختر برنامجًا قيد التشغيل، أو برنامجًا استخدم الشبكة</translation>
+    </message>
+    <message>
+        <source>This rule&apos;s profile no longer exists. Pick another one to see the JSON.</source>
+        <translation>ملف تعريف هذه القاعدة لم يعد موجودًا. اختر ملفًا آخر لعرض JSON.</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>تم</translation>
+    </message>
+    <message>
+        <source>%1 applies, Esc reverts</source>
+        <translation>%1 للتطبيق، و Esc للتراجع</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more</source>
+        <translation>
+            <numerusform>%n أخرى</numerusform>
+            <numerusform>قيمة أخرى</numerusform>
+            <numerusform>قيمتان أخريان</numerusform>
+            <numerusform>%n قيم أخرى</numerusform>
+            <numerusform>%n قيمةً أخرى</numerusform>
+            <numerusform>%n قيمة أخرى</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Show all values</source>
+        <translation>عرض كل القيم</translation>
+    </message>
+    <message>
+        <source>Edit as text</source>
+        <translation>تعديل كنص</translation>
+    </message>
+    <message>
+        <source>Type or paste values</source>
+        <translation>اكتب القيم أو الصقها</translation>
+    </message>
+    <message>
+        <source>Copy &quot;%1&quot;</source>
+        <translation>نسخ &quot;%1&quot;</translation>
+    </message>
+    <message>
+        <source>Copy all values</source>
+        <translation>نسخ كل القيم</translation>
+    </message>
+    <message>
+        <source>Outbounds that take domains still get the domain, not the resolved address.</source>
+        <translation>تظل الصادرات التي تقبل النطاقات تتلقى النطاق، لا العنوان الذي تم تحليله.</translation>
+    </message>
+    <message>
+        <source>Disorder works only with a direct outbound.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RouteRuleList</name>
+    <message>
+        <source>Inner hop of %1, from the Endpoints tab</source>
+        <translation>قفزة داخلية من %1، من علامة تبويب نقاط النهاية</translation>
+    </message>
+    <message>
+        <source>From the Endpoints tab</source>
+        <translation>من علامة تبويب نقاط النهاية</translation>
+    </message>
+    <message>
+        <source>%1 endpoint, from the Endpoints tab</source>
+        <translation>نقطة النهاية %1، من علامة تبويب نقاط النهاية</translation>
+    </message>
+    <message>
+        <source>Everything else</source>
+        <translation>كل ما عدا ذلك</translation>
+    </message>
+    <message>
+        <source>The default route. Always last, set above the list.</source>
+        <translation>المسار الافتراضي. يأتي دائمًا في الأخير، ويُضبط أعلى القائمة.</translation>
+    </message>
+    <message>
+        <source>Quick list</source>
+        <translation>قائمة سريعة</translation>
+    </message>
+    <message>
+        <source>empty</source>
+        <translation>فارغ</translation>
+    </message>
+    <message>
+        <source>Off · %1</source>
+        <translation>معطّل · %1</translation>
+    </message>
+    <message>
+        <source>Entry &quot;%1&quot;: %2</source>
+        <translation>المدخل &quot;%1&quot;: %2</translation>
+    </message>
+    <message>
+        <source>Endpoint</source>
+        <translation>نقطة النهاية</translation>
+    </message>
+    <message>
+        <source>Rules</source>
+        <translation>القواعد</translation>
+    </message>
+</context>
+<context>
+    <name>RouteRulesPage</name>
+    <message>
+        <source>New rule</source>
+        <translation>قاعدة جديدة</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>تكرار</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>حذف</translation>
+    </message>
+    <message>
+        <source>Filter rules</source>
+        <translation>تصفية القواعد</translation>
+    </message>
+    <message>
+        <source>Filter by name, domain or app</source>
+        <translation>تصفية حسب الاسم أو النطاق أو التطبيق</translation>
+    </message>
+    <message>
+        <source>Select a rule to edit it.</source>
+        <translation>حدّد قاعدة لتعديلها.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n rules selected</source>
+        <translation>
+            <numerusform>لا توجد قواعد محددة (%n)</numerusform>
+            <numerusform>قاعدة واحدة محددة</numerusform>
+            <numerusform>قاعدتان محددتان</numerusform>
+            <numerusform>%n قواعد محددة</numerusform>
+            <numerusform>%n قاعدة محددة</numerusform>
+            <numerusform>%n قاعدة محددة</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Rule %1 &quot;%2&quot;</source>
+        <translation>القاعدة %1 &quot;%2&quot;</translation>
+    </message>
+    <message>
+        <source>Then</source>
+        <translation>الإجراء</translation>
+    </message>
+    <message>
+        <source>%1 list</source>
+        <translation>قائمة %1</translation>
+    </message>
+    <message>
+        <source>Entry %1 (&quot;%2&quot;): %3</source>
+        <translation>المدخل %1 (&quot;%2&quot;): %3</translation>
+    </message>
+    <message>
+        <source>Remove all entries</source>
+        <translation>إزالة كل المدخلات</translation>
+    </message>
+    <message>
+        <source>Remove endpoint</source>
+        <translation>إزالة نقطة النهاية</translation>
+    </message>
+    <message>
+        <source>Rule %1</source>
+        <translation>القاعدة %1</translation>
+    </message>
+    <message>
+        <source>%1 copy</source>
+        <translation>نسخة من %1</translation>
+    </message>
+    <message>
+        <source>Move to top</source>
+        <translation>نقل إلى الأعلى</translation>
+    </message>
+    <message>
+        <source>Move to bottom</source>
+        <translation>نقل إلى الأسفل</translation>
+    </message>
+    <message>
+        <source>Enable</source>
+        <translation>تفعيل</translation>
+    </message>
+    <message>
+        <source>Disable</source>
+        <translation>تعطيل</translation>
+    </message>
+</context>
+<context>
+    <name>RouteThenPicker</name>
+    <message>
+        <source>Search profiles</source>
+        <translation>بحث في ملفات التعريف</translation>
+    </message>
+    <message>
+        <source>Current choice</source>
+        <translation>الاختيار الحالي</translation>
+    </message>
+    <message>
+        <source>Send through</source>
+        <translation>إرسال عبر</translation>
+    </message>
+    <message>
+        <source>Stop it</source>
+        <translation>إيقافه</translation>
+    </message>
+    <message>
+        <source>Other actions</source>
+        <translation>إجراءات أخرى</translation>
+    </message>
+    <message>
+        <source>A specific profile</source>
+        <translation>ملف تعريف محدد</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n more profiles: type to find them.</source>
+        <translation>
+            <numerusform>%n ملف تعريف إضافي: اكتب للبحث عنها.</numerusform>
+            <numerusform>ملف تعريف إضافي واحد: اكتب للبحث عنه.</numerusform>
+            <numerusform>ملفا تعريف إضافيان: اكتب للبحث عنهما.</numerusform>
+            <numerusform>%n ملفات تعريف إضافية: اكتب للبحث عنها.</numerusform>
+            <numerusform>%n ملف تعريف إضافيًا: اكتب للبحث عنه.</numerusform>
+            <numerusform>%n ملف تعريف إضافي: اكتب للبحث عنه.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Nothing matches.</source>
+        <translation>لا توجد نتائج مطابقة.</translation>
     </message>
 </context>
 <context>
@@ -12830,98 +15760,6 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Show in the profile list</source>
         <translation>عرض في قائمة ملفات التعريف</translation>
-    </message>
-</context>
-<context>
-    <name>ScannerUi</name>
-    <message>
-        <source>%1 / %2 (%3%)</source>
-        <translation>%1 / %2 (%3%)</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n found</source>
-        <translation>
-            <numerusform>لا توجد نتائج مكتشفة</numerusform>
-            <numerusform>نتيجة واحدة مكتشفة</numerusform>
-            <numerusform>نتيجتان مكتشفتان</numerusform>
-            <numerusform>%n نتائج مكتشفة</numerusform>
-            <numerusform>%n نتيجةً مكتشفةً</numerusform>
-            <numerusform>%n نتيجة مكتشفة</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <source>%n removed</source>
-        <translation>
-            <numerusform>لم تُزَل أي نتيجة</numerusform>
-            <numerusform>أُزيلت نتيجة واحدة</numerusform>
-            <numerusform>أُزيلت نتيجتان</numerusform>
-            <numerusform>أُزيلت %n نتائج</numerusform>
-            <numerusform>أُزيلت %n نتيجةً</numerusform>
-            <numerusform>أُزيلت %n نتيجة</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Completed</source>
-        <translation>مكتمل</translation>
-    </message>
-    <message>
-        <source>Failed</source>
-        <translation>فشل</translation>
-    </message>
-    <message>
-        <source>Failed to store the scan.</source>
-        <translation>تعذّر حفظ الفحص.</translation>
-    </message>
-    <message>
-        <source>Idle</source>
-        <translation>في وضع الانتظار</translation>
-    </message>
-    <message>
-        <source>Only a saved DNSTT, MasterDNS or XDNS profile can be used to find resolvers; save the profile first.</source>
-        <translation>لا يمكن استخدام إلا ملف تعريف DNSTT أو MasterDNS أو XDNS محفوظ للعثور على المحلِّلات؛ احفظ ملف التعريف أولًا.</translation>
-    </message>
-    <message>
-        <source>Paused</source>
-        <translation>متوقف مؤقتًا</translation>
-    </message>
-    <message>
-        <source>Pausing…</source>
-        <translation>جارٍ الإيقاف المؤقت…</translation>
-    </message>
-    <message>
-        <source>Resolvers for %1</source>
-        <translation>المحلِّلات لـ %1</translation>
-    </message>
-    <message>
-        <source>Running</source>
-        <translation>قيد التشغيل</translation>
-    </message>
-    <message numerus="yes">
-        <source>Starting over keeps the %n current result(s) until the first new one replaces them. Continue?</source>
-        <translation>
-            <numerusform>البدء من جديد لا يُبقي أي نتيجة حالية. هل تريد المتابعة؟</numerusform>
-            <numerusform>البدء من جديد يُبقي نتيجة واحدة حالية حتى تحلّ محلّها أول نتيجة جديدة. هل تريد المتابعة؟</numerusform>
-            <numerusform>البدء من جديد يُبقي نتيجتين حاليتين حتى تحلّ محلّهما أول نتيجة جديدة. هل تريد المتابعة؟</numerusform>
-            <numerusform>البدء من جديد يُبقي %n نتائج حالية حتى تحلّ محلّها أول نتيجة جديدة. هل تريد المتابعة؟</numerusform>
-            <numerusform>البدء من جديد يُبقي %n نتيجةً حالية حتى تحلّ محلّها أول نتيجة جديدة. هل تريد المتابعة؟</numerusform>
-            <numerusform>البدء من جديد يُبقي %n نتيجة حالية حتى تحلّ محلّها أول نتيجة جديدة. هل تريد المتابعة؟</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>The scan could not be started.</source>
-        <translation>تعذّر بدء الفحص.</translation>
-    </message>
-    <message>
-        <source>The targets changed since this scan was paused, so it cannot resume. Start over from the beginning?</source>
-        <translation>تغيّرت الأهداف منذ إيقاف هذا الفحص مؤقتًا، لذلك لا يمكن استئنافه. هل تريد البدء من البداية؟</translation>
-    </message>
-    <message>
-        <source>This scan stopped partway. Starting over discards its progress. Continue?</source>
-        <translation>توقف هذا الفحص في منتصف الطريق. البدء من جديد يحذف تقدّمه. هل تريد المتابعة؟</translation>
-    </message>
-    <message>
-        <source>Find resolvers</source>
-        <translation>إيجاد المحلِّلات</translation>
     </message>
 </context>
 <context>
@@ -13432,6 +16270,137 @@ Remove that endpoint from this routing profile as well?</source>
     </message>
 </context>
 <context>
+    <name>ScannerUi</name>
+    <message>
+        <source>%1 / %2 (%3%)</source>
+        <translation>%1 / %2 (%3%)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n found</source>
+        <translation>
+            <numerusform>لا توجد نتائج مكتشفة</numerusform>
+            <numerusform>نتيجة واحدة مكتشفة</numerusform>
+            <numerusform>نتيجتان مكتشفتان</numerusform>
+            <numerusform>%n نتائج مكتشفة</numerusform>
+            <numerusform>%n نتيجةً مكتشفةً</numerusform>
+            <numerusform>%n نتيجة مكتشفة</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n removed</source>
+        <translation>
+            <numerusform>لم تُزَل أي نتيجة</numerusform>
+            <numerusform>أُزيلت نتيجة واحدة</numerusform>
+            <numerusform>أُزيلت نتيجتان</numerusform>
+            <numerusform>أُزيلت %n نتائج</numerusform>
+            <numerusform>أُزيلت %n نتيجةً</numerusform>
+            <numerusform>أُزيلت %n نتيجة</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Completed</source>
+        <translation>مكتمل</translation>
+    </message>
+    <message>
+        <source>Failed</source>
+        <translation>فشل</translation>
+    </message>
+    <message>
+        <source>Failed to store the scan.</source>
+        <translation>تعذّر حفظ الفحص.</translation>
+    </message>
+    <message>
+        <source>Idle</source>
+        <translation>في وضع الانتظار</translation>
+    </message>
+    <message>
+        <source>Only a saved DNSTT, MasterDNS or XDNS profile can be used to find resolvers; save the profile first.</source>
+        <translation>لا يمكن استخدام إلا ملف تعريف DNSTT أو MasterDNS أو XDNS محفوظ للعثور على المحلِّلات؛ احفظ ملف التعريف أولًا.</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>متوقف مؤقتًا</translation>
+    </message>
+    <message>
+        <source>Pausing…</source>
+        <translation>جارٍ الإيقاف المؤقت…</translation>
+    </message>
+    <message>
+        <source>Resolvers for %1</source>
+        <translation>المحلِّلات لـ %1</translation>
+    </message>
+    <message>
+        <source>Running</source>
+        <translation>قيد التشغيل</translation>
+    </message>
+    <message numerus="yes">
+        <source>Starting over keeps the %n current result(s) until the first new one replaces them. Continue?</source>
+        <translation>
+            <numerusform>البدء من جديد لا يُبقي أي نتيجة حالية. هل تريد المتابعة؟</numerusform>
+            <numerusform>البدء من جديد يُبقي نتيجة واحدة حالية حتى تحلّ محلّها أول نتيجة جديدة. هل تريد المتابعة؟</numerusform>
+            <numerusform>البدء من جديد يُبقي نتيجتين حاليتين حتى تحلّ محلّهما أول نتيجة جديدة. هل تريد المتابعة؟</numerusform>
+            <numerusform>البدء من جديد يُبقي %n نتائج حالية حتى تحلّ محلّها أول نتيجة جديدة. هل تريد المتابعة؟</numerusform>
+            <numerusform>البدء من جديد يُبقي %n نتيجةً حالية حتى تحلّ محلّها أول نتيجة جديدة. هل تريد المتابعة؟</numerusform>
+            <numerusform>البدء من جديد يُبقي %n نتيجة حالية حتى تحلّ محلّها أول نتيجة جديدة. هل تريد المتابعة؟</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The scan could not be started.</source>
+        <translation>تعذّر بدء الفحص.</translation>
+    </message>
+    <message>
+        <source>The targets changed since this scan was paused, so it cannot resume. Start over from the beginning?</source>
+        <translation>تغيّرت الأهداف منذ إيقاف هذا الفحص مؤقتًا، لذلك لا يمكن استئنافه. هل تريد البدء من البداية؟</translation>
+    </message>
+    <message>
+        <source>This scan stopped partway. Starting over discards its progress. Continue?</source>
+        <translation>توقف هذا الفحص في منتصف الطريق. البدء من جديد يحذف تقدّمه. هل تريد المتابعة؟</translation>
+    </message>
+    <message>
+        <source>Find resolvers</source>
+        <translation>إيجاد المحلِّلات</translation>
+    </message>
+</context>
+<context>
+    <name>ServiceCheckSelector</name>
+    <message>
+        <source>Loading services</source>
+        <translation>جارٍ تحميل الخدمات</translation>
+    </message>
+    <message>
+        <source>No services available</source>
+        <translation>لا توجد خدمات متاحة</translation>
+    </message>
+    <message>
+        <source>AI</source>
+        <translation>AI</translation>
+    </message>
+    <message>
+        <source>Streaming</source>
+        <translation>البث</translation>
+    </message>
+    <message>
+        <source>Social</source>
+        <translation>التواصل الاجتماعي</translation>
+    </message>
+    <message>
+        <source>IP reputation</source>
+        <translation>سمعة عنوان IP</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>أخرى</translation>
+    </message>
+    <message>
+        <source>Services unavailable. Check the core and reopen this window.</source>
+        <translation>الخدمات غير متاحة. تحقّق من النواة ثم أعد فتح هذه النافذة.</translation>
+    </message>
+    <message>
+        <source>Choose services</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>StartStopButton</name>
     <message>
         <source>Select a profile to start</source>
@@ -13472,6 +16441,14 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Kill switch is not active</source>
         <translation>مفتاح الإيقاف الطارئ غير نشط</translation>
+    </message>
+    <message>
+        <source>Connecting</source>
+        <translation type="unfinished">جارٍ الاتصال</translation>
+    </message>
+    <message>
+        <source>Stopping</source>
+        <translation type="unfinished">جارٍ الإيقاف</translation>
     </message>
 </context>
 <context>
@@ -13603,6 +16580,10 @@ Remove that endpoint from this routing profile as well?</source>
         <source>Traffic resets on %1</source>
         <translation>يُعاد ضبط حركة البيانات في %1</translation>
     </message>
+    <message>
+        <source>Subscription traffic usage</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Sys::CoreDiagnostics</name>
@@ -13645,6 +16626,49 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Show in folder</source>
         <translation>عرض في المجلد</translation>
+    </message>
+</context>
+<context>
+    <name>Sys::CoreElevation</name>
+    <message>
+        <source>The Windows administrator prompt was declined or could not be shown.</source>
+        <translation>تم رفض نافذة طلب صلاحيات المسؤول في Windows، أو تعذّر عرضها.</translation>
+    </message>
+    <message>
+        <source>Done.</source>
+        <translation>تم.</translation>
+    </message>
+    <message>
+        <source>The helper did not receive administrator rights.</source>
+        <translation>لم يحصل المساعد على صلاحيات المسؤول.</translation>
+    </message>
+    <message>
+        <source>Windows asked for a different administrator account; the grant must come from your own account.</source>
+        <translation>طلب Windows حساب مسؤول آخر؛ يجب أن تُمنح الصلاحية من حسابك الخاص.</translation>
+    </message>
+    <message>
+        <source>The helper was started with invalid arguments.</source>
+        <translation>بدأ المساعد بوسائط غير صالحة.</translation>
+    </message>
+    <message>
+        <source>Could not copy OwnBoxCore into its protected folder.</source>
+        <translation>تعذّر نسخ OwnBoxCore إلى المجلد المحمي الخاص به.</translation>
+    </message>
+    <message>
+        <source>Could not register the scheduled task that starts OwnBoxCore as administrator.</source>
+        <translation>تعذّر إنشاء المهمة المجدولة التي تشغّل OwnBoxCore بصلاحيات المسؤول.</translation>
+    </message>
+    <message>
+        <source>Could not remove the scheduled task or the protected copy of OwnBoxCore.</source>
+        <translation>تعذّر حذف المهمة المجدولة أو النسخة المحمية من OwnBoxCore.</translation>
+    </message>
+    <message>
+        <source>Could not prepare or start the updater.</source>
+        <translation>تعذّر تحضير أداة التحديث أو تشغيلها.</translation>
+    </message>
+    <message>
+        <source>The helper failed with exit code 0x%1.</source>
+        <translation>فشل المساعد برمز الخروج 0x%1.</translation>
     </message>
 </context>
 <context>
@@ -13775,6 +16799,14 @@ Remove that endpoint from this routing profile as well?</source>
         <source>Copied</source>
         <translation>تم النسخ</translation>
     </message>
+    <message>
+        <source>OTP Codes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OTP accounts</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>TrayPopupFrame</name>
@@ -13785,6 +16817,10 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Close</source>
         <translation>إغلاق</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -13820,6 +16856,30 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Page %1/%2</source>
         <translation>الصفحة %1/%2</translation>
+    </message>
+    <message>
+        <source>Routing profiles</source>
+        <translation type="unfinished">ملفات تعريف التوجيه</translation>
+    </message>
+    <message>
+        <source>Servers and groups</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Previous page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 (group)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Active: %1</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -13979,10 +17039,6 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>The spoof SNI must differ from the real SNI.</source>
         <translation>يجب أن يختلف SNI المموَّه عن SNI الحقيقي.</translation>
-    </message>
-    <message>
-        <source>TLS spoof is skipped while TLS fragment or record fragment is on with a uTLS fingerprint.</source>
-        <translation>يُتخطى تمويه TLS عندما تكون تجزئة TLS أو تجزئة السجلات مفعّلة مع بصمة uTLS.</translation>
     </message>
     <message>
         <source>sing-box cannot verify the REALITY ML-DSA-65 key, and ignoring it would weaken the server check. Only VLESS profiles running on Xray support it.</source>
@@ -14637,8 +17693,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>&quot;%1&quot; ليس مجموعة تشفير TLS 1.2 تدعمها النواة، مثل ECDHE-RSA-AES256-GCM-SHA384.</translation>
     </message>
     <message>
-        <source>&quot;%1&quot; is not a TLS group the core supports. Use X25519, P-256, P-384 or P-521, separated by colons.</source>
-        <translation>&quot;%1&quot; ليس مجموعة TLS تدعمها النواة. استخدم X25519 أو P-256 أو P-384 أو P-521، مفصولة بنقطتين رأسيتين.</translation>
+        <source>&quot;%1&quot; is not a TLS group the core supports. Use X25519, X25519MLKEM768, P-256, P-384 or P-521, separated by colons.</source>
+        <translation>&quot;%1&quot; ليس مجموعة TLS تدعمها النواة. استخدم X25519 أو X25519MLKEM768 أو P-256 أو P-384 أو P-521، مفصولة بنقطتين رأسيتين.</translation>
     </message>
     <message>
         <source>Must be 0 (off) or at least 68.</source>
@@ -15376,8 +18432,8 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>DNS مباشر &quot;%1&quot;: %2</translation>
     </message>
     <message>
-        <source>The default DNS server must be remote or direct, not &quot;%1&quot;.</source>
-        <translation>يجب أن يكون خادم DNS الافتراضي بعيدًا أو مباشرًا، لا &quot;%1&quot;.</translation>
+        <source>The default DNS server must be auto, remote or direct, not &quot;%1&quot;.</source>
+        <translation>يجب أن يكون خادم DNS الافتراضي auto أو remote أو direct، لا &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>The profile&apos;s own DNS settings were dropped, so it uses the global ones: %1</source>
@@ -15460,14 +18516,6 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>أضف قيمة بعد &quot;%1:&quot;.</translation>
     </message>
     <message>
-        <source>Start the line with domain:, suffix:, keyword:, regex:, ruleset: or ip:.</source>
-        <translation>ابدأ السطر بإحدى البادئات: domain:، suffix:، keyword:، regex:، ruleset: أو ip:.</translation>
-    </message>
-    <message>
-        <source>Start the line with processName: or processPath:.</source>
-        <translation>ابدأ السطر بـ processName: أو processPath:.</translation>
-    </message>
-    <message>
         <source>Write only the domain, without a scheme such as https://; as written, this never matches.</source>
         <translation>اكتب النطاق فقط دون بروتوكول مثل https://؛ بصيغته الحالية لن يطابق هذا أبدًا.</translation>
     </message>
@@ -15542,18 +18590,6 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Unknown rule-set. Use a built-in name such as geosite-google, or an http(s) URL of a .srs or .json rule-set file.</source>
         <translation>مجموعة قواعد غير معروفة. استخدم اسمًا مدمجًا مثل geosite-google، أو عنوان URL من نوع http(s) لملف مجموعة قواعد بامتداد .srs أو .json.</translation>
-    </message>
-    <message>
-        <source>A route-options rule cannot turn on both tls_fragment and tls_record_fragment; keep one, or use a route rule, which accepts both.</source>
-        <translation>لا يمكن لقاعدة خيارات المسار تفعيل tls_fragment و tls_record_fragment معًا؛ أبقِ واحدًا منهما، أو استخدم قاعدة مسار، فهي تقبل الاثنين.</translation>
-    </message>
-    <message>
-        <source>A route-options rule must set at least one option: override_address, override_port, tls_fragment, tls_record_fragment or tls_spoof.</source>
-        <translation>يجب أن تحدد قاعدة خيارات المسار خيارًا واحدًا على الأقل: override_address، أو override_port، أو tls_fragment، أو tls_record_fragment، أو tls_spoof.</translation>
-    </message>
-    <message>
-        <source>Has no effect unless tls_fragment is on.</source>
-        <translation>لا يُحدث أثرًا ما لم يكن tls_fragment مفعّلًا.</translation>
     </message>
     <message>
         <source>Has no effect without a tls_spoof host name.</source>
@@ -16051,10 +19087,6 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>لا يمكن لقواعد التوجيه استخدام السلسلة &quot;%1&quot;: تحتوي على محدِّد تلقائي، لذلك يمكن تشغيلها فقط. اختر اتصالًا صادرًا آخر.</translation>
     </message>
     <message>
-        <source>Autoselector profiles cannot be used as route rule outbound. They are inherently too heavy to be used as auxiliary outbounds.</source>
-        <translation>لا يمكن استخدام ملفات تعريف المحدِّد التلقائي كاتصال صادر لقاعدة توجيه؛ فهي بطبيعتها ثقيلة جدًا لتُستخدم كاتصالات صادرة مساعدة.</translation>
-    </message>
-    <message>
         <source>Not a valid regular expression: %1 (at character %2).</source>
         <translation>تعبير نمطي غير صالح: %1 (عند الحرف %2).</translation>
     </message>
@@ -16178,17 +19210,6 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>A realm link carries the Hysteria password in its auth parameter, and it is missing.</source>
         <translation>يحمل رابط realm كلمة مرور Hysteria في معامل auth، وهذا المعامل مفقود.</translation>
-    </message>
-    <message numerus="yes">
-        <source>Add %n linked subscription(s)</source>
-        <translation>
-            <numerusform>إضافة الاشتراكات المرتبطة (%n)</numerusform>
-            <numerusform>إضافة اشتراك مرتبط واحد</numerusform>
-            <numerusform>إضافة اشتراكين مرتبطين</numerusform>
-            <numerusform>إضافة %n اشتراكات مرتبطة</numerusform>
-            <numerusform>إضافة %n اشتراكًا مرتبطًا</numerusform>
-            <numerusform>إضافة %n اشتراك مرتبط</numerusform>
-        </translation>
     </message>
     <message>
         <source>Add the server&apos;s base64 ECH config here: Xray cannot look it up the way mihomo does.</source>
@@ -16493,10 +19514,6 @@ Remove that endpoint from this routing profile as well?</source>
         <translation>لا يستطيع sing-box إرسال ترويسة HTTP الخام لـ TCP عبر TLS، ولا يشغّل OwnBox بروتوكول %1 إلا على sing-box.</translation>
     </message>
     <message>
-        <source>sing-box cannot verify the REALITY ML-DSA-65 key, and ignoring it would weaken the server check. OwnBox runs %1 only on sing-box.</source>
-        <translation>لا يستطيع sing-box التحقق من مفتاح REALITY ML-DSA-65، وتجاهله سيُضعف فحص الخادم. ولا يشغّل OwnBox بروتوكول %1 إلا على sing-box.</translation>
-    </message>
-    <message>
         <source>sing-box does not read Xray&apos;s QUIC settings, so they were dropped.</source>
         <translation>لا يقرأ sing-box إعدادات QUIC الخاصة بـ Xray، لذلك تم إسقاطها.</translation>
     </message>
@@ -16568,6 +19585,290 @@ Remove that endpoint from this routing profile as well?</source>
         <source>%1 inside %2 is not supported.</source>
         <translation>%1 داخل %2 غير مدعوم.</translation>
     </message>
+    <message>
+        <source>A route-options rule must set at least one option: override_address, override_port, tls_fragment or tls_spoof.</source>
+        <translation>يجب أن تحدد قاعدة خيارات المسار خيارًا واحدًا على الأقل: override_address، أو override_port، أو tls_fragment، أو tls_spoof.</translation>
+    </message>
+    <message>
+        <source>Has no effect unless tls_fragment is segment.</source>
+        <translation>لا يُحدث أثرًا ما لم يكن tls_fragment هو segment.</translation>
+    </message>
+    <message>
+        <source>Connection rotation needs HTTP/2 or HTTP/3.</source>
+        <translation>يتطلب تدوير الاتصال HTTP/2 أو HTTP/3.</translation>
+    </message>
+    <message>
+        <source>These DERP server options are not supported and were ignored: %1.</source>
+        <translation>خيارات خادم DERP هذه غير مدعومة وتم تجاهلها: %1.</translation>
+    </message>
+    <message>
+        <source>A DERP region is one of the control server&apos;s; clear it to use your own servers.</source>
+        <translation>منطقة DERP تابعة لخادم التحكم؛ امسحها لاستخدام خوادمك الخاصة.</translation>
+    </message>
+    <message>
+        <source>Routing rules cannot use the chain &quot;%1&quot;. %2</source>
+        <translation>لا يمكن لقواعد التوجيه استخدام السلسلة &quot;%1&quot;. %2</translation>
+    </message>
+    <message>
+        <source>Xray cannot send a client certificate, so a server that needs one refuses the connection.</source>
+        <translation>لا يستطيع Xray إرسال شهادة عميل، لذلك سيرفض الخادم الذي يحتاج إليها الاتصال.</translation>
+    </message>
+    <message>
+        <source>This looks like a subscription address, so it was not added as a profile.</source>
+        <translation>يبدو أن هذا عنوان اشتراك، لذلك لم تتم إضافته كملف تعريف.</translation>
+    </message>
+    <message>
+        <source>Xray needs the ECH configuration or a DNS server to look it up, so ECH was left off.</source>
+        <translation>يحتاج Xray إلى تكوين ECH أو خادم DNS للبحث عنه، لذلك بقي ECH متوقفًا.</translation>
+    </message>
+    <message>
+        <source>This chain connects without &quot;%1&quot;, which is not in the imported text. To keep it, import the whole config.</source>
+        <translation>تتصل هذه السلسلة من دون &quot;%1&quot;، لأنه غير موجود في النص المستورد. للإبقاء عليه، استورد التكوين بالكامل.</translation>
+    </message>
+    <message>
+        <source>XTLS Vision cannot be used with the raw TCP HTTP header; clear the flow.</source>
+        <translation>لا يمكن استخدام XTLS Vision مع ترويسة HTTP الخام لـ TCP؛ امسح قيمة flow.</translation>
+    </message>
+    <message>
+        <source>Must be a number from 0 to 1, for example 0.1.</source>
+        <translation>يجب أن يكون رقمًا من 0 إلى 1، مثل 0.1.</translation>
+    </message>
+    <message>
+        <source>With the HTTP mask, everything over QUIC means HTTP/3, which needs TLS.</source>
+        <translation>مع قناع HTTP، يعني «كل شيء عبر QUIC» استخدام HTTP/3 الذي يحتاج إلى TLS.</translation>
+    </message>
+    <message>
+        <source>Only Sudoku v2 is supported; this profile is for v1.</source>
+        <translation>لا يُدعم إلا Sudoku v2؛ هذا الملف الشخصي مخصص لـ v1.</translation>
+    </message>
+    <message>
+        <source>The path of the HTTP mask address is not supported, so it was ignored.</source>
+        <translation>المسار في عنوان قناع HTTP غير مدعوم، لذلك تم تجاهله.</translation>
+    </message>
+    <message>
+        <source>TLS is used only with the HTTP mask, so it is ignored.</source>
+        <translation>يُستخدم TLS مع قناع HTTP فقط، لذلك يُتجاهل.</translation>
+    </message>
+    <message>
+        <source>Removed the NetBird state folder from the imported configuration: it could reuse the NetBird device of another profile. The default state folder is used instead.</source>
+        <translation>تمت إزالة مجلد حالة NetBird من التكوين المستورد: فقد يعيد استخدام جهاز NetBird الخاص بملف تعريف آخر. يُستخدم مجلد الحالة الافتراضي بدلًا منه.</translation>
+    </message>
+    <message>
+        <source>TLS fragment and record fragment cannot both be on, so record fragment was ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unknown network, so no transport is used. Use tcp, ws, http, h2 or grpc.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Xray reads only host, path and mode next to extra, so these keys were ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The profile that carries the handshake of &quot;%1&quot; has been deleted; pick another one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; cannot carry the handshake of &quot;%2&quot;, because it runs through that profile itself.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; cannot carry the handshake of &quot;%2&quot;; pick another profile.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; cannot carry the handshake of &quot;%2&quot;, because it does not support UDP.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Must not contain line breaks.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HTTP/3 needs TLS.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HTTP/2 without fallback needs TLS.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A path or Host header works only with HTTP/1.1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>uTLS is not used with HTTP/3.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unknown algorithm &quot;%1&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add an encryption algorithm, such as aes256gcm16.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>AEAD and non-AEAD encryption algorithms cannot be combined.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Non-AEAD encryption needs an integrity algorithm, such as sha256.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a PRF, such as prfsha256.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>noesn applies only to ESP proposals.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a key exchange method, such as curve25519.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ML-KEM can only be an additional key exchange here, as in ke1_mlkem768.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is a weak algorithm; use it only for a server that needs it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Write the distinguished name as attribute=value pairs, as in dn:CN=vpn.example.com, O=Example.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>After @# write the key ID as an even number of hexadecimal digits.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Write the identity after @@.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use a domain name of ASCII characters without spaces.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Post-quantum key exchange brings its own IKE proposals; clear the IKE proposals or turn it off.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>File paths are not imported; paste the certificate or key into the profile instead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set only one way to sign in: a pre-shared key, a username and password, a certificate or EAP-TLS.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter the pre-shared key.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter the username.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter the password.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add the client certificate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add the client key.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only the UDP transport uses this port, so it is ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The TCP transport has nothing to fall back from, so this is ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only TCP fallback uses this port, so it is ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OwnBox connects to MASQUE servers only over TLS, so TLS was turned on.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Must start with /, as in /.well-known/masque/ip/{target}/{ipproto}/.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use printable ASCII characters without spaces.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unsupported template expression %1; use simple ones such as {target}.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Must be from 1280 (the minimum for IPv6) to 65535.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The headers value must be a JSON object, so it was ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unknown ALPN, so HTTP/3 with fallback to HTTP/2 is used.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>MASQUE does not run over REALITY, so its settings were ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>sing-box&apos;s SOCKS outbound cannot run over TLS.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>With a client certificate the inner TLS no longer uses the TLS certificate, pin or insecure settings; set its own in Advanced.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>EAP-TLS needs a client certificate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PEAP needs a username and password or a client certificate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Methods other than EAP-TLS and PEAP need a username and password.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SSTP always runs over TLS, so TLS was turned on.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Expected text; ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not a sing-box, Xray, SIP008 or Clash config.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rule &quot;%1&quot;: tls_fragment and tls_record_fragment cannot both be on, so tls_record_fragment was ignored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disorder needs a direct outbound; through a proxy every connection fails.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>XrayMuxSettingsWidget</name>
@@ -16622,1678 +19923,6 @@ Remove that endpoint from this routing profile as well?</source>
     <message>
         <source>Custom Multiplex</source>
         <translation>تعدد الإرسال المخصص</translation>
-    </message>
-</context>
-<context>
-    <name>Sys::CoreElevation</name>
-    <message>
-        <source>The Windows administrator prompt was declined or could not be shown.</source>
-        <translation>تم رفض نافذة طلب صلاحيات المسؤول في Windows، أو تعذّر عرضها.</translation>
-    </message>
-    <message>
-        <source>Done.</source>
-        <translation>تم.</translation>
-    </message>
-    <message>
-        <source>The helper did not receive administrator rights.</source>
-        <translation>لم يحصل المساعد على صلاحيات المسؤول.</translation>
-    </message>
-    <message>
-        <source>Windows asked for a different administrator account; the grant must come from your own account.</source>
-        <translation>طلب Windows حساب مسؤول آخر؛ يجب أن تُمنح الصلاحية من حسابك الخاص.</translation>
-    </message>
-    <message>
-        <source>The helper was started with invalid arguments.</source>
-        <translation>بدأ المساعد بوسائط غير صالحة.</translation>
-    </message>
-    <message>
-        <source>Could not copy OwnBoxCore into its protected folder.</source>
-        <translation>تعذّر نسخ OwnBoxCore إلى المجلد المحمي الخاص به.</translation>
-    </message>
-    <message>
-        <source>Could not register the scheduled task that starts OwnBoxCore as administrator.</source>
-        <translation>تعذّر إنشاء المهمة المجدولة التي تشغّل OwnBoxCore بصلاحيات المسؤول.</translation>
-    </message>
-    <message>
-        <source>Could not remove the scheduled task or the protected copy of OwnBoxCore.</source>
-        <translation>تعذّر حذف المهمة المجدولة أو النسخة المحمية من OwnBoxCore.</translation>
-    </message>
-    <message>
-        <source>Could not prepare or start the updater.</source>
-        <translation>تعذّر تحضير أداة التحديث أو تشغيلها.</translation>
-    </message>
-    <message>
-        <source>The helper failed with exit code 0x%1.</source>
-        <translation>فشل المساعد برمز الخروج 0x%1.</translation>
-    </message>
-</context>
-<context>
-    <name>QGnomeTheme</name>
-    <message>
-        <source>&amp;OK</source>
-        <translation>موافق (&amp;O)</translation>
-    </message>
-    <message>
-        <source>&amp;Save</source>
-        <translation>حفظ (&amp;S)</translation>
-    </message>
-    <message>
-        <source>&amp;Cancel</source>
-        <translation>إلغاء (&amp;C)</translation>
-    </message>
-    <message>
-        <source>&amp;Close</source>
-        <translation>إغلاق (&amp;C)</translation>
-    </message>
-    <message>
-        <source>Close without Saving</source>
-        <translation>إغلاق دون حفظ</translation>
-    </message>
-</context>
-<context>
-    <name>QLineEdit</name>
-    <message>
-        <source>&amp;Undo</source>
-        <translation>تراجع (&amp;U)</translation>
-    </message>
-    <message>
-        <source>&amp;Redo</source>
-        <translation>إعادة (&amp;R)</translation>
-    </message>
-    <message>
-        <source>Cu&amp;t</source>
-        <translation>قص (&amp;t)</translation>
-    </message>
-    <message>
-        <source>&amp;Copy</source>
-        <translation>نسخ (&amp;C)</translation>
-    </message>
-    <message>
-        <source>&amp;Paste</source>
-        <translation>لصق (&amp;P)</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>حذف</translation>
-    </message>
-    <message>
-        <source>Select All</source>
-        <translation>تحديد الكل</translation>
-    </message>
-</context>
-<context>
-    <name>QWidgetTextControl</name>
-    <message>
-        <source>&amp;Undo</source>
-        <translation>تراجع (&amp;U)</translation>
-    </message>
-    <message>
-        <source>&amp;Redo</source>
-        <translation>إعادة (&amp;R)</translation>
-    </message>
-    <message>
-        <source>Cu&amp;t</source>
-        <translation>قص (&amp;t)</translation>
-    </message>
-    <message>
-        <source>&amp;Copy</source>
-        <translation>نسخ (&amp;C)</translation>
-    </message>
-    <message>
-        <source>Copy &amp;Link Location</source>
-        <translation>نسخ موقع الرابط (&amp;L)</translation>
-    </message>
-    <message>
-        <source>&amp;Paste</source>
-        <translation>لصق (&amp;P)</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>حذف</translation>
-    </message>
-    <message>
-        <source>Select All</source>
-        <translation>تحديد الكل</translation>
-    </message>
-</context>
-<context>
-    <name>QKeySequenceEdit</name>
-    <message>
-        <source>Press shortcut</source>
-        <translation>اضغط الاختصار</translation>
-    </message>
-    <message>
-        <source>%1, ...</source>
-        <translation>%1، ...</translation>
-    </message>
-</context>
-<context>
-    <name>QAbstractSpinBox</name>
-    <message>
-        <source>&amp;Select All</source>
-        <translation>تحديد الكل (&amp;S)</translation>
-    </message>
-    <message>
-        <source>&amp;Step up</source>
-        <translation>زيادة (&amp;S)</translation>
-    </message>
-    <message>
-        <source>Step &amp;down</source>
-        <translation>تقليل (&amp;d)</translation>
-    </message>
-</context>
-<context>
-    <name>QScrollBar</name>
-    <message>
-        <source>Scroll here</source>
-        <translation>التمرير إلى هنا</translation>
-    </message>
-    <message>
-        <source>Left edge</source>
-        <translation>الحافة اليسرى</translation>
-    </message>
-    <message>
-        <source>Top</source>
-        <translation>أعلى</translation>
-    </message>
-    <message>
-        <source>Right edge</source>
-        <translation>الحافة اليمنى</translation>
-    </message>
-    <message>
-        <source>Bottom</source>
-        <translation>أسفل</translation>
-    </message>
-    <message>
-        <source>Page left</source>
-        <translation>صفحة لليسار</translation>
-    </message>
-    <message>
-        <source>Page up</source>
-        <translation>صفحة لأعلى</translation>
-    </message>
-    <message>
-        <source>Page right</source>
-        <translation>صفحة لليمين</translation>
-    </message>
-    <message>
-        <source>Page down</source>
-        <translation>صفحة لأسفل</translation>
-    </message>
-    <message>
-        <source>Scroll left</source>
-        <translation>تمرير لليسار</translation>
-    </message>
-    <message>
-        <source>Scroll up</source>
-        <translation>تمرير لأعلى</translation>
-    </message>
-    <message>
-        <source>Scroll right</source>
-        <translation>تمرير لليمين</translation>
-    </message>
-    <message>
-        <source>Scroll down</source>
-        <translation>تمرير لأسفل</translation>
-    </message>
-</context>
-<context>
-    <name>DialogRuleTester</name>
-    <message numerus="yes">
-        <source>%n endpoint rule(s) were skipped: they need a running profile.</source>
-        <translation>
-            <numerusform>تم تخطّي %n من قواعد نقاط النهاية، لأنها تحتاج إلى ملف تعريف قيد التشغيل.</numerusform>
-            <numerusform>تم تخطّي قاعدة نقطة نهاية واحدة، لأنها تحتاج إلى ملف تعريف قيد التشغيل.</numerusform>
-            <numerusform>تم تخطّي قاعدتي نقطة نهاية، لأنهما تحتاجان إلى ملف تعريف قيد التشغيل.</numerusform>
-            <numerusform>تم تخطّي %n من قواعد نقاط النهاية، لأنها تحتاج إلى ملف تعريف قيد التشغيل.</numerusform>
-            <numerusform>تم تخطّي %n قاعدةً لنقطة نهاية، لأنها تحتاج إلى ملف تعريف قيد التشغيل.</numerusform>
-            <numerusform>تم تخطّي %n قاعدة لنقطة نهاية، لأنها تحتاج إلى ملف تعريف قيد التشغيل.</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>1.1.1.1 or 2606:4700::1111</source>
-        <translation>1.1.1.1 أو 2606:4700::1111</translation>
-    </message>
-    <message>
-        <source>Action</source>
-        <translation>الإجراء</translation>
-    </message>
-    <message>
-        <source>AdBlock</source>
-        <translation>AdBlock</translation>
-    </message>
-    <message>
-        <source>Addresses: %1</source>
-        <translation>العناوين: %1</translation>
-    </message>
-    <message>
-        <source>Auto (by port)</source>
-        <translation>تلقائي (حسب المنفذ)</translation>
-    </message>
-    <message>
-        <source>Block</source>
-        <translation>حظر</translation>
-    </message>
-    <message>
-        <source>Block the rest (OwnBox)</source>
-        <translation>حظر ما تبقّى (OwnBox)</translation>
-    </message>
-    <message>
-        <source>Built with %1</source>
-        <translation>مبني باستخدام %1</translation>
-    </message>
-    <message>
-        <source>Bypass</source>
-        <translation>تجاوز</translation>
-    </message>
-    <message>
-        <source>Bypass to %1</source>
-        <translation>تجاوز إلى %1</translation>
-    </message>
-    <message>
-        <source>Choose from running programs and the ones seen connecting, or browse for a file.</source>
-        <translation>اختر من البرامج قيد التشغيل والبرامج التي تم رصد اتصالها، أو استعرض لاختيار ملف.</translation>
-    </message>
-    <message>
-        <source>Could not build the configuration: %1</source>
-        <translation>تعذّر بناء التكوين: %1</translation>
-    </message>
-    <message>
-        <source>DNS hijack (OwnBox)</source>
-        <translation>اعتراض DNS (OwnBox)</translation>
-    </message>
-    <message>
-        <source>DNS inbound guard (OwnBox)</source>
-        <translation>حماية DNS الوارد (OwnBox)</translation>
-    </message>
-    <message>
-        <source>Destination: %1</source>
-        <translation>الوجهة: %1</translation>
-    </message>
-    <message>
-        <source>Details</source>
-        <translation>التفاصيل</translation>
-    </message>
-    <message>
-        <source>Direct</source>
-        <translation>مباشر</translation>
-    </message>
-    <message>
-        <source>Direct (L3 bridge)</source>
-        <translation>مباشر (جسر L3)</translation>
-    </message>
-    <message>
-        <source>Domain</source>
-        <translation>النطاق</translation>
-    </message>
-    <message>
-        <source>Domain resolve (OwnBox)</source>
-        <translation>تحليل النطاق (OwnBox)</translation>
-    </message>
-    <message>
-        <source>Domain: %1</source>
-        <translation>النطاق: %1</translation>
-    </message>
-    <message>
-        <source>Endpoint: %1</source>
-        <translation>نقطة النهاية: %1</translation>
-    </message>
-    <message>
-        <source>Enter a process, a domain or an IP address.</source>
-        <translation>أدخل عملية أو نطاقًا أو عنوان IP.</translation>
-    </message>
-    <message>
-        <source>Error: %1</source>
-        <translation>خطأ: %1</translation>
-    </message>
-    <message>
-        <source>Extra Core goes direct (OwnBox)</source>
-        <translation>النواة الإضافية تذهب مباشرة (OwnBox)</translation>
-    </message>
-    <message>
-        <source>Found %1, domain %2</source>
-        <translation>عُثر على %1، النطاق %2</translation>
-    </message>
-    <message>
-        <source>Found %1, no domain</source>
-        <translation>عُثر على %1، دون نطاق</translation>
-    </message>
-    <message>
-        <source>Found nothing</source>
-        <translation>لم يُعثر على شيء</translation>
-    </message>
-    <message>
-        <source>Handled as DNS</source>
-        <translation>تُعالَج كـ DNS</translation>
-    </message>
-    <message>
-        <source>Handled as DNS by %1</source>
-        <translation>تُعالَج كـ DNS بواسطة %1</translation>
-    </message>
-    <message>
-        <source>Hijack DNS</source>
-        <translation>اعتراض DNS</translation>
-    </message>
-    <message>
-        <source>IP address</source>
-        <translation>عنوان IP</translation>
-    </message>
-    <message>
-        <source>Inbound: %1</source>
-        <translation>الوارد: %1</translation>
-    </message>
-    <message>
-        <source>L3 bridge copy of %1</source>
-        <translation>نسخة جسر L3 من %1</translation>
-    </message>
-    <message>
-        <source>L3 bridge direct (OwnBox)</source>
-        <translation>جسر L3 مباشر (OwnBox)</translation>
-    </message>
-    <message>
-        <source>Matched %1</source>
-        <translation>تمت المطابقة مع %1</translation>
-    </message>
-    <message>
-        <source>Network</source>
-        <translation>الشبكة</translation>
-    </message>
-    <message>
-        <source>No rule matched: the default outbound applies.</source>
-        <translation>لم تُطابق أي قاعدة: يُطبَّق الصادر الافتراضي.</translation>
-    </message>
-    <message>
-        <source>None</source>
-        <translation>لا شيء</translation>
-    </message>
-    <message>
-        <source>Nothing is running, so the test builds the configuration this routing profile would start with. Outbounds are not dialed, endpoint rules are skipped and domains resolve with the system resolver.</source>
-        <translation>لا يوجد شيء قيد التشغيل، لذلك يبني الاختبار التكوين الذي سيبدأ به ملف تعريف التوجيه هذا. لا تُجرى اتصالات بالصادرات، وتُتخطّى قواعد نقاط النهاية، وتُحلّ النطاقات عبر محلّل النظام.</translation>
-    </message>
-    <message>
-        <source>Pick</source>
-        <translation>اختيار</translation>
-    </message>
-    <message>
-        <source>Port</source>
-        <translation>المنفذ</translation>
-    </message>
-    <message>
-        <source>Process</source>
-        <translation>العملية</translation>
-    </message>
-    <message>
-        <source>Raw rule %1</source>
-        <translation>القاعدة الخام %1</translation>
-    </message>
-    <message>
-        <source>Reject</source>
-        <translation>رفض</translation>
-    </message>
-    <message>
-        <source>Rejected</source>
-        <translation>مرفوض</translation>
-    </message>
-    <message>
-        <source>Rejected by %1</source>
-        <translation>مرفوض بواسطة %1</translation>
-    </message>
-    <message>
-        <source>Resolve</source>
-        <translation>تحليل</translation>
-    </message>
-    <message>
-        <source>Resolved to %1</source>
-        <translation>تم التحليل إلى %1</translation>
-    </message>
-    <message>
-        <source>Route</source>
-        <translation>المسار</translation>
-    </message>
-    <message>
-        <source>Route options</source>
-        <translation>خيارات المسار</translation>
-    </message>
-    <message>
-        <source>Route to %1</source>
-        <translation>المسار إلى %1</translation>
-    </message>
-    <message>
-        <source>Routing profile</source>
-        <translation>ملف تعريف التوجيه</translation>
-    </message>
-    <message>
-        <source>Rule</source>
-        <translation>القاعدة</translation>
-    </message>
-    <message>
-        <source>Rule %1</source>
-        <translation>القاعدة %1</translation>
-    </message>
-    <message>
-        <source>Select a routing profile to test.</source>
-        <translation>حدّد ملف تعريف التوجيه للاختبار.</translation>
-    </message>
-    <message>
-        <source>Sniff</source>
-        <translation>كشف البروتوكول</translation>
-    </message>
-    <message>
-        <source>Sniff (OwnBox)</source>
-        <translation>كشف البروتوكول (OwnBox)</translation>
-    </message>
-    <message>
-        <source>Sniffed protocol</source>
-        <translation>البروتوكول المكتشف</translation>
-    </message>
-    <message>
-        <source>System DNS (OwnBox)</source>
-        <translation>DNS النظام (OwnBox)</translation>
-    </message>
-    <message>
-        <source>Test</source>
-        <translation>اختبار</translation>
-    </message>
-    <message>
-        <source>Testing the running configuration, routing profile “%1”.</source>
-        <translation>جارٍ اختبار التكوين قيد التشغيل، ملف تعريف التوجيه “%1”.</translation>
-    </message>
-    <message>
-        <source>Testing the running configuration.</source>
-        <translation>جارٍ اختبار التكوين قيد التشغيل.</translation>
-    </message>
-    <message>
-        <source>Testing the running configuration. It is a custom configuration, so rules are shown as sing-box describes them.</source>
-        <translation>جارٍ اختبار التكوين قيد التشغيل. هذا تكوين مخصص، لذلك تُعرض القواعد كما يصفها sing-box.</translation>
-    </message>
-    <message>
-        <source>Testing…</source>
-        <translation>جارٍ الاختبار…</translation>
-    </message>
-    <message>
-        <source>The connection would be closed: %1</source>
-        <translation>سيُغلق الاتصال: %1</translation>
-    </message>
-    <message>
-        <source>The test failed: %1</source>
-        <translation>تعذّر إجراء الاختبار: %1</translation>
-    </message>
-    <message>
-        <source>Tunnel gate (OwnBox)</source>
-        <translation>بوابة النفق (OwnBox)</translation>
-    </message>
-    <message>
-        <source>Unknown outbound</source>
-        <translation>صادر غير معروف</translation>
-    </message>
-    <message>
-        <source>What a sniff rule finds in the connection&apos;s first packets.</source>
-        <translation>ما تعثر عليه قاعدة كشف البروتوكول في أولى حزم الاتصال.</translation>
-    </message>
-    <message>
-        <source>Xray bridge (OwnBox)</source>
-        <translation>جسر Xray (OwnBox)</translation>
-    </message>
-    <message>
-        <source>a protocol</source>
-        <translation>بروتوكول</translation>
-    </message>
-    <message>
-        <source>chrome.exe or full path</source>
-        <translation>chrome.exe أو المسار الكامل</translation>
-    </message>
-    <message>
-        <source>example.com</source>
-        <translation>example.com</translation>
-    </message>
-    <message>
-        <source>raw rule %1</source>
-        <translation>القاعدة الخام %1</translation>
-    </message>
-    <message>
-        <source>rule %1</source>
-        <translation>القاعدة %1</translation>
-    </message>
-    <message>
-        <source>the core did not answer</source>
-        <translation>لم تستجب النواة</translation>
-    </message>
-    <message>
-        <source>unknown error</source>
-        <translation>خطأ غير معروف</translation>
-    </message>
-    <message>
-        <source>“%1”</source>
-        <translation>“%1”</translation>
-    </message>
-    <message>
-        <source>“%1” is an IP address: enter it under IP address.</source>
-        <translation>“%1” عنوان IP: أدخله ضمن عنوان IP.</translation>
-    </message>
-    <message>
-        <source>“%1” is not a valid domain.</source>
-        <translation>“%1” ليس نطاقًا صالحًا.</translation>
-    </message>
-    <message>
-        <source>“%1” is not an IP address.</source>
-        <translation>“%1” ليس عنوان IP.</translation>
-    </message>
-    <message>
-        <source>Route Lookup</source>
-        <translation>البحث عن المسار</translation>
-    </message>
-</context>
-<context>
-    <name>ProcessPicker</name>
-    <message>
-        <source>%1 holds many other programs, and the rule catches all of them.</source>
-        <translation>يضم %1 برامج أخرى كثيرة، وتشمل القاعدة جميعها.</translation>
-    </message>
-    <message>
-        <source>%1 is a script: what connects is the interpreter that runs it, which other scripts share.</source>
-        <translation>%1 نص برمجي: ما يتصل فعليًا هو المفسِّر الذي يشغّله، وهو مشترك مع نصوص برمجية أخرى.</translation>
-    </message>
-    <message>
-        <source>%1 runs many unrelated programs, so the rule catches all of them.</source>
-        <translation>يشغّل %1 برامج كثيرة غير مرتبطة ببعضها، لذلك تشمل القاعدة جميعها.</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n d ago</source>
-        <translation>
-            <numerusform>منذ %n ي</numerusform>
-            <numerusform>منذ %n ي</numerusform>
-            <numerusform>منذ %n ي</numerusform>
-            <numerusform>منذ %n ي</numerusform>
-            <numerusform>منذ %n ي</numerusform>
-            <numerusform>منذ %n ي</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <source>%n h ago</source>
-        <translation>
-            <numerusform>منذ %n س</numerusform>
-            <numerusform>منذ %n س</numerusform>
-            <numerusform>منذ %n س</numerusform>
-            <numerusform>منذ %n س</numerusform>
-            <numerusform>منذ %n س</numerusform>
-            <numerusform>منذ %n س</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <source>%n min ago</source>
-        <translation>
-            <numerusform>منذ %n د</numerusform>
-            <numerusform>منذ %n د</numerusform>
-            <numerusform>منذ %n د</numerusform>
-            <numerusform>منذ %n د</numerusform>
-            <numerusform>منذ %n د</numerusform>
-            <numerusform>منذ %n د</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Activity</source>
-        <translation>النشاط</translation>
-    </message>
-    <message>
-        <source>Add</source>
-        <translation>إضافة</translation>
-    </message>
-    <message>
-        <source>Add Programs</source>
-        <translation>إضافة برامج</translation>
-    </message>
-    <message>
-        <source>Adds: %1</source>
-        <translation>الإضافات: %1</translation>
-    </message>
-    <message>
-        <source>App folder</source>
-        <translation>مجلد التطبيق</translation>
-    </message>
-    <message>
-        <source>Applications (*.app);;All files (*)</source>
-        <translation>التطبيقات (*.app);;كل الملفات (*)</translation>
-    </message>
-    <message>
-        <source>Apps like %1 often connect from helper programs inside the bundle; match by app folder to catch them too.</source>
-        <translation>كثيرًا ما تتصل تطبيقات مثل %1 عبر برامج مساعدة داخل الحزمة، لذلك طابِق حسب مجلد التطبيق لتشملها أيضًا.</translation>
-    </message>
-    <message>
-        <source>Browse</source>
-        <translation>استعراض</translation>
-    </message>
-    <message>
-        <source>Choose</source>
-        <translation>اختيار</translation>
-    </message>
-    <message>
-        <source>Choose a Program</source>
-        <translation>اختيار برنامج</translation>
-    </message>
-    <message>
-        <source>Chosen file</source>
-        <translation>الملف المختار</translation>
-    </message>
-    <message>
-        <source>Connected now</source>
-        <translation>متصل الآن</translation>
-    </message>
-    <message>
-        <source>Everything, with services and system programs</source>
-        <translation>كل شيء، بما في ذلك الخدمات وبرامج النظام</translation>
-    </message>
-    <message>
-        <source>Exact path</source>
-        <translation>المسار الدقيق</translation>
-    </message>
-    <message>
-        <source>Looking for programs…</source>
-        <translation>جارٍ البحث عن البرامج…</translation>
-    </message>
-    <message>
-        <source>Match by:</source>
-        <translation>المطابقة حسب:</translation>
-    </message>
-    <message>
-        <source>Matches every program in the app&apos;s folder (process_path_regex).</source>
-        <translation>يطابق كل برنامج في مجلد التطبيق (process_path_regex).</translation>
-    </message>
-    <message>
-        <source>Matches only this file (process_path).</source>
-        <translation>يطابق هذا الملف فقط (process_path).</translation>
-    </message>
-    <message>
-        <source>Matches the program wherever it is installed (process_name).</source>
-        <translation>يطابق البرنامج أينما كان مثبّتًا (process_name).</translation>
-    </message>
-    <message>
-        <source>More warnings for the other selected programs.</source>
-        <translation>تحذيرات إضافية للبرامج المحددة الأخرى.</translation>
-    </message>
-    <message>
-        <source>Path</source>
-        <translation>المسار</translation>
-    </message>
-    <message>
-        <source>Program</source>
-        <translation>البرنامج</translation>
-    </message>
-    <message>
-        <source>Program name</source>
-        <translation>اسم البرنامج</translation>
-    </message>
-    <message>
-        <source>Programs</source>
-        <translation>البرامج</translation>
-    </message>
-    <message>
-        <source>Programs (*.exe);;All files (*)</source>
-        <translation>البرامج (*.exe);;كل الملفات (*)</translation>
-    </message>
-    <message>
-        <source>Refresh</source>
-        <translation>تحديث</translation>
-    </message>
-    <message>
-        <source>Running</source>
-        <translation>قيد التشغيل</translation>
-    </message>
-    <message>
-        <source>Running (%1)</source>
-        <translation>قيد التشغيل (%1)</translation>
-    </message>
-    <message>
-        <source>Search by name or path</source>
-        <translation>بحث بالاسم أو المسار</translation>
-    </message>
-    <message>
-        <source>Seen %1</source>
-        <translation>شوهد %1</translation>
-    </message>
-    <message>
-        <source>Select a program, or browse for one.</source>
-        <translation>حدّد برنامجًا، أو استعرض للعثور على واحد.</translation>
-    </message>
-    <message>
-        <source>Select one or more programs, or browse for one.</source>
-        <translation>حدّد برنامجًا واحدًا أو أكثر، أو استعرض للعثور على برنامج.</translation>
-    </message>
-    <message>
-        <source>Service: %1</source>
-        <translation>الخدمة: %1</translation>
-    </message>
-    <message>
-        <source>Some programs could not be listed: %1</source>
-        <translation>تعذّر عرض بعض البرامج: %1</translation>
-    </message>
-    <message>
-        <source>The core could not read where %1 is, so it can only be matched by name.</source>
-        <translation>تعذّر على النواة تحديد موقع %1، لذلك لا يمكن مطابقته إلا بالاسم.</translation>
-    </message>
-    <message>
-        <source>The core could not read where this program is.</source>
-        <translation>تعذّر على النواة تحديد موقع هذا البرنامج.</translation>
-    </message>
-    <message>
-        <source>The core did not answer, so running programs are not listed.</source>
-        <translation>لم تستجب النواة، لذلك لا تُعرض البرامج قيد التشغيل.</translation>
-    </message>
-    <message>
-        <source>The core is not connected, so running programs are not listed.</source>
-        <translation>النواة غير متصلة، لذلك لا تُعرض البرامج قيد التشغيل.</translation>
-    </message>
-    <message>
-        <source>The path of %1 has a version number in it, so the rule stops matching after an update.</source>
-        <translation>يحتوي مسار %1 على رقم إصدار، لذلك تتوقف القاعدة عن المطابقة بعد التحديث.</translation>
-    </message>
-    <message numerus="yes">
-        <source>and %n more</source>
-        <translation>
-            <numerusform>و%n برنامج آخر</numerusform>
-            <numerusform>وبرنامج واحد آخر</numerusform>
-            <numerusform>وبرنامجان آخران</numerusform>
-            <numerusform>و%n برامج أخرى</numerusform>
-            <numerusform>و%n برنامجًا آخر</numerusform>
-            <numerusform>و%n برنامج آخر</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>just now</source>
-        <translation>الآن</translation>
-    </message>
-    <message>
-        <source>Choose a program</source>
-        <translation>اختيار برنامج</translation>
-    </message>
-</context>
-<context>
-    <name>ServiceCheckSelector</name>
-    <message>
-        <source>Services unavailable. Check the core and reopen this window.</source>
-        <translation>الخدمات غير متاحة. تحقّق من النواة ثم أعد فتح هذه النافذة.</translation>
-    </message>
-    <message>
-        <source>Loading services</source>
-        <translation>جارٍ تحميل الخدمات</translation>
-    </message>
-    <message>
-        <source>No services available</source>
-        <translation>لا توجد خدمات متاحة</translation>
-    </message>
-    <message>
-        <source>AI</source>
-        <translation>AI</translation>
-    </message>
-    <message>
-        <source>Streaming</source>
-        <translation>البث</translation>
-    </message>
-    <message>
-        <source>Social</source>
-        <translation>التواصل الاجتماعي</translation>
-    </message>
-    <message>
-        <source>IP reputation</source>
-        <translation>سمعة عنوان IP</translation>
-    </message>
-    <message>
-        <source>Other</source>
-        <translation>أخرى</translation>
-    </message>
-</context>
-<context>
-    <name>RouteEditor</name>
-    <message>
-        <source>Protocol</source>
-        <translation>البروتوكول</translation>
-    </message>
-    <message>
-        <source>Proxy</source>
-        <translation>الوكيل</translation>
-    </message>
-    <message>
-        <source>Direct</source>
-        <translation>مباشر</translation>
-    </message>
-    <message>
-        <source>Bypass WARP</source>
-        <translation>تجاوز WARP</translation>
-    </message>
-    <message>
-        <source>Block</source>
-        <translation>حظر</translation>
-    </message>
-    <message>
-        <source>Hijack DNS</source>
-        <translation>اعتراض DNS</translation>
-    </message>
-    <message>
-        <source>Sniff</source>
-        <translation>كشف البروتوكول</translation>
-    </message>
-    <message>
-        <source>Resolve</source>
-        <translation>تحليل</translation>
-    </message>
-    <message>
-        <source>Set route options</source>
-        <translation>تعيين خيارات المسار</translation>
-    </message>
-    <message>
-        <source>Bypass</source>
-        <translation>تجاوز</translation>
-    </message>
-    <message>
-        <source>Profile</source>
-        <translation>ملف تعريف</translation>
-    </message>
-    <message>
-        <source>Other action</source>
-        <translation>إجراء آخر</translation>
-    </message>
-    <message>
-        <source>Missing profile (id %1)</source>
-        <translation>ملف تعريف مفقود (المعرّف %1)</translation>
-    </message>
-    <message>
-        <source>Destination</source>
-        <translation>الوجهة</translation>
-    </message>
-    <message>
-        <source>Destination port</source>
-        <translation>منفذ الوجهة</translation>
-    </message>
-    <message>
-        <source>Source</source>
-        <translation>المصدر</translation>
-    </message>
-    <message>
-        <source>Source port</source>
-        <translation>منفذ المصدر</translation>
-    </message>
-    <message>
-        <source>IP version</source>
-        <translation>إصدار IP</translation>
-    </message>
-    <message>
-        <source>Network</source>
-        <translation>الشبكة</translation>
-    </message>
-    <message>
-        <source>Protocol (sniffed)</source>
-        <translation>البروتوكول (المكتشف)</translation>
-    </message>
-    <message>
-        <source>Inbound</source>
-        <translation>الوارد</translation>
-    </message>
-    <message>
-        <source>Domain</source>
-        <translation>النطاق</translation>
-    </message>
-    <message>
-        <source>Domain suffix</source>
-        <translation>لاحقة النطاق</translation>
-    </message>
-    <message>
-        <source>Domain keyword</source>
-        <translation>كلمة مفتاحية للنطاق</translation>
-    </message>
-    <message>
-        <source>Domain regex</source>
-        <translation>تعبير نمطي للنطاق</translation>
-    </message>
-    <message>
-        <source>Source IP range</source>
-        <translation>نطاق عناوين IP المصدر</translation>
-    </message>
-    <message>
-        <source>Source private IP</source>
-        <translation>عنوان IP خاص للمصدر</translation>
-    </message>
-    <message>
-        <source>IP range</source>
-        <translation>نطاق عناوين IP</translation>
-    </message>
-    <message>
-        <source>Private IP</source>
-        <translation>عنوان IP خاص</translation>
-    </message>
-    <message>
-        <source>Source port range</source>
-        <translation>نطاق منافذ المصدر</translation>
-    </message>
-    <message>
-        <source>Port</source>
-        <translation>المنفذ</translation>
-    </message>
-    <message>
-        <source>Port range</source>
-        <translation>نطاق المنافذ</translation>
-    </message>
-    <message>
-        <source>Process name</source>
-        <translation>اسم العملية</translation>
-    </message>
-    <message>
-        <source>Process path</source>
-        <translation>مسار العملية</translation>
-    </message>
-    <message>
-        <source>Process path regex</source>
-        <translation>التعبير النمطي لمسار العملية</translation>
-    </message>
-    <message>
-        <source>Package name</source>
-        <translation>اسم الحزمة</translation>
-    </message>
-    <message>
-        <source>Wi-Fi name (SSID)</source>
-        <translation>اسم Wi-Fi (SSID)</translation>
-    </message>
-    <message>
-        <source>Wi-Fi BSSID</source>
-        <translation>BSSID الخاص بـ Wi-Fi</translation>
-    </message>
-    <message>
-        <source>Rule-set</source>
-        <translation>مجموعة القواعد</translation>
-    </message>
-    <message>
-        <source>Invert</source>
-        <translation>عكس</translation>
-    </message>
-    <message>
-        <source>Action</source>
-        <translation>الإجراء</translation>
-    </message>
-    <message>
-        <source>Outbound</source>
-        <translation>الصادر</translation>
-    </message>
-    <message>
-        <source>Override address</source>
-        <translation>استبدال العنوان</translation>
-    </message>
-    <message>
-        <source>Override port</source>
-        <translation>استبدال المنفذ</translation>
-    </message>
-    <message>
-        <source>Fallback delay</source>
-        <translation>تأخير الاحتياط</translation>
-    </message>
-    <message>
-        <source>Spoof SNI</source>
-        <translation>تزييف SNI</translation>
-    </message>
-    <message>
-        <source>Spoof method</source>
-        <translation>طريقة التزييف</translation>
-    </message>
-    <message>
-        <source>Reject with</source>
-        <translation>الرفض بـ</translation>
-    </message>
-    <message>
-        <source>Never switch to drop</source>
-        <translation>لا تتحول أبدًا إلى الإسقاط</translation>
-    </message>
-    <message>
-        <source>Use the sniffed domain as the destination</source>
-        <translation>استخدام النطاق المكتشف كوجهة</translation>
-    </message>
-    <message>
-        <source>Strategy</source>
-        <translation>الاستراتيجية</translation>
-    </message>
-    <message>
-        <source>Ports</source>
-        <translation>المنافذ</translation>
-    </message>
-    <message>
-        <source>App</source>
-        <translation>التطبيق</translation>
-    </message>
-    <message>
-        <source>Connection</source>
-        <translation>الاتصال</translation>
-    </message>
-    <message>
-        <source>Wi-Fi</source>
-        <translation>Wi-Fi</translation>
-    </message>
-    <message>
-        <source>any private address</source>
-        <translation>أي عنوان خاص</translation>
-    </message>
-    <message>
-        <source>%1 and %2 more</source>
-        <translation>%1 و%2 أخرى</translation>
-    </message>
-    <message>
-        <source>All traffic</source>
-        <translation>كل حركة البيانات</translation>
-    </message>
-    <message>
-        <source>Not: %1</source>
-        <translation>ليس: %1</translation>
-    </message>
-    <message>
-        <source>This rule has no conditions, so it would catch all traffic. Add a condition, or turn the rule off.</source>
-        <translation>لا تحتوي هذه القاعدة على أي شروط، لذلك ستشمل كل حركة البيانات. أضف شرطًا، أو عطّل القاعدة.</translation>
-    </message>
-    <message>
-        <source>Fragment TLS</source>
-        <translation>تقسيم TLS</translation>
-    </message>
-</context>
-<context>
-    <name>RouteEditor::ValueChip</name>
-    <message>
-        <source>Remove</source>
-        <translation>إزالة</translation>
-    </message>
-</context>
-<context>
-    <name>QuickLists</name>
-    <message>
-        <source>Already in this list.</source>
-        <translation>موجود بالفعل في هذه القائمة.</translation>
-    </message>
-    <message>
-        <source>Add a prefix such as keyword: or processName: to say what this is.</source>
-        <translation>أضف بادئة مثل keyword: أو processName: لتوضيح نوع القيمة.</translation>
-    </message>
-    <message>
-        <source>domain</source>
-        <translation>نطاق</translation>
-    </message>
-    <message>
-        <source>suffix</source>
-        <translation>لاحقة</translation>
-    </message>
-    <message>
-        <source>keyword</source>
-        <translation>كلمة مفتاحية</translation>
-    </message>
-    <message>
-        <source>regex</source>
-        <translation>تعبير نمطي</translation>
-    </message>
-    <message>
-        <source>rule-set</source>
-        <translation>مجموعة قواعد</translation>
-    </message>
-    <message>
-        <source>ip</source>
-        <translation>IP</translation>
-    </message>
-    <message>
-        <source>process</source>
-        <translation>عملية</translation>
-    </message>
-    <message>
-        <source>path</source>
-        <translation>مسار</translation>
-    </message>
-    <message>
-        <source>Empty, left out of the config</source>
-        <translation>فارغ، لذلك يُستبعد من التكوين</translation>
-    </message>
-    <message>
-        <source>1 entry</source>
-        <translation>مدخل واحد</translation>
-    </message>
-    <message>
-        <source>%1 entries</source>
-        <translation>عدد المدخلات: %1</translation>
-    </message>
-    <message>
-        <source>1 error</source>
-        <translation>خطأ واحد</translation>
-    </message>
-    <message>
-        <source>%1 errors</source>
-        <translation>عدد الأخطاء: %1</translation>
-    </message>
-    <message>
-        <source>Like Proxy, but skips WARP while it is on.</source>
-        <translation>مثل الوكيل، لكنه يتجاوز WARP عند تشغيله.</translation>
-    </message>
-</context>
-<context>
-    <name>QuickListEditor</name>
-    <message>
-        <source>Off: kept in the profile but left out of the config.</source>
-        <translation>معطّل: محفوظ في ملف التعريف، لكنه مُستبعد من التكوين.</translation>
-    </message>
-    <message>
-        <source>example.com, 10.0.0.0/8, app.exe or ruleset:name</source>
-        <translation>example.com, 10.0.0.0/8, app.exe أو ruleset:name</translation>
-    </message>
-    <message>
-        <source>Add</source>
-        <translation>إضافة</translation>
-    </message>
-    <message>
-        <source>%1 list</source>
-        <translation>قائمة %1</translation>
-    </message>
-    <message>
-        <source>The %1 list also has rows at %2.</source>
-        <translation>تحتوي قائمة %1 أيضًا على صفوف في %2.</translation>
-    </message>
-    <message>
-        <source>Edit as text</source>
-        <translation>تعديل كنص</translation>
-    </message>
-    <message>
-        <source>Done</source>
-        <translation>تم</translation>
-    </message>
-    <message>
-        <source>One entry per line</source>
-        <translation>مدخل واحد في كل سطر</translation>
-    </message>
-    <message>
-        <source>Copy</source>
-        <translation>نسخ</translation>
-    </message>
-    <message>
-        <source>Copy all</source>
-        <translation>نسخ الكل</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>إزالة</translation>
-    </message>
-</context>
-<context>
-    <name>EndpointRulePanel</name>
-    <message>
-        <source>The Endpoints tab adds and removes this rule. Here you can only move it, to choose which rules run before it.</source>
-        <translation>تتولى علامة تبويب نقاط النهاية إضافة هذه القاعدة وإزالتها. هنا يمكنك نقلها فقط، لاختيار القواعد التي تُنفَّذ قبلها.</translation>
-    </message>
-    <message>
-        <source>Then</source>
-        <translation>الإجراء</translation>
-    </message>
-    <message>
-        <source>Open the Endpoints tab</source>
-        <translation>فتح علامة تبويب نقاط النهاية</translation>
-    </message>
-    <message>
-        <source>%1 endpoint, from the Endpoints tab</source>
-        <translation>نقطة النهاية %1، من علامة تبويب نقاط النهاية</translation>
-    </message>
-    <message>
-        <source>Traffic to the networks this endpoint advertises goes into its tunnel.</source>
-        <translation>تذهب حركة البيانات إلى الشبكات التي تعلنها نقطة النهاية هذه عبر نفقها.</translation>
-    </message>
-    <message>
-        <source>An inner hop of %1.</source>
-        <translation>قفزة داخلية من %1.</translation>
-    </message>
-</context>
-<context>
-    <name>RouteThenPicker</name>
-    <message>
-        <source>Search profiles</source>
-        <translation>بحث في ملفات التعريف</translation>
-    </message>
-    <message>
-        <source>Current choice</source>
-        <translation>الاختيار الحالي</translation>
-    </message>
-    <message>
-        <source>Send through</source>
-        <translation>إرسال عبر</translation>
-    </message>
-    <message>
-        <source>Stop it</source>
-        <translation>إيقافه</translation>
-    </message>
-    <message>
-        <source>Other actions</source>
-        <translation>إجراءات أخرى</translation>
-    </message>
-    <message>
-        <source>A specific profile</source>
-        <translation>ملف تعريف محدد</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n more profiles: type to find them.</source>
-        <translation>
-            <numerusform>%n ملف تعريف إضافي: اكتب للبحث عنها.</numerusform>
-            <numerusform>ملف تعريف إضافي واحد: اكتب للبحث عنه.</numerusform>
-            <numerusform>ملفا تعريف إضافيان: اكتب للبحث عنهما.</numerusform>
-            <numerusform>%n ملفات تعريف إضافية: اكتب للبحث عنها.</numerusform>
-            <numerusform>%n ملف تعريف إضافيًا: اكتب للبحث عنه.</numerusform>
-            <numerusform>%n ملف تعريف إضافي: اكتب للبحث عنه.</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Nothing matches.</source>
-        <translation>لا توجد نتائج مطابقة.</translation>
-    </message>
-</context>
-<context>
-    <name>RouteRuleList</name>
-    <message>
-        <source>Inner hop of %1, from the Endpoints tab</source>
-        <translation>قفزة داخلية من %1، من علامة تبويب نقاط النهاية</translation>
-    </message>
-    <message>
-        <source>From the Endpoints tab</source>
-        <translation>من علامة تبويب نقاط النهاية</translation>
-    </message>
-    <message>
-        <source>%1 endpoint, from the Endpoints tab</source>
-        <translation>نقطة النهاية %1، من علامة تبويب نقاط النهاية</translation>
-    </message>
-    <message>
-        <source>Everything else</source>
-        <translation>كل ما عدا ذلك</translation>
-    </message>
-    <message>
-        <source>The default route. Always last, set above the list.</source>
-        <translation>المسار الافتراضي. يأتي دائمًا في الأخير، ويُضبط أعلى القائمة.</translation>
-    </message>
-    <message>
-        <source>Quick list</source>
-        <translation>قائمة سريعة</translation>
-    </message>
-    <message>
-        <source>empty</source>
-        <translation>فارغ</translation>
-    </message>
-    <message>
-        <source>Off · %1</source>
-        <translation>معطّل · %1</translation>
-    </message>
-    <message>
-        <source>Entry &quot;%1&quot;: %2</source>
-        <translation>المدخل &quot;%1&quot;: %2</translation>
-    </message>
-    <message>
-        <source>Endpoint</source>
-        <translation>نقطة النهاية</translation>
-    </message>
-    <message>
-        <source>Rules</source>
-        <translation>القواعد</translation>
-    </message>
-</context>
-<context>
-    <name>RouteRuleEditor</name>
-    <message>
-        <source>Rule name</source>
-        <translation>اسم القاعدة</translation>
-    </message>
-    <message>
-        <source>AND</source>
-        <translation>AND</translation>
-    </message>
-    <message>
-        <source>OR</source>
-        <translation>OR</translation>
-    </message>
-    <message>
-        <source>+ Add condition</source>
-        <translation>+ إضافة شرط</translation>
-    </message>
-    <message>
-        <source>Invert: match only what this rule would not match</source>
-        <translation>عكس: يطابق ما لن تطابقه هذه القاعدة فقط</translation>
-    </message>
-    <message>
-        <source>Default</source>
-        <translation>افتراضي</translation>
-    </message>
-    <message>
-        <source>Drop</source>
-        <translation>إسقاط</translation>
-    </message>
-    <message>
-        <source>Reply</source>
-        <translation>رد</translation>
-    </message>
-    <message>
-        <source>Otherwise sing-box drops instead after 50 rejects in 30 s.</source>
-        <translation>وإلا فإن sing-box يُسقط بدلًا من ذلك بعد 50 رفضًا خلال 30 ث.</translation>
-    </message>
-    <message>
-        <source>IPv4 only</source>
-        <translation>IPv4 فقط</translation>
-    </message>
-    <message>
-        <source>IPv6 only</source>
-        <translation>IPv6 فقط</translation>
-    </message>
-    <message>
-        <source>Prefer IPv4</source>
-        <translation>تفضيل IPv4</translation>
-    </message>
-    <message>
-        <source>Prefer IPv6</source>
-        <translation>تفضيل IPv6</translation>
-    </message>
-    <message>
-        <source>Connection options</source>
-        <translation>خيارات الاتصال</translation>
-    </message>
-    <message>
-        <source>Override, TLS fragment, TLS spoof</source>
-        <translation>الاستبدال، وتقسيم TLS، وتزييف TLS</translation>
-    </message>
-    <message>
-        <source>Keep the original</source>
-        <translation>الاحتفاظ بالأصل</translation>
-    </message>
-    <message>
-        <source>Fallback delay, such as 500ms</source>
-        <translation>تأخير الاحتياط، مثل 500ms</translation>
-    </message>
-    <message>
-        <source>Server name to send</source>
-        <translation>اسم الخادم المراد إرساله</translation>
-    </message>
-    <message>
-        <source>Default method</source>
-        <translation>الطريقة الافتراضية</translation>
-    </message>
-    <message>
-        <source>sing-box JSON</source>
-        <translation>sing-box JSON</translation>
-    </message>
-    <message>
-        <source>Add a value</source>
-        <translation>إضافة قيمة</translation>
-    </message>
-    <message>
-        <source>Choose app</source>
-        <translation>اختيار تطبيق</translation>
-    </message>
-    <message>
-        <source>Pick a running program, or one that has used the network</source>
-        <translation>اختر برنامجًا قيد التشغيل، أو برنامجًا استخدم الشبكة</translation>
-    </message>
-    <message>
-        <source>This rule&apos;s profile no longer exists. Pick another one to see the JSON.</source>
-        <translation>ملف تعريف هذه القاعدة لم يعد موجودًا. اختر ملفًا آخر لعرض JSON.</translation>
-    </message>
-    <message>
-        <source>Handshake</source>
-        <translation>المصافحة</translation>
-    </message>
-    <message>
-        <source>Handshake + Records</source>
-        <translation>المصافحة + السجلات</translation>
-    </message>
-    <message>
-        <source>Off</source>
-        <translation>إيقاف</translation>
-    </message>
-    <message>
-        <source>Records</source>
-        <translation>السجلات</translation>
-    </message>
-    <message>
-        <source>Done</source>
-        <translation>تم</translation>
-    </message>
-    <message>
-        <source>%1 applies, Esc reverts</source>
-        <translation>%1 للتطبيق، و Esc للتراجع</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n more</source>
-        <translation>
-            <numerusform>%n أخرى</numerusform>
-            <numerusform>قيمة أخرى</numerusform>
-            <numerusform>قيمتان أخريان</numerusform>
-            <numerusform>%n قيم أخرى</numerusform>
-            <numerusform>%n قيمةً أخرى</numerusform>
-            <numerusform>%n قيمة أخرى</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Show all values</source>
-        <translation>عرض كل القيم</translation>
-    </message>
-    <message>
-        <source>Edit as text</source>
-        <translation>تعديل كنص</translation>
-    </message>
-    <message>
-        <source>Type or paste values</source>
-        <translation>اكتب القيم أو الصقها</translation>
-    </message>
-    <message>
-        <source>Copy &quot;%1&quot;</source>
-        <translation>نسخ &quot;%1&quot;</translation>
-    </message>
-    <message>
-        <source>Copy all values</source>
-        <translation>نسخ كل القيم</translation>
-    </message>
-</context>
-<context>
-    <name>RouteRulesPage</name>
-    <message>
-        <source>New rule</source>
-        <translation>قاعدة جديدة</translation>
-    </message>
-    <message>
-        <source>Duplicate</source>
-        <translation>تكرار</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>حذف</translation>
-    </message>
-    <message>
-        <source>Filter rules</source>
-        <translation>تصفية القواعد</translation>
-    </message>
-    <message>
-        <source>Filter by name, domain or app</source>
-        <translation>تصفية حسب الاسم أو النطاق أو التطبيق</translation>
-    </message>
-    <message>
-        <source>Select a rule to edit it.</source>
-        <translation>حدّد قاعدة لتعديلها.</translation>
-    </message>
-    <message>
-        <source>Rule %1 &quot;%2&quot;</source>
-        <translation>القاعدة %1 &quot;%2&quot;</translation>
-    </message>
-    <message>
-        <source>Then</source>
-        <translation>الإجراء</translation>
-    </message>
-    <message>
-        <source>%1 list</source>
-        <translation>قائمة %1</translation>
-    </message>
-    <message>
-        <source>Entry %1 (&quot;%2&quot;): %3</source>
-        <translation>المدخل %1 (&quot;%2&quot;): %3</translation>
-    </message>
-    <message>
-        <source>Remove all entries</source>
-        <translation>إزالة كل المدخلات</translation>
-    </message>
-    <message>
-        <source>Remove endpoint</source>
-        <translation>إزالة نقطة النهاية</translation>
-    </message>
-    <message>
-        <source>Rule %1</source>
-        <translation>القاعدة %1</translation>
-    </message>
-    <message>
-        <source>%1 copy</source>
-        <translation>نسخة من %1</translation>
-    </message>
-    <message>
-        <source>Delete rule</source>
-        <translation>حذف القاعدة</translation>
-    </message>
-    <message>
-        <source>Delete the rule &quot;%1&quot;?</source>
-        <translation>هل تريد حذف القاعدة &quot;%1&quot;؟</translation>
-    </message>
-    <message numerus="yes">
-        <source>Remove all %n entries from the %1 list?</source>
-        <translation>
-            <numerusform>هل تريد إزالة كل %n مدخل من قائمة %1؟</numerusform>
-            <numerusform>هل تريد إزالة المدخل الوحيد من قائمة %1؟</numerusform>
-            <numerusform>هل تريد إزالة المدخلين من قائمة %1؟</numerusform>
-            <numerusform>هل تريد إزالة كل %n مدخلات من قائمة %1؟</numerusform>
-            <numerusform>هل تريد إزالة كل %n مدخلًا من قائمة %1؟</numerusform>
-            <numerusform>هل تريد إزالة كل %n مدخل من قائمة %1؟</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Move to top</source>
-        <translation>نقل إلى الأعلى</translation>
-    </message>
-    <message>
-        <source>Move to bottom</source>
-        <translation>نقل إلى الأسفل</translation>
-    </message>
-    <message>
-        <source>Enable</source>
-        <translation>تفعيل</translation>
-    </message>
-    <message>
-        <source>Disable</source>
-        <translation>تعطيل</translation>
-    </message>
-</context>
-<context>
-    <name>Engine::ConnectionManager</name>
-    <message>
-        <source>A background OwnBox (PID %1) owns Tun on this computer; stop it or use thronectl.</source>
-        <translation>يتحكم OwnBox آخر يعمل في الخلفية (PID %1) في Tun على هذا الحاسوب؛ أوقفه أو استخدم thronectl.</translation>
-    </message>
-</context>
-<context>
-    <name>Engine::CoreSupervisor</name>
-    <message>
-        <source>Core unavailable</source>
-        <translation>النواة غير متاحة</translation>
-    </message>
-    <message>
-        <source>The core did not connect within %1 s, restarting it.</source>
-        <translation>لم تتصل النواة خلال %1 ث، جارٍ إعادة تشغيلها.</translation>
-    </message>
-    <message>
-        <source>OwnBox could not open the local channel the core connects to (%1), so no profile can start.</source>
-        <translation>تعذّر على OwnBox فتح القناة المحلية التي تتصل بها النواة (%1)، لذلك لا يمكن بدء أي ملف تعريف.</translation>
-    </message>
-    <message>
-        <source>The core keeps exiting, so it is no longer restarted. Use Restart core to try again.</source>
-        <translation>تستمر النواة في الخروج، لذلك لن تُعاد تشغيلها بعد الآن. استخدم «إعادة تشغيل النواة» للمحاولة مجددًا.</translation>
-    </message>
-</context>
-<context>
-    <name>RemoteApi::Router</name>
-    <message>
-        <source>[API] %1</source>
-        <translation>[API] %1</translation>
-    </message>
-    <message>
-        <source>[API] %1 %2 from %3</source>
-        <translation>[API] %1 %2 من %3</translation>
-    </message>
-    <message>
-        <source>[API] Lowest latency: %1 (%2 ms)</source>
-        <translation>[API] أقل زمن استجابة: %1 (%2 ms)</translation>
-    </message>
-    <message numerus="yes">
-        <source>[API] Testing %n profile(s) to find the lowest latency</source>
-        <translation>
-            <numerusform>[API] جارٍ اختبار %n ملف تعريف للعثور على أقل زمن استجابة</numerusform>
-            <numerusform>[API] جارٍ اختبار ملف تعريف واحد للعثور على أقل زمن استجابة</numerusform>
-            <numerusform>[API] جارٍ اختبار ملفي تعريف للعثور على أقل زمن استجابة</numerusform>
-            <numerusform>[API] جارٍ اختبار %n ملفَ تعريف للعثور على أقل زمن استجابة</numerusform>
-            <numerusform>[API] جارٍ اختبار %n من ملفات التعريف للعثور على أقل زمن استجابة</numerusform>
-            <numerusform>[API] جارٍ اختبار %n ملف تعريف للعثور على أقل زمن استجابة</numerusform>
-        </translation>
-    </message>
-</context>
-<context>
-    <name>RemoteApi::Server</name>
-    <message>
-        <source>Cannot listen on port %1: %2</source>
-        <translation>تعذّر الاستماع على المنفذ %1: %2</translation>
-    </message>
-    <message>
-        <source>Closed the connection from %1: %2</source>
-        <translation>أُغلق الاتصال من %1: %2</translation>
-    </message>
-    <message>
-        <source>Listening on %1:%2</source>
-        <translation>جارٍ الاستماع على %1:%2</translation>
-    </message>
-    <message>
-        <source>Listening on port %1 (local network)</source>
-        <translation>جارٍ الاستماع على المنفذ %1 (الشبكة المحلية)</translation>
-    </message>
-    <message>
-        <source>Not listening: the key is missing or invalid</source>
-        <translation>الاستماع متوقف: المفتاح مفقود أو غير صالح</translation>
-    </message>
-    <message>
-        <source>Off</source>
-        <translation>متوقف</translation>
-    </message>
-    <message>
-        <source>Port %1 is in use</source>
-        <translation>المنفذ %1 قيد الاستخدام</translation>
-    </message>
-    <message>
-        <source>Refused %1: not in the allowed addresses</source>
-        <translation>رُفض %1: ليس ضمن العناوين المسموح بها</translation>
-    </message>
-    <message>
-        <source>Refused %1: too many connections</source>
-        <translation>رُفض %1: تجاوز عدد الاتصالات الحد</translation>
-    </message>
-    <message>
-        <source>Refused %1: too many failed attempts</source>
-        <translation>رُفض %1: تجاوز عدد المحاولات الفاشلة الحد</translation>
-    </message>
-    <message>
-        <source>Stopped listening</source>
-        <translation>توقف الاستماع</translation>
-    </message>
-    <message>
-        <source>The request was dropped without an answer</source>
-        <translation>أُسقط الطلب دون رد</translation>
-    </message>
-    <message>
-        <source>The response is too large</source>
-        <translation>الاستجابة كبيرة جدًا</translation>
-    </message>
-    <message>
-        <source>OwnBox is shutting down</source>
-        <translation>جارٍ إيقاف OwnBox</translation>
-    </message>
-    <message>
-        <source>a frame failed authentication, most likely the key is wrong</source>
-        <translation>تعذّرت المصادقة على أحد الإطارات، والأرجح أن المفتاح غير صحيح</translation>
-    </message>
-    <message>
-        <source>invalid frame length</source>
-        <translation>طول الإطار غير صالح</translation>
-    </message>
-    <message>
-        <source>unsupported protocol version</source>
-        <translation>إصدار البروتوكول غير مدعوم</translation>
     </message>
 </context>
 </TS>

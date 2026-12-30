@@ -2,9 +2,9 @@
   <img src="res/public/OwnBox.png" width="86" alt="OwnBox">
   <h1>OwnBox for Windows</h1>
   <p>在一个窗口里选择节点、更新订阅、调整分流规则和查看连接状态。</p>
-  <p><strong>1.0.2 预览版 · Windows x64</strong></p>
+  <p><strong>1.0.3 预览版 · Windows x64</strong></p>
   <p>
-    <a href="https://github.com/Own716/OwnBox-for-Windows/releases/tag/v1.0.2">下载预览版</a> ·
+    <a href="https://github.com/Own716/OwnBox-for-Windows/releases/tag/v1.0.3">下载预览版</a> ·
     <a href="docs/ui/dark.png">深色模式</a> ·
     <a href="docs/ui/subscriptions.png">订阅管理</a> ·
     <a href="docs/verification.md">构建与测试</a> ·
@@ -22,6 +22,10 @@
 1. 打开 **OwnBox**，在[首次使用页面](docs/ui/empty.png)选择「添加订阅」，也可以从右上角导入已有配置。
 2. 在「连接概览」选择分组和节点，点击「单节点测试」查看结果。按住 Ctrl 多选后可以「测试所选」。要查看地址、流量等信息，点「节点管理」切换到详细列表。
 3. 按需选择系统代理或 TUN 模式，点击「连接」。也可以双击节点或选中后按回车。已连接时，选中其他节点可直接切换。在「运行监控」查看日志、连接和流量图。
+
+## 1.0.3 预览版
+
+测速可检测传输停滞。路由编辑器支持多选、撤销和重做，首次获取内置方案失败时可使用包内预设。运行监控增加最近关闭的连接。升级前请先备份现有配置。
 
 ## 常用操作
 
@@ -48,11 +52,11 @@
 
 ## 预览版说明
 
-[1.0.2 预览版](https://github.com/Own716/OwnBox-for-Windows/releases/tag/v1.0.2) 提供 Windows x64 便携包和对应源码，适合试用和反馈。程序尚未签名，系统代理、TUN 和联网转发仍需在实际环境验证。详见[构建与测试](docs/verification.md)。截图采自 Linux 上运行的 Qt 桌面窗口，节点、延迟与流量均为示例数据。
+[1.0.3 预览版](https://github.com/Own716/OwnBox-for-Windows/releases/tag/v1.0.3) 提供 Windows x64 便携包和对应源码，适合试用和反馈。程序尚未签名，系统代理、TUN 和联网转发仍需在实际环境验证。详见[构建与测试](docs/verification.md)。截图采自 Linux 上运行的 Qt 桌面窗口，节点、延迟与流量均为示例数据。
 
 使用预览包时，请完整解压至独立目录后运行 `OwnBox.exe`，保留同目录的 `OwnBoxCore.exe`、动态库和规则文件。已有同名应用时，请先备份配置。可通过「更多选项 → 检查更新」查询新版本。要接收预览版，请在「偏好设置 → 常规」勾选「允许更新到预览版」。订阅和规则集仍从各自的入口更新。
 
 ## 开发与许可
 
 - [桌面界面](src/ui/mainWindow/DesktopShell.cpp) · [内核源码](core) · [界面测试](tests/desktop/ui_test.cpp) · [问题反馈指南](docs/feedback.md)
-- OwnBox 基于 [Throne 1.4.7](https://github.com/throneproj/Throne/tree/1.4.7) 开发，采用 [GNU GPL v3](LICENSE) 许可。上游贡献、依赖和兼容性说明见[项目致谢](docs/credits.md)。
+- OwnBox 基于 [Throne 1.5.0](https://github.com/throneproj/Throne/tree/1.5.0) 开发，采用 [GNU GPL v3](LICENSE) 许可。上游贡献、依赖和兼容性说明见[项目致谢](docs/credits.md)。

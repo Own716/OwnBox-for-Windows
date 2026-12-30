@@ -14,6 +14,8 @@
 #include "NkrVersion.h"
 #include <QTemporaryDir>
 #include <QTabBar>
+#include <QToolButton>
+#include <QListView>
 #include <QTabWidget>
 #include <QTest>
 #include <QPainter>
@@ -45,6 +47,7 @@ static void require(bool ok, const QString &note) {
 
 #include "mobile_test.hpp"
 #include "routing_test.hpp"
+#include "parity_test.hpp"
 
 static void fixture() {
     using namespace Configs;
@@ -91,6 +94,13 @@ static void fixture() {
             rows+=row;
         }
         require(pr->AddProfileBatch(rows,g->id),"insert "+QString::number(rows.count())+" sample profiles");
+    }
+    if (qEnvironmentVariableIsSet("GROUP_TEST")) {
+        for (int i=1; i<=20; ++i) {
+            auto group = gr->NewGroup();
+            group->name = QString("分组导航测试 %1").arg(i);
+            require(gr->AddGroup(group), "create overflow group");
+        }
     }
 }
 
@@ -158,6 +168,9 @@ int main(int argc,char**argv){
     QStringList args={"OwnBox","-appdata",tmp.path()};
     auto dir=Engine::Bootstrap::ResolveDataDir(args,QDir::current());
     Configs::SetBasePath(dir.wd.absolutePath());
+    const QString legacy = qEnvironmentVariable("LEGACY_DB");
+    if (!legacy.isEmpty())
+        require(QDir().mkpath(dir.configDir) && QFile::copy(legacy, QDir(dir.configDir).filePath("ownbox.db")), "copy legacy DB");
     Engine::Bootstrap::OpenDataDir(dir,args);
     Engine::Bootstrap::PrepareRuntime();
     LogThread=new QThread;LogThread->start();
@@ -170,6 +183,21 @@ int main(int argc,char**argv){
     GuiStartup::SetupIconTheme();GuiStartup::LoadTranslator();
     API::defaultClient=new API::Client();
     auto *engine=Engine::EngineHost::create(); // UI tests do not launch a core, proxy, tray or local server.
+    if (!legacy.isEmpty()) {
+        using namespace Configs;
+        auto &groups = *dataManager->groupsRepo;
+        const auto g = groups.GetGroup(71);
+        const auto node = dataManager->profilesRepo->GetProfile(701);
+        const auto route = dataManager->routesRepo->GetRouteProfile(81);
+        require(g && g->name == "原有订阅" && g->profiles == QList<int>{701} && g->url == "https://example.invalid/original" && s->current_group == 71, "legacy group, URL and active group");
+        require(node && node->outbound && node->outbound->server == "192.0.2.1" && node->outbound->server_port == 1080 && node->traffic_downlink == 1048576, "legacy node and traffic counters");
+        require(route && route->name == "已有方案" && route->Rules.size() == 1 && route->Rules.first()->outboundID == 701 && route->Rules.first()->domain.contains("example.invalid"), "existing route still points to existing node");
+        require(groups.GetGroupsTabOrder() == QList<int>{72,71} && groups.SetGroupsTabOrder({71,72}) && groups.GetGroupsTabOrder() == QList<int>{71,72}, "legacy group order and reorder");
+        require(dataManager->routesRepo->Save(route) && dataManager->routesRepo->GetRouteProfile(81)->Rules.size() == 1, "re-save legacy route without loss");
+        QDir::setCurrent(output);
+        tmp.remove();
+        std::_Exit(0);
+    }
     fixture();
     auto *w=UI_InitMainWindow();
     w->resize(1200,800);
@@ -201,9 +229,11 @@ int main(int argc,char**argv){
     }
     require(!version.isEmpty() && hasPreviewVersion, "sidebar preview version " + version);
     require(view->model()==quick->model() && view->selectionModel()==quick->selectionModel(),"one shared model and selection");
-    if(qEnvironmentVariableIsSet("ROUTE_TEST") || qEnvironmentVariableIsSet("MOBILE_TEST") || qEnvironmentVariableIsSet("CRUD_TEST") || qEnvironmentVariableIsSet("MOVE_TEST")) {
+    if(qEnvironmentVariableIsSet("PARITY_TEST") || qEnvironmentVariableIsSet("ROUTE_TEST") || qEnvironmentVariableIsSet("MOBILE_TEST") || qEnvironmentVariableIsSet("CRUD_TEST") || qEnvironmentVariableIsSet("MOVE_TEST")) {
         {
             MobileTest::Capture capture(w,output);
+            if (qEnvironmentVariableIsSet("PARITY_TEST")) exerciseDesktopUpdate(w,output);
+            if (qEnvironmentVariableIsSet("UPDATE_TEST")) exerciseRemoteRoute(w,output);
             if (qEnvironmentVariableIsSet("ROUTE_TEST")) routingUiTest(w,output);
             if (qEnvironmentVariableIsSet("CRUD_TEST")) exerciseRoutes(w,output);
             if (qEnvironmentVariableIsSet("MOBILE_TEST")) MobileTest::run(w,output);
@@ -257,6 +287,44 @@ int main(int argc,char**argv){
         QTest::qWait(200);
     };
     auto button=[&](const QString &n){return w->findChild<QPushButton*>(n);};
+    if (qEnvironmentVariableIsSet("GROUP_TEST")) {
+        require(bar->count() == 24 && tabs->count() == 24, "all groups present on both pages");
+        auto *jump = w->findChild<QAction*>("actionGo_to_Group");
+        require(jump && jump->isEnabled() && jump->shortcut() == QKeySequence("Ctrl+G"), "go-to-group shortcut enabled");
+        QTest::keyClick(w, Qt::Key_G, Qt::ControlModifier);
+        QTest::qWait(160);
+        auto *popup = QApplication::activePopupWidget();
+        require(popup != nullptr, "Ctrl+G opens group finder from home");
+        auto *query = popup->findChild<QLineEdit *>();
+        auto *list = popup->findChild<QListView *>();
+        require(query && list && list->model()->rowCount()==24, "group picker lists all groups");
+        query->setText("全球优选");
+        QTest::qWait(90);
+        require(list->model()->rowCount()==1, "search groups by Chinese name");
+        require(popup->grab().save(output+"/groups.png"), "capture group picker");
+        QTest::keyClick(query, Qt::Key_Return);
+        QTest::qWait(230);
+        require(!QApplication::activePopupWidget() && tabs->currentIndex()==1 && bar->currentIndex()==1 &&
+                quick->model()->rowCount()==12, "enter chooses filtered group on both pages");
+        click(button("nodes"));
+        auto *scroll = tabs->tabBar()->findChild<QToolButton*>("ScrollRightButton");
+        require(scroll && scroll->isVisible() && scroll->isEnabled(), "group scroll arrow visible");
+        const int beforeScroll = tabs->tabBar()->tabRect(0).x();
+        click(scroll);
+        QTest::qWait(400);
+        require(tabs->tabBar()->tabRect(0).x() < beforeScroll, "scroll group strip forward");
+        QTest::mouseClick(scroll, Qt::RightButton);
+        QTest::qWait(130);
+        popup = QApplication::activePopupWidget();
+        require(popup && popup->findChild<QLineEdit*>(), "right-click scroll arrow opens group picker");
+        QTest::keyClick(popup->findChild<QLineEdit*>(), Qt::Key_Escape);
+        QTest::qWait(150);
+        require(!QApplication::activePopupWidget() && tabs->currentIndex()==1, "escape leaves group unchanged");
+        shot("overflow");
+        QDir::setCurrent(output);
+        tmp.remove();
+        std::_Exit(0);
+    }
     auto choose=[&](int row){
         auto idx=quick->model()->index(row,ProfilesTableModel::ColName);
         require(idx.isValid() && quick->viewport()->rect().intersects(quick->visualRect(idx)),"row visible");
@@ -347,7 +415,10 @@ int main(int argc,char**argv){
             auto *header=quick->horizontalHeader();
             const int col=ProfilesTableModel::ColLatency;
             click(header->viewport(),QPoint(header->sectionViewportPosition(col)+20,header->height()/2));
-            require(header->sortIndicatorSection()==col && idAt(2)!=before,"latency sort changes row order");
+            // Sorting runs on the group's worker and applies on the UI thread.
+            require(QTest::qWaitFor([&] {
+                return header->sortIndicatorSection()==col && idAt(2)!=before;
+            }, 3000), "latency sort changes row order");
         }
         const int target=idAt(2);
         auto *table=quick;

@@ -862,21 +862,28 @@ bool MobileBackup::commit() {
                 node.gid = gid;
                 g.profiles << node.id;
             }
-            gr.saveToDatabaseInTx(&g, gid);
+            gr.writeRow(g, gid);
             db.execThrow("INSERT INTO groups_order(group_id,display_order) SELECT ?,COALESCE(MAX(display_order),-1)+1 FROM groups_order", gid);
-            for (const auto &n : section.nodes) pr.saveToDatabaseInTx(n.value.get(), n.value->id);
+            QList<std::shared_ptr<Profile>> members;
+            members.reserve(section.nodes.size());
+            for (const auto &n : section.nodes) members.append(n.value);
+            pr.insertImported(members);
         }
         if (p.route) {
             p.route->id = rid;
             for (auto it = p.targets.cbegin(); it != p.targets.cend(); ++it)
                 p.route->Rules[it.key()]->outboundID = first + it.value();
-            rr.saveToDatabaseInTx(p.route.get(), rid);
+            rr.writeRows(p.route.get(), rid);
         }
         return true;
     });
     if (!ok) p.error = p.t("Import failed. All changes rolled back.", "导入失败，已回滚本次更改。");
     else {
-        if (groups) ++gr.revision;
+        if (groups) {
+            // New groups become visible only once every row has committed.
+            for (const auto &section : p.groups) gr.memMap[section.value->id] = section.value;
+            ++gr.revision;
+        }
         if (nodes) ++pr.revision;
         if (p.route) ++rr.revision;
     }

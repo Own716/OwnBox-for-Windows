@@ -38,6 +38,7 @@ protected:
 private:
     void ensureCurrentRowSelected();
     QPoint contextMenuViewportPos();
+    void openMenuFromKeyboard();
     ProfilesTableMotion *m_motion = nullptr;
     class ProfilesTableVerticalHeader *m_verticalHeader = nullptr;
     class ProfilesTableFilterHeader *m_filterHeader = nullptr;

@@ -358,6 +358,16 @@ DesktopShell::DesktopShell(MainWindow *window, Ui::MainWindow *widgets)
     commands->hide();
     classic->layout()->removeItem(ui->horizontalLayout_2);
     commands->setLayout(ui->horizontalLayout_2);
+    // The original tool buttons are hidden. Give their actions a visible
+    // shortcut context on every page, using the same actions and key bindings.
+    const auto attach = [this](auto &&self, QMenu *menu) -> void {
+        for (auto *action : menu->actions()) {
+            if (auto *sub = action->menu()) self(self, sub);
+            else if (!action->isSeparator()) addAction(action);
+        }
+    };
+    for (auto *menu : {ui->menu_program, ui->menu_preferences, ui->menuRouting_Menu,
+                       ui->menuTesting, ui->menuTools}) attach(attach, menu);
     auto *root=new QHBoxLayout(this);
     root->setContentsMargins(0,0,0,0);
     root->setSpacing(0);

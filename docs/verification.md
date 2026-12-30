@@ -1,5 +1,22 @@
 # OwnBox for Windows · 构建与验证
 
+## 1.0.3 预览版
+
+2026 年 12 月 30 日。以本仓库的 `v1.0.2` 为起点，对照[桌面参考版本](credits.md)。Windows x64 交叉编译与 Qt 离屏交互测试分开进行。测试程序使用相同的 C++ 界面和业务代码，附加测试入口、临时数据库与合成数据。发布构建关闭该入口。
+
+| 范围 | 验证方法 |
+| --- | --- |
+| 功能对照 | 逐项检查 63 个界面、865 个静态控件和操作、77 个按名称连接的槽、243 个设置项、33 种节点和 40 个内核接口。另核对设置默认值、范围、保存行为标记、协议注册和内核接口文件。产品名称和本仓库附加的表格样式单独处理。 |
+| 分组和节点 | 24 个分组下检查滚动、搜索、键盘跳转与右键，核对首页和节点管理的选择同步。核对启动、切换、排序后的目标编号以及选中节点测试菜单。 |
+| 路由 | 连续打开 20 次。检查新增、保存、撤销、重做、切换与删除。以本机 HTTP 响应验证取消、只读预览、立即获取、规则列表刷新及下载中修改的保护。检查网络保护开启时不提供直连。 |
+| 数据 | 从 1.0.2 的 SQL 创建带分组、流量计数、订阅和路由的临时旧库，验证打开和再次保存。用合成的手机 JSON、ZIP 验证预览、追加、同名处理、失败回滚和更新订阅。另测 1,000 个节点的顺序。 |
+| 内核和更新 | 两种导入格式分别经本机 SOCKS 服务发送 10 个 HTTP 请求。单独测试停滞判断、自动选择器、请求超时、升级包校验和回滚。 |
+| 分发 | 主程序、内核和更新助手均为 Windows x64。使用包内依赖检查和新旧压缩包在临时目录执行覆盖更新。 |
+
+操作画面来自 Linux 上的 Qt 6.8.2 离屏窗口。界面定义对照不代表逐按钮实机操作。未验证 Windows 系统托盘和服务、系统代理、虚拟网卡、权限提升、真实开机与升级重启、外网节点握手或用户的真实手机备份。手机专用字段会提示跳过。预览包未签名。
+
+[主页](ui/home.png) · [分组与节点](ui/profiles.png) · [测试设置](ui/testing.png) · [远程规则](ui/remote-rules.png) · [手机导入预览](ui/import.png)
+
 ## 1.0.2 预览版
 
 2026 年 12 月 29 日，基于本仓库的 `v1.0.1`。Windows x64 便携程序经过交叉编译。界面截图与交互测试来自 Linux 下的 Qt 6.8.2 离屏窗口，使用临时数据库、合成备份和本机服务。系统集成项目使用隔离测试，未在原生 Windows 桌面实测。
@@ -42,13 +59,17 @@
 ```bash
 mkdir -p build-ui
 curl -fLsS https://raw.githubusercontent.com/throneproj/routeprofiles/rule-set/srslist.h -o build-ui/srslist.h
-cmake -S . -B build-ui -G Ninja -DCMAKE_BUILD_TYPE=Release -DINPUT_VERSION=1.0.2 -DOWNBOX_UI_TEST=ON
+cmake -S . -B build-ui -G Ninja -DCMAKE_BUILD_TYPE=Release -DINPUT_VERSION=1.0.3 -DOWNBOX_UI_TEST=ON
 cmake --build build-ui --parallel 4
 export QT_QPA_PLATFORM=offscreen
-QT_SCALE_FACTOR=2 CAPTURE_DIR=shots/zh build-ui/OwnBox
+QT_SCALE_FACTOR=1.25 CAPTURE_DIR=shots/zh build-ui/OwnBox
+GROUP_TEST=1 CAPTURE_DIR=shots/groups build-ui/OwnBox
+PARITY_TEST=1 CAPTURE_DIR=shots/editors build-ui/OwnBox
+python3 tests/desktop/legacy_fixture.py shots/old.db
+LEGACY_DB="$PWD/shots/old.db" CAPTURE_DIR=shots/upgrade build-ui/OwnBox
 EMPTY_CASE=1 CAPTURE_DIR=shots/empty build-ui/OwnBox
 EN_CASE=1 CAPTURE_DIR=shots/en build-ui/OwnBox
-ROUTE_TEST=1 ROUTE_REPEAT=50 CRUD_TEST=1 CAPTURE_DIR=shots/routes build-ui/OwnBox
+ROUTE_TEST=1 ROUTE_REPEAT=20 CRUD_TEST=1 CAPTURE_DIR=shots/routes build-ui/OwnBox
 MOVE_TEST=1 CAPTURE_DIR=shots/move build-ui/OwnBox
 SELECTED_TEST_MENU=1 CAPTURE_DIR=shots/test-menu build-ui/OwnBox
 COLUMN_TEST=1 CAPTURE_DIR=shots/columns build-ui/OwnBox
@@ -66,25 +87,41 @@ python3 -I script/check_translations.py
 先准备 JDK 和 Kryo 5.2.1。用测试程序生成示例数据，无需手机账户或网盘授权。生产构建不包含测试入口。
 
 ```bash
-java -cp kryo-5.2.1.jar tests/desktop/MobileFixture.java shots/fixture 19287
+java -cp kryo-5.2.1.jar tests/desktop/MobileFixture.java shots/fixture 19287 large
 export QT_QPA_PLATFORM=offscreen
 export MOBILE_FIXTURES="$PWD/shots/fixture"
 MOBILE_TEST=1 CAPTURE_DIR=shots/backup build-ui/OwnBox
 JSON_CASE=1 MOBILE_TEST=1 CAPTURE_DIR=shots/json build-ui/OwnBox
 SCALE_TEST=1 MOBILE_TEST=1 CAPTURE_DIR=shots/scale build-ui/OwnBox
+export LOCAL_CORE="$PWD/build-ui/loopcore"
+(
+  cd core
+  source ../script/go_core.sh
+  go build -trimpath -tags "$CORE_DESKTOP_TAGS" -ldflags "$CORE_LDFLAGS" -o "$LOCAL_CORE" ../tests/desktop/probe.go
+  go test -trimpath -tags "$CORE_DESKTOP_TAGS" -ldflags "$CORE_LDFLAGS" -count=1 ./internal/probe ./internal/autoselect ./internal/fetch
+)
+for case in loopzip loopjson; do
+  export CAPTURE_DIR="$PWD/shots/$case"
+  mkdir -p "$CAPTURE_DIR"
+  if [ "$case" = loopjson ]; then export JSON_CASE=1; else unset JSON_CASE; fi
+  MOBILE_TEST=1 python3 tests/desktop/loopback.py "$CAPTURE_DIR" "$PWD/build-ui/OwnBox"
+done
+unset JSON_CASE
 (cd tools/updater && go test -count=1 ./...)
 ```
 
-设置 `OWNBOX_TEST_PACKAGE` 为本地压缩包的绝对路径，可让更新测试在临时目录里解包并替换实际发布文件。测试不会启动包内程序。
+设置 `OWNBOX_TEST_PACKAGE` 为本地压缩包的绝对路径，可让更新测试在临时目录里解包并替换实际发布文件。同时提供 `OWNBOX_OLD_PACKAGE` 时会先安装旧版。测试不会启动包内程序。
+
+核对桌面定义时，在仓库根目录运行 `python3 tests/desktop/compare_desktop.py /path/to/reference`，参数为只读的参考桌面源码目录，版本见[来源记录](credits.md)。
 
 ## Windows 源码构建
 
-仓库的手动构建工作流位于 [.github/workflows/build.yml](../.github/workflows/build.yml)。本次在本地重新交叉编译桌面程序，沿用 1.0.0 预览包的内核、规则和 Qt 运行库。更新助手单独使用 Go 构建。正常 Windows 构建保持 `OWNBOX_UI_TEST=OFF`，在能找到 Qt 6 的 CMake 开发环境运行下列指令。
+仓库的手动构建工作流位于 [.github/workflows/build.yml](../.github/workflows/build.yml)。本次在本地重新交叉编译桌面程序，内核从对应的 Windows 源码构建，Qt 6.8.2 运行库沿用 1.0.2 便携包。更新助手单独使用 Go 构建。正常 Windows 构建保持 `OWNBOX_UI_TEST=OFF`，在能找到 Qt 6 的 CMake 开发环境运行下列指令。
 
 ```powershell
 New-Item -ItemType Directory -Force build
 Invoke-WebRequest https://raw.githubusercontent.com/throneproj/routeprofiles/rule-set/srslist.h -OutFile build/srslist.h
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DINPUT_VERSION=1.0.2 -DOWNBOX_UI_TEST=OFF
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DINPUT_VERSION=1.0.3 -DOWNBOX_UI_TEST=OFF
 cmake --build build --parallel 4
 windeployqt --release build/OwnBox.exe
 ```
@@ -95,11 +132,13 @@ windeployqt --release build/OwnBox.exe
 export PATH="$(go env GOPATH)/bin:$PATH"
 (cd core && go install google.golang.org/protobuf/cmd/protoc-gen-go && go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2)
 DEST="$PWD/build-core" GOOS=windows GOARCH=amd64 bash script/build_go.sh
-cp build-core/OwnBoxCore.exe build-core/libcronet.dll build/
+cp build-core/OwnBoxCore.exe build-core/libcronet.dll build-core/wintun.dll build/
 (cd tools/updater && CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags='-s -w -H=windowsgui' -o ../../build/updater.exe .)
 bash script/fetch_rulesets.sh build/rule-sets build/srslist.h
 ```
 
 构建脚本会清空指定的内核输出目录，所以这里使用专门的 build-core 目录。交叉编译时，额外传入 `HOST_SPB` 指向本机构建的 spb-protoc 和 Qt 的主机工具路径。使用 Python 安装 pefile 后，可运行 `python tests/desktop/check_windows.py build` 检查包内 x64 程序与 DLL。此脚本从更新记录读取版本号，核对文件和产品版本的文本与数值。
 
-本次 srslist.h 的 SHA-256 为 `0ca5172f3bfdceea2fb217b70ebc8a61c06b0aba8a10a761ecac57229fdb5380`。压缩包内的 14 个规则文件来自上游 1.4.7 随附规则。在线规则内容可能变化。
+本次配置 CMake 前已将控制台资源（gh-pages 提交 `b914f8933c8ed311c4fb6a0618921ebc43bc1155`）置于 `res/dashboard`。资源准备方式见现有手动构建流程。
+
+本次 srslist.h 的 SHA-256 为 `7d2846653b32447d3e1269b301a685fe745e3a3816f17e62d8739edfe91ef4d1`。压缩包内的 14 个规则文件来自上游 1.5.0 随附规则。在线规则内容可能变化。
