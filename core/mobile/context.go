@@ -241,6 +241,10 @@ func (s *platformInterfaceStub) CreateAutoRedirect(options adapter.AutoRedirectO
 	return nil, os.ErrInvalid
 }
 
+func (s *platformInterfaceStub) DeviceHostname() string {
+	return ""
+}
+
 func (s *platformInterfaceStub) LookupUser(username string) (*adapter.PlatformUser, error) {
 	return nil, os.ErrInvalid
 }

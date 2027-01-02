@@ -13,6 +13,7 @@
 #include <QHostAddress>
 #include <QItemSelectionModel>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMenu>
 #include <QMessageBox>
 #include <QModelIndex>
@@ -23,6 +24,7 @@
 #include <QScreen>
 #include <QScrollBar>
 #include <QTabWidget>
+#include <QTextEdit>
 #include <QThread>
 #include <QTimer>
 #include <QToolButton>
@@ -104,6 +106,78 @@ namespace {
         return servers.isEmpty() ? QStringList{"8.8.8.8", "8.8.4.4"} : servers;
     }
 
+    bool handleFocusedTextCopy() {
+        QWidget *w = QApplication::focusWidget();
+        if (auto *edit = qobject_cast<QLineEdit *>(w)) {
+            edit->copy();
+            return true;
+        }
+        if (auto *plain = qobject_cast<QPlainTextEdit *>(w)) {
+            plain->copy();
+            return true;
+        }
+        if (auto *rich = qobject_cast<QTextEdit *>(w)) {
+            rich->copy();
+            return true;
+        }
+        return false;
+    }
+
+    bool handleFocusedTextPaste() {
+        QWidget *w = QApplication::focusWidget();
+        if (auto *edit = qobject_cast<QLineEdit *>(w); edit && !edit->isReadOnly()) {
+            edit->paste();
+            return true;
+        }
+        if (auto *plain = qobject_cast<QPlainTextEdit *>(w); plain && !plain->isReadOnly()) {
+            plain->paste();
+            return true;
+        }
+        if (auto *rich = qobject_cast<QTextEdit *>(w); rich && !rich->isReadOnly()) {
+            rich->paste();
+            return true;
+        }
+        return false;
+    }
+
+    bool handleFocusedTextSelectAll() {
+        QWidget *w = QApplication::focusWidget();
+        if (auto *edit = qobject_cast<QLineEdit *>(w)) {
+            edit->selectAll();
+            return true;
+        }
+        if (auto *plain = qobject_cast<QPlainTextEdit *>(w)) {
+            plain->selectAll();
+            return true;
+        }
+        if (auto *rich = qobject_cast<QTextEdit *>(w)) {
+            rich->selectAll();
+            return true;
+        }
+        return false;
+    }
+
+    bool handleFocusedTextDelete() {
+        QWidget *w = QApplication::focusWidget();
+        if (auto *edit = qobject_cast<QLineEdit *>(w); edit && !edit->isReadOnly()) {
+            edit->del();
+            return true;
+        }
+        if (auto *plain = qobject_cast<QPlainTextEdit *>(w); plain && !plain->isReadOnly()) {
+            auto cursor = plain->textCursor();
+            cursor.deleteChar();
+            plain->setTextCursor(cursor);
+            return true;
+        }
+        if (auto *rich = qobject_cast<QTextEdit *>(w); rich && !rich->isReadOnly()) {
+            auto cursor = rich->textCursor();
+            cursor.deleteChar();
+            rich->setTextCursor(cursor);
+            return true;
+        }
+        return false;
+    }
+
     QString exportFileName(QString name, bool conf) {
         static const QRegularExpression unsafe(QStringLiteral(R"([\\/:*?"<>|\x00-\x1f]+)"));
         // The WireGuard apps name the tunnel after the file, in at most 15 of these characters.
@@ -126,12 +200,18 @@ void MainWindow::on_profilesTableView_doubleClicked(const QModelIndex &index) {
 }
 
 void MainWindow::on_menu_add_from_input_triggered() {
-    auto dialog = new DialogEditProfile("autoselector", Configs::dataManager->settingsRepo->current_group, this);
+    auto dialog = new DialogEditProfile("vless", Configs::dataManager->settingsRepo->current_group, this);
     connect(dialog, &QDialog::finished, dialog, &QDialog::deleteLater);
 }
 
 void MainWindow::on_menu_add_from_clipboard_triggered() {
-    auto clipboard = QApplication::clipboard()->text();
+    if (handleFocusedTextPaste()) return;
+    const auto clipboard = QApplication::clipboard()->text().trimmed();
+    if (clipboard.isEmpty()) {
+        MessageBoxInfo(tr("Paste from clipboard"),
+                       tr("Your clipboard is empty. Copy a subscription URL, share link, or config text first."));
+        return;
+    }
     import_or_handle_deeplink(clipboard, Configs::dataManager->settingsRepo->current_group);
 }
 
@@ -140,10 +220,13 @@ void MainWindow::on_menu_clone_triggered() {
     if (entIDs.isEmpty()) return;
     const int gid = Configs::dataManager->settingsRepo->current_group;
 
-    auto btn = QMessageBox::question(this, tr("Clone"), tr("Clone %1 item(s)").arg(entIDs.count()));
-    if (btn != QMessageBox::Yes) return;
+    if (entIDs.count() > 10) {
+        auto btn = QMessageBox::question(this, tr("Clone"), tr("Clone %1 item(s)").arg(entIDs.count()));
+        if (btn != QMessageBox::Yes) return;
+    }
 
     Subscription::updater()->CloneProfiles(gid, entIDs);
+    if (desktop) desktop->showToast(tr("Cloned %1 item(s)").arg(entIDs.count()));
 }
 
 void MainWindow::refresh_pin_action() {
@@ -168,6 +251,7 @@ void MainWindow::on_menu_pin_triggered() {
     }
     Configs::dataManager->groupsRepo->Save(group);
     refresh_proxy_list({}, true);
+    if (desktop) desktop->showToast(unpinned.isEmpty() ? tr("Pinned to top") : tr("Unpinned"));
     // Older versions kept pins at the head of a sorted list, outside the sort; a full sort places them.
     if (!unpinned.isEmpty() && group->KeepsSorted()) Configs::ResortLater(group->id);
 }
@@ -189,10 +273,18 @@ void MainWindow::on_menu_delete_repeat_triggered() {
         }
         return repeated;
     };
-    confirmAndDelete(this, duplicates(), tr("Remove %1 item(s) ?"), true, duplicates);
+    const auto found = duplicates();
+    if (found.isEmpty()) {
+        const QString msg = tr("No duplicate profiles found in this group.");
+        if (desktop) desktop->showToast(msg);
+        else MessageBoxInfo(software_name, msg);
+        return;
+    }
+    confirmAndDelete(this, found, tr("Remove %1 item(s) ?"), true, duplicates);
 }
 
 void MainWindow::on_menu_delete_triggered() {
+    if (handleFocusedTextDelete()) return;
     auto entIDs = get_now_selected_list();
     if (entIDs.count() == 0) return;
     if (Configs::dataManager->settingsRepo->skip_delete_confirmation || QMessageBox::question(this, tr("Confirmation"), QString(tr("Remove %1 item(s) ?")).arg(entIDs.count()) + HopReferenceWarning(entIDs))==QMessageBox::StandardButton::Yes) {
@@ -212,13 +304,11 @@ void MainWindow::on_menu_reset_traffic_triggered() {
         group->calculated_column_width[ProfilesTableModel::ColTraffic] = 0;
     refresh_proxy_list(entIDs);
     Configs::RepositionLater(ents, Configs::SortInput::Traffic);
+    if (desktop) desktop->showToast(tr("Traffic reset for %1 item(s)").arg(ents.size()));
 }
 
 void MainWindow::on_menu_copy_links_triggered() {
-    if (ui->masterLogBrowser->hasFocus()) {
-        ui->masterLogBrowser->copy();
-        return;
-    }
+    if (handleFocusedTextCopy()) return;
     auto entIDs = get_now_selected_list();
     QStringList links;
     auto ents = Configs::dataManager->profilesRepo->GetProfileBatch(entIDs);
@@ -230,7 +320,9 @@ void MainWindow::on_menu_copy_links_triggered() {
     }
     if (links.length() == 0) return;
     QApplication::clipboard()->setText(links.join("\n"));
-    MW_show_log(tr("Copied %1 item(s)").arg(links.length()));
+    const QString msg = tr("Copied %1 item(s)").arg(links.length());
+    MW_show_log(msg);
+    if (desktop) desktop->showToast(msg);
 }
 
 void MainWindow::on_menu_copy_links_nkr_triggered() {
@@ -242,7 +334,9 @@ void MainWindow::on_menu_copy_links_nkr_triggered() {
     }
     if (links.length() == 0) return;
     QApplication::clipboard()->setText(links.join("\n"));
-    MW_show_log(tr("Copied %1 item(s)").arg(links.length()));
+    const QString msg = tr("Copied %1 item(s)").arg(links.length());
+    MW_show_log(msg);
+    if (desktop) desktop->showToast(msg);
 }
 
 void MainWindow::on_menu_export_config_triggered() {
@@ -330,10 +424,9 @@ void MainWindow::display_qr_link(bool nkrFormat) {
         QString link_deep;
 
         void show_qr(const QSize &size) const {
-            auto side = size.height() - 20 - l2->size().height() - cb->size().height();
+            const int side = qMax(180, qMin(size.width() - 32, size.height() - 170));
             l->setPixmap(QPixmap::fromImage(im.scaled(side, side, Qt::KeepAspectRatio, Qt::FastTransformation),
                                             Qt::MonoOnly));
-            l->resize(side, side);
         }
 
         void refresh(bool is_deep) {
@@ -353,37 +446,47 @@ void MainWindow::display_qr_link(bool nkrFormat) {
                             im.setPixel(x + qr_padding, y + qr_padding, black);
                 show_qr(size());
             } catch (const std::exception &ex) {
-                QMessageBox::warning(nullptr, "error", ex.what());
+                QMessageBox::warning(this, windowTitle(), ex.what());
             }
         }
 
-        W(const QString &link_, const QString &link_deep_, bool showDeep) {
+        W(QWidget *parent, const QString &link_, const QString &link_deep_, bool showDeep) : QDialog(parent) {
             link = link_;
             link_deep = link_deep_;
-            setLayout(new QVBoxLayout);
-            setMinimumSize(256, 256);
-            QSizePolicy sizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
-            sizePolicy.setHeightForWidth(true);
-            setSizePolicy(sizePolicy);
-            l = new QLabel();
-            l->setMinimumSize(256, 256);
+            auto *layout = new QVBoxLayout(this);
+            setMinimumSize(320, 420);
+            l = new QLabel(this);
+            l->setMinimumSize(220, 220);
             l->setMargin(6);
-            l->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
-            l->setScaledContents(true);
-            layout()->addWidget(l);
-            cb = new QCheckBox;
+            l->setAlignment(Qt::AlignCenter);
+            l->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+            layout->addWidget(l, 1);
+            cb = new QCheckBox(this);
             cb->setText(MainWindow::tr("Deep link"));
             // Set before wiring toggled, so refresh() below draws it just once.
             cb->setChecked(showDeep);
-            layout()->addWidget(cb);
-            l2 = new QPlainTextEdit();
+            layout->addWidget(cb);
+            l2 = new QPlainTextEdit(this);
             l2->setReadOnly(true);
-            layout()->addWidget(l2);
+            l2->setMaximumHeight(92);
+            layout->addWidget(l2);
+            auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);
+            const QString copyText = MainWindow::tr("Copy");
+            const QString copiedText = MainWindow::tr("Copied");
+            auto *copyBtn = buttons->addButton(copyText, QDialogButtonBox::ActionRole);
+            connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
+            connect(copyBtn, &QPushButton::clicked, this, [this, copyBtn, copyText, copiedText] {
+                QApplication::clipboard()->setText(l2->toPlainText());
+                copyBtn->setText(copiedText);
+                QTimer::singleShot(1500, copyBtn, [copyBtn, copyText] { copyBtn->setText(copyText); });
+            });
+            layout->addWidget(buttons);
             connect(cb, &QCheckBox::toggled, this, &W::refresh);
             refresh(showDeep);
         }
 
         void resizeEvent(QResizeEvent *resizeEvent) override {
+            QDialog::resizeEvent(resizeEvent);
             show_qr(resizeEvent->size());
         }
     };
@@ -397,7 +500,7 @@ void MainWindow::display_qr_link(bool nkrFormat) {
     }
     auto link = ent->outbound->ExportToLink();
     auto link_deep = ent->outbound->ExportJsonLink();
-    auto w = new W(link, link_deep, nkrFormat || link.isEmpty());
+    auto w = new W(this, link, link_deep, nkrFormat || link.isEmpty());
     w->setWindowTitle(ent->outbound->DisplayTypeAndName());
     w->exec();
     w->deleteLater();
@@ -431,10 +534,7 @@ int MainWindow::clear_test_results(const QList<int> &profileIds) {
 }
 
 void MainWindow::on_menu_select_all_triggered() {
-    if (ui->masterLogBrowser->hasFocus()) {
-        ui->masterLogBrowser->selectAll();
-        return;
-    }
+    if (handleFocusedTextSelectAll()) return;
     ui->profilesTableView->selectAll();
 }
 
@@ -448,7 +548,14 @@ void MainWindow::on_menu_remove_unavailable_triggered() {
     const auto group = Configs::dataManager->groupsRepo->CurrentGroup();
     if (group == nullptr) return;
     const auto unavailable = [ids = group->Profiles()] { return Configs::dataManager->profilesRepo->UnavailableAmong(ids); };
-    confirmAndDelete(this, unavailable(), tr("Remove %1 Unavailable item(s) ?"), false, unavailable);
+    const auto found = unavailable();
+    if (found.isEmpty()) {
+        const QString msg = tr("No unavailable profiles found. Run a latency test first.");
+        if (desktop) desktop->showToast(msg);
+        else MessageBoxInfo(software_name, msg);
+        return;
+    }
+    confirmAndDelete(this, found, tr("Remove %1 Unavailable item(s) ?"), false, unavailable);
 }
 
 void MainWindow::on_menu_remove_invalid_triggered() {
@@ -461,8 +568,17 @@ void MainWindow::on_menu_remove_invalid_triggered() {
             if (checks.invalid.remove(id)) invalid << id;
         }
         runOnUiThread([this, invalid, answered = checks.unanswered.isEmpty()] {
-            if (answered) confirmAndDelete(this, invalid, tr("Remove %1 Invalid item(s) ?"), true);
-            else MessageBoxWarning(software_name, QObject::tr("Skipped removing invalid profiles: the core is unreachable."));
+            if (!answered) {
+                MessageBoxWarning(software_name, QObject::tr("Skipped removing invalid profiles: the core is unreachable."));
+                return;
+            }
+            if (invalid.isEmpty()) {
+                const QString msg = tr("No invalid profiles found in this group.");
+                if (desktop) desktop->showToast(msg);
+                else MessageBoxInfo(software_name, msg);
+                return;
+            }
+            confirmAndDelete(this, invalid, tr("Remove %1 Invalid item(s) ?"), true);
         });
     });
 }

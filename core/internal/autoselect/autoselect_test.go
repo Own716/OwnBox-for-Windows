@@ -1,12 +1,10 @@
 package autoselect
 
 import (
-	"github.com/sagernet/sing-box/protocol/group"
 	"testing"
 )
 
 type fakeSelector struct {
-	group.AutoSelectorGroup
 	tag, member string
 	checks      int
 }
@@ -20,9 +18,13 @@ func (s *fakeSelector) SelectOutbound(m string) bool {
 	s.member = m
 	return true
 }
+func (s *fakeSelector) Status() Status {
+	return Status{Tag: s.tag, Selected: s.member, Strategy: "urltest"}
+}
+
 func TestSelect(t *testing.T) {
 	a, b := &fakeSelector{tag: "a"}, &fakeSelector{tag: "b"}
-	all := []group.AutoSelectorGroup{a, b}
+	all := []Group{a, b}
 	if err := Act(all, "b", "select", "member"); err != nil || a.member != "" || b.member != "member" {
 		t.Fatalf("targeted select: %v", err)
 	}

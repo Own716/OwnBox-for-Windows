@@ -157,6 +157,7 @@ void MainWindow::testPanelSeeded(Engine::TestKind kind, int totalProfiles, const
     runOnUiThread([this] {
         ui->menu_stop_testing->setEnabled(true);
         if (m_testSummaryTimer != nullptr) m_testSummaryTimer->stop();
+        if (desktop) desktop->syncStatus();
     });
     if (column < 0 || profileIds.isEmpty()) return;
     runOnUiThread([this, kind, column, profileIds] {
@@ -195,6 +196,7 @@ void MainWindow::testPanelsCleared(bool interactive)
         ui->menu_stop_testing->setEnabled(false);
         ui->profilesTableView->motion()->endTests();
         if (summarized && m_testSummaryTimer != nullptr) m_testSummaryTimer->start();
+        if (desktop) desktop->syncStatus();
     });
 }
 
@@ -841,6 +843,7 @@ void MainWindow::url_test_current() {
             } else if (latency > 0) {
                 ui->label_running->setText(tr("Test Result") + ": " + QString("%1 ms").arg(latency));
             }
+            if (desktop) desktop->showToast(ui->label_running->text());
         });
     });
 }

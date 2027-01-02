@@ -688,10 +688,6 @@ func (w *ruleWalk) sniff(metadata *adapter.InboundContext, action *R.RuleActionS
 		metadata.Domain = w.domain
 		step.SniffedDomain = w.domain
 	}
-	if action.OverrideDestination && M.IsDomainName(metadata.Domain) {
-		metadata.Destination = M.Socksaddr{Fqdn: metadata.Domain, Port: metadata.Destination.Port}
-		return []string{"destination overridden to " + metadata.Destination.String()}
-	}
 	return nil
 }
 

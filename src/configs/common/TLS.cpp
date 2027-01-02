@@ -1,6 +1,7 @@
 #include "include/configs/common/TLS.h"
 
 #include <QCoreApplication>
+#include <QDebug>
 #include <QHash>
 #include <QJsonArray>
 #include <QOperatingSystemVersion>
@@ -955,7 +956,10 @@ namespace Configs {
                 if (!method.isEmpty()) object["spoof_method"] = method;
             }
         }
-        if (TlsTricksEffectivelyOn()) object["tls_tricks"] = QJsonObject{{"mixedcase_sni", true}};
+        // Official sing-box v1.15.0-beta.8 does not accept fork-only tls_tricks.
+        if (TlsTricksEffectivelyOn()) {
+            qWarning() << "tls_tricks is not supported by official sing-box v1.15.0-beta.8 and was omitted";
+        }
         if (auto obj = ech->Build().object;!obj.isEmpty()) object["ech"] = obj;
         if (auto obj = utls->Build().object;!obj.isEmpty()) {
             object["utls"] = obj;

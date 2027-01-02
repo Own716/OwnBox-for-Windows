@@ -11,11 +11,13 @@
 #include <utility>
 
 #include "include/configs/generate.h"
+#include "include/configs/sub/GroupUpdater.hpp"
 #include "include/configs/sub/RouteUpdater.hpp"
 #include "include/database/GroupsRepo.h"
 #include "include/database/ProfilesRepo.h"
 #include "include/database/RoutesRepo.h"
 #include "include/engine/EditLocks.h"
+#include "include/engine/EngineEvents.h"
 #include "include/engine/connection/ConnectionManager.h"
 #include "include/engine/services/GroupService.h"
 #include "include/engine/services/ImportService.h"
@@ -166,7 +168,14 @@ void MainWindow::on_menu_add_subscription_triggered() {
     dialog->deleteLater();
 
     if (ret == QDialog::Accepted) {
-        if (const auto error = Engine::GroupService::Add(ent)) MessageBoxWarning(software_name, SaveRefusalText(*error));
+        if (const auto error = Engine::GroupService::Add(ent)) {
+            MessageBoxWarning(software_name, SaveRefusalText(*error));
+            return;
+        }
+        if (!ent->url.isEmpty()) {
+            Engine::EngineEvents::SubscriptionNewGroup(ent->id);
+            Subscription::updater()->RefreshGroup(ent->id, Subscription::GroupUpdater::Surface::Report);
+        }
     }
 }
 
@@ -348,10 +357,11 @@ void MainWindow::setupTrayMenu() {
     trayMenu->addAction(ui->menu_spmode_vpn);
     trayMenu->addSeparator();
 
+    trayMenu->addAction(ui->actionShow_window);
+    trayMenu->addSeparator();
     auto *actOtpCodes = new QAction(tr("OTP codes"), trayMenu);
     connect(actOtpCodes, &QAction::triggered, this, [this]() { openTrayOtpCodes(); });
     trayMenu->addAction(actOtpCodes);
-    trayMenu->addAction(ui->actionShow_window);
     auto *preferencesMenu = trayMenu->addMenu(tr("Program"));
     preferencesMenu->addAction(ui->actionStart_with_system);
     preferencesMenu->addAction(ui->actionRemember_last_proxy);

@@ -2,13 +2,24 @@
 set -e
 : "${DEST:?set DEST to a dedicated build directory}"
 
-source "$(dirname "$0")/go_core.sh"
-TAGS="$CORE_DESKTOP_TAGS"
-
 rm -rf "$DEST"
 mkdir -p "$DEST"
 
-# The desktop updater is built locally from tools/updater.
+if [[ "$GOOS" == *legacy ]]; then
+  IS_LEGACY=true
+  GOCMD="$PWD/golang.org/go/bin/go"
+  export GOOS="${GOOS%legacy}"
+  export GOTOOLCHAIN=local
+else
+  IS_LEGACY=false
+  GOCMD="go"
+fi
+export GOCMD
+
+# Re-source so VERSION_SINGBOX uses GOCMD (e.g. legacy Go toolchain).
+source "$(dirname "$0")/go_core.sh"
+TAGS="$CORE_DESKTOP_TAGS"
+
 case "$GOOS" in
   windows)
     export CGO_ENABLED=0
@@ -40,28 +51,34 @@ protoc -I . --go_out=. --go-grpc_out=. libcore.proto
 popd
 if [[ "$GOOS" == "windows" ]]; then
   # sing-tun loads this only from beside the core, and only the very build it carries.
-  go mod download github.com/sagernet/sing-tun
-  install -m 644 "$(go list -m -f '{{.Dir}}' github.com/sagernet/sing-tun)/internal/wintun/${GOARCH/#386/x86}/wintun.dll" "$DEST/"
+  "$GOCMD" mod download github.com/sagernet/sing-tun
+  install -m 644 "$("$GOCMD" list -m -f '{{.Dir}}' github.com/sagernet/sing-tun)/internal/wintun/${GOARCH/#386/x86}/wintun.dll" "$DEST/"
 fi
 if [[ "$GOOS" == "windows" && "$TAGS" == *with_naive_outbound* ]]; then
   # The lib module ships the DLL, so it is always the binding's generation.
   CRONET_LIB=github.com/sagernet/cronet-go/lib/windows_$GOARCH
-  go mod download $CRONET_LIB
-  install -m 644 "$(go list -m -f '{{.Dir}}' $CRONET_LIB)/libcronet.dll" "$DEST/"
+  "$GOCMD" mod download $CRONET_LIB
+  install -m 644 "$("$GOCMD" list -m -f '{{.Dir}}' $CRONET_LIB)/libcronet.dll" "$DEST/"
 fi
 if [[ "$GOOS" == "linux" && -n "$CRONET_PUREGO" ]]; then
   CRONET_LIB=github.com/sagernet/cronet-go/lib/linux_$GOARCH
-  go mod download $CRONET_LIB
-  install -m 644 "$(go list -m -f '{{.Dir}}' $CRONET_LIB)/libcronet.so" "$DEST/"
+  "$GOCMD" mod download $CRONET_LIB
+  install -m 644 "$("$GOCMD" list -m -f '{{.Dir}}' $CRONET_LIB)/libcronet.so" "$DEST/"
 fi
 if [[ "$GOOS" == "darwin" ]]; then
   # cgo cannot detect a binding/lib ABI skew, so compare the headers the darwin lib was built against.
   CRONET_LIB=github.com/sagernet/cronet-go/lib/darwin_$GOARCH
-  go mod download github.com/sagernet/cronet-go $CRONET_LIB
-  CRONET_LIB_INCLUDE="$(go list -m -f '{{.Dir}}' $CRONET_LIB)/include"
-  for header in "$(go list -m -f '{{.Dir}}' github.com/sagernet/cronet-go)"/include/*.h; do
+  "$GOCMD" mod download github.com/sagernet/cronet-go $CRONET_LIB
+  CRONET_LIB_INCLUDE="$("$GOCMD" list -m -f '{{.Dir}}' $CRONET_LIB)/include"
+  for header in "$("$GOCMD" list -m -f '{{.Dir}}' github.com/sagernet/cronet-go)"/include/*.h; do
     cmp -s "$header" "$CRONET_LIB_INCLUDE/${header##*/}" || { echo "cronet-go binding and $CRONET_LIB differ in ${header##*/}" >&2; exit 1; }
   done
 fi
-go build -v -o "$DEST" -trimpath -ldflags "$CORE_LDFLAGS" -tags "$TAGS"
+"$GOCMD" build -v -o "$DEST" -trimpath -ldflags "$CORE_LDFLAGS" -tags "$TAGS"
 popd
+
+if [[ "$GOOS" == "windows" ]]; then
+  pushd tools/updater
+  CGO_ENABLED=0 GOOS=windows GOARCH="$GOARCH" "$GOCMD" build -v -trimpath -buildvcs=false -ldflags="-s -w -H=windowsgui" -o "$DEST/updater.exe" .
+  popd
+fi

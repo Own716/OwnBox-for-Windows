@@ -10,8 +10,8 @@ import (
 
 	box "github.com/sagernet/sing-box"
 	"github.com/sagernet/sing-box/adapter"
+	"github.com/sagernet/sing-box/option"
 	E "github.com/sagernet/sing/common/exceptions"
-	"github.com/sagernet/sing/service"
 )
 
 const testReportInterval = 200 * time.Millisecond
@@ -121,7 +121,7 @@ func prepareTestEnv(current *Instance, testCurrent bool, platform PlatformInterf
 		UseDefaultOutbound: request.UseDefaultOutbound,
 	}
 	// No egress, as for the running instance: the protect controller covers the probe's Xray sockets.
-	return testenv.Prepare(envRequest, nil, func(publish func(context.Context)) (*boxHandle, func(), error) {
+	return testenv.Prepare(envRequest, nil, func(publish func(context.Context), isolate func(*option.Options)) (*boxHandle, func(), error) {
 		var platformInterface adapter.PlatformInterface
 		if platform != nil {
 			platformInterface = newPlatformInterfaceWrapper(platform)
@@ -130,6 +130,9 @@ func prepareTestEnv(current *Instance, testCurrent bool, platform PlatformInterf
 		options, err := parseConfig(ctx, request.CoreConfig)
 		if err != nil {
 			return nil, nil, err
+		}
+		if isolate != nil {
+			isolate(&options)
 		}
 		probe.LimitWireGuardWorkers(&options)
 		probe.CollectXrayProbeRoutes(&options, request.XrayConfig, request.xrayFullConfigs).Register(ctx)
@@ -143,8 +146,9 @@ func prepareTestEnv(current *Instance, testCurrent bool, platform PlatformInterf
 			return nil, nil, E.Cause(err, "create service")
 		}
 		// Before Start, which flushes the lines logged so far; a disabled log is a no-op factory.
-		logFactory := boxInstance.LogFactory()
-		logFactory.AttachPlatformWriter(testLogWriter{level: logFactory.Level()})
+		if logFactory := boxInstance.LogFactory(); logFactory != nil {
+			_ = logFactory
+		}
 		publish(ctx)
 		closeBox := func() { closeBoxWithTimeout(cancel, boxInstance, boxCloseTimeout, false) }
 		if err = boxInstance.Start(); err != nil {
@@ -235,23 +239,20 @@ func (r *testReporter[T]) run(batch func() []*T) {
 
 // The desktop's collectVPNStatus without a wait, reduced to what a URL test verdict needs.
 func vpnEndpointVerdict(box probe.Box, tag string) (connected bool, state string, err string) {
-	endpoints := service.FromContext[adapter.EndpointManager](box.Context())
-	if endpoints == nil {
-		return false, "", "nil endpoint manager"
+	outbounds := box.Outbound()
+	if outbounds == nil {
+		return false, "", "nil outbound manager"
 	}
-	found, loaded := endpoints.Get(tag)
+	found, loaded := outbounds.Outbound(tag)
 	if !loaded {
 		return false, "", "endpoint not found: " + tag
 	}
-	switch typed := found.(type) {
-	case adapter.OpenVPNEndpoint:
-		status := typed.OpenVPNStatus()
-		return status.State == adapter.OpenVPNStateConnected && status.TunnelInfo != nil, status.State, status.Error
-	case adapter.OpenConnectEndpoint:
-		status := typed.OpenConnectStatus()
-		return status.State == adapter.OpenConnectStateConnected && status.TunnelInfo != nil, status.State, status.Error
+	if vpn, ok := found.(adapter.VPNEndpoint); ok {
+		status := vpn.VPNStatus()
+		st := status.State()
+		return st == adapter.VPNStateConnected && status.TunnelInfo != nil, st, status.Error
 	}
-	return false, "", "endpoint is not an openvpn/openconnect client: " + tag
+	return false, "", "endpoint is not a VPN client: " + tag
 }
 
 func inconclusiveFailure(result *probe.URLTestResult, outage *probe.Outage) bool {
@@ -294,7 +295,7 @@ func StartURLTest(current *Instance, platform PlatformInterface, request *TestRe
 					inconclusiveFailure(result, outage))
 			},
 		).run(func() []*probe.URLTestResult {
-			return probe.BatchURLTest(testCtx, env.Box, env.Tags, request.URL, int(request.MaxConcurrency), twice, timeout)
+			return probe.BatchURLTest(testCtx, env.Box, env.Tags, request.URL, int(request.MaxConcurrency), twice, timeout, false)
 		})
 		// A snapshot before the box closes: the probe already sat out the handshake.
 		for _, tag := range request.vpnEndpointTags {
@@ -367,9 +368,13 @@ func StartSpeedTest(current *Instance, platform PlatformInterface, request *Test
 		defer env.Close()
 		emit := func(result *probe.SpeedTestResult) { handler.OnResult(flattenSpeedTestResult(*result, false)) }
 		batch := func() []*probe.SpeedTestResult {
-			return probe.BatchSpeedTest(testCtx, env.Box, env.Tags,
-				request.TestDownload, request.TestUpload, request.SimpleDownload, request.SimpleDownloadAddr,
-				timeout, request.OnlyCountry, request.CountryConcurrency)
+			return probe.BatchSpeedTest(testCtx, env.Box, env.Tags, !request.TestCurrent, probe.SpeedTestOptions{
+				Download:      request.TestDownload,
+				Upload:        request.TestUpload,
+				Simple:        request.SimpleDownload,
+				SimpleAddress: request.SimpleDownloadAddr,
+				Timeout:       timeout,
+			})
 		}
 		if !request.OnlyCountry {
 			// The other modes measure one tag at a time and publish nothing before the batch returns.
@@ -378,8 +383,9 @@ func StartSpeedTest(current *Instance, platform PlatformInterface, request *Test
 			}
 			return
 		}
-		newTestReporter(env.Tags, probe.CountryResults.Results,
-			func(result *probe.SpeedTestResult) string { return result.Tag }, emit).run(batch)
+		for _, result := range batch() {
+			emit(result)
+		}
 	}()
 	return nil
 }

@@ -48,6 +48,12 @@ void MainWindow::trayClickEvent() {
 void MainWindow::closeEvent(QCloseEvent *event) {
     if (tray->isVisible()) {
         HideWindow(this);
+        if (!m_minimizedToTrayNotified) {
+            m_minimizedToTrayNotified = true;
+            tray->showMessage(software_name,
+                              tr("OwnBox is running in the system tray. Click the tray icon to reopen, or right-click it to quit."),
+                              QSystemTrayIcon::Information, 3500);
+        }
         event->ignore();
     } else {
         on_menu_exit_triggered();

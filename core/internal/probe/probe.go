@@ -14,7 +14,6 @@ import (
 
 	"github.com/Mahdi-zarei/speedtest-go/speedtest"
 	"github.com/sagernet/sing-box/adapter"
-	"github.com/sagernet/sing-box/protocol/masque"
 	"github.com/sagernet/sing/common/metadata"
 	"github.com/sagernet/sing/service"
 )
@@ -292,8 +291,8 @@ func openRoute(ctx context.Context, i Box, tag string, outbound adapter.Outbound
 	dial := func(_ context.Context, network, addr string) (net.Conn, error) {
 		return outbound.DialContext(dialCtx, "tcp", metadata.ParseSocksaddr(addr))
 	}
-	if endpoints := service.FromContext[adapter.EndpointManager](i.Context()); endpoints != nil && ctx.Value(liveInstanceKey{}) == nil {
-		if _, isEndpoint := endpoints.Get(tag); isEndpoint {
+	if ctx.Value(liveInstanceKey{}) == nil {
+		if _, isEndpoint := outbound.(adapter.Endpoint); isEndpoint {
 			dial = tunnelResolvingDial(dialCtx, outbound)
 		}
 	}
@@ -350,12 +349,11 @@ func nextHops(outbound adapter.Outbound) []string {
 	})
 }
 
-// Endpoint membership, not a type assertion: plain outbounds such as direct also satisfy adapter.Endpoint.
+// Endpoint membership, not a type assertion to EndpointManager: official sing-box merges endpoints into OutboundManager.
 func tunnelEndpoints(i Box, tag string) []adapter.Endpoint {
-	endpoints := service.FromContext[adapter.EndpointManager](i.Context())
 	var tunnels []adapter.Endpoint
-	walkChain(i, tag, func(tag string, _ adapter.Outbound) {
-		if endpoint, isEndpoint := endpoints.Get(tag); isEndpoint {
+	walkChain(i, tag, func(_ string, ob adapter.Outbound) {
+		if endpoint, isEndpoint := ob.(adapter.Endpoint); isEndpoint {
 			tunnels = append(tunnels, endpoint)
 		}
 	})
@@ -368,14 +366,12 @@ type tunnelHandshake struct {
 	wait     func(ctx context.Context) error
 }
 
-// VPN endpoints and MASQUE IP refuse dials until their handshake completes; other tunnels and on-demand ones hold them.
+// VPN endpoints refuse dials until their handshake completes; official masque-client waits internally and on-demand ones hold dials.
 func handshakeOf(endpoint adapter.Endpoint) *tunnelHandshake {
 	if onDemand, ok := endpoint.(adapter.OnDemandEndpoint); ok && onDemand.OnDemand() {
 		return nil
 	}
 	switch typed := endpoint.(type) {
-	case *masque.ClientEndpoint:
-		return &tunnelHandshake{wait: typed.WaitReady}
 	case adapter.VPNEndpoint:
 		return &tunnelHandshake{
 			updated: typed.StatusUpdated,

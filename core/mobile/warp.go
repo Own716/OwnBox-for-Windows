@@ -68,9 +68,7 @@ func WarpRegister(request *WarpRegisterRequest) (*WarpIdentity, error) {
 		dial = directWarpDial()
 	}
 	identity, err := warp.Register(ctx, request.TunnelType, request.Proxy, request.apiHosts, warp.TLSFragmentOptions{
-		Fragment:       request.TLSFragment,
-		RecordFragment: request.TLSRecordFragment,
-		FallbackDelay:  request.TLSFragmentFallbackDelay,
+		FallbackDelay: request.TLSFragmentFallbackDelay,
 	}, dial)
 	if err != nil {
 		return nil, err

@@ -13,6 +13,6 @@ func (i *Instance) UpdateRuleSets() (*RuleSetUpdateResult, error) {
 	if !i.running() {
 		return nil, errInstanceNotRunning
 	}
-	updated, errorText := rulesets.UpdateAll(i.handle.ctx, i.handle.Router())
+	updated, errorText := rulesets.UpdateAllWithContext(i.handle.ctx, i.handle.ctx, i.handle.Router())
 	return &RuleSetUpdateResult{Updated: updated, Error: errorText}, nil
 }

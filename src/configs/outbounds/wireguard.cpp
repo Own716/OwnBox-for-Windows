@@ -1,6 +1,7 @@
 #include "include/configs/outbounds/wireguard.h"
 
 #include <QCoreApplication>
+#include <QDebug>
 #include <QHostAddress>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -948,6 +949,11 @@ namespace Configs {
 
     BuildResult wireguard::Build() {
         auto object = Fields();
+        // Official sing-box v1.15.0-beta.8 does not accept fork-only amnezia_wg options.
+        if (object.contains("amnezia_wg")) {
+            qWarning() << "AmneziaWG options are not supported by official sing-box v1.15.0-beta.8 and were omitted for" << DisplayTypeAndName();
+            object.remove("amnezia_wg");
+        }
         if (worker_count > 0) object["workers"] = worker_count;
         return {object, ""};
     }

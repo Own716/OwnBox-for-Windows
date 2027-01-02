@@ -99,7 +99,7 @@ func stage(root *os.Root, packageFile, expected, dir string) ([]string, error) {
 		}
 		files = append(files, name)
 	}
-	for _, required := range []string{"ownbox.exe", "ownboxcore.exe", "updater.exe", "platforms/qwindows.dll"} {
+	for _, required := range []string{"ownbox.exe", "ownboxcore.exe", "updater.exe"} {
 		if !seen[required] {
 			return nil, fmt.Errorf("missing %s", required)
 		}

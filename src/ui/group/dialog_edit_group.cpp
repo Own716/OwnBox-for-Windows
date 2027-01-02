@@ -43,6 +43,9 @@ DialogEditGroup::DialogEditGroup(const std::shared_ptr<Configs::Group> &ent, QWi
     }).when([this] { return ui->type->currentIndex() == 1; });
 
     ui->name->setText(ent->name);
+    ui->name->setClearButtonEnabled(true);
+    ui->url->setClearButtonEnabled(true);
+    ui->url->setPlaceholderText(QStringLiteral("https://example.com/sub..."));
     ui->auto_clear_unavailable->setChecked(ent->auto_clear_unavailable);
     ui->skip_auto_update->setChecked(ent->skip_auto_update);
     ui->import_sub_route->setChecked(ent->import_sub_route);
@@ -212,16 +215,21 @@ void DialogEditGroup::accept() {
     if (ui->route->currentData().toInt() == loadedRoute) ui->route->setItemData(ui->route->currentIndex(), ent->route_id);
     // A basic group keeps no URL, even one typed before switching the type back.
     const QString newUrl = ui->type->currentIndex() == 1 ? ui->url->text().trimmed() : QString();
-    if (ent->url != newUrl) {
+    const bool urlChanged = (ent->url != newUrl);
+    if (urlChanged) {
         ent->sub_info = Configs::SubUserInfo{};
         ent->sub_last_update = 0;
         ent->info.clear();
     }
     ent->name = ui->name->text().trimmed();
+    if (ent->name.isEmpty() && !newUrl.isEmpty()) {
+        const QString host = QUrl(newUrl).host().trimmed();
+        ent->name = host.isEmpty() ? tr("Subscription") : host;
+    }
     ent->auto_clear_unavailable = ui->auto_clear_unavailable->isChecked();
     ent->url = newUrl;
     ent->skip_auto_update = ui->skip_auto_update->isChecked();
-    refreshNeeded = ent->id >= 0 && !newUrl.isEmpty() && !ent->archive && !ent->sub_options.SameFilters(subOptions);
+    refreshNeeded = ent->id >= 0 && !newUrl.isEmpty() && !ent->archive && (urlChanged || !ent->sub_options.SameFilters(subOptions));
     subOptions.hide_card = ui->hide_card->isChecked();
     ent->sub_options = subOptions;
     const int routeId = ui->route->currentData().toInt();

@@ -11,7 +11,7 @@ import (
 	"OwnBoxCore/internal/scan"
 
 	"github.com/sagernet/sing-box/adapter"
-	"github.com/sagernet/sing-box/common/systemdns"
+	"github.com/sagernet/sing-box/dns/transport/local/systemconfig"
 	tun "github.com/sagernet/sing-tun"
 	"github.com/sagernet/sing/service"
 )
@@ -59,13 +59,14 @@ func configuredResolvers(box *boxmain.Box) []netip.Addr {
 	} else {
 		ctx = service.ContextWith[adapter.NetworkManager](context.Background(), monitorNetworkManager{})
 	}
-	source, err := systemdns.NewSource(ctx)
-	if err != nil {
+	source := systemconfig.NewSource(ctx)
+	defer source.Close()
+	cfg := source.Configuration()
+	if cfg == nil {
 		return nil
 	}
-	defer source.Close()
 	var servers []netip.Addr
-	for _, server := range source.Servers() {
+	for _, server := range cfg.Servers {
 		if server.IsIP() {
 			servers = append(servers, server.Addr)
 		}

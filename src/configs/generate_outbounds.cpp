@@ -316,53 +316,25 @@ namespace Configs {
             if (req.memberTraffic) ctx.result->chainGroups << memberChainGroups;
 
             const int keptUp = static_cast<int>(req.forRule ? std::min<qsizetype>(memberTags.size(), autoSelector::kRulePoolSize) : memberTags.size());
+            Q_UNUSED(keptUp);
+            // Official sing-box v1.15.0-beta.8 uses "urltest" (DisallowUnknownFields) instead of fork-only "auto-selector".
             QJsonObject groupObject{
-                {"type", "auto-selector"},
+                {"type", "urltest"},
                 {"tag", groupTag},
                 {"outbounds", memberTags},
                 {"url", selector->testURL.isEmpty() ? settings.test_latency_url : selector->testURL},
                 {"interval", Int2String(selector->intervalSec) + "s"},
-                {"bench_interval", Int2String(selector->BenchIntervalSec(keptUp)) + "s"},
-                {"watch_interval", Int2String(selector->WatchIntervalSec()) + "s"},
-                {"active_size", selector->ActiveSize()},
-                {"sampling", autoSelector::kSampling},
                 {"tolerance", selector->toleranceMs},
-                {"expected", selector->expected},
-                {"dial_retries", autoSelector::kDialRetries},
                 {"interrupt_exist_connections", selector->interruptOnSwitch},
             };
             if (req.forRule)
             {
-                groupObject["pool_size"] = autoSelector::kRulePoolSize;
                 groupObject["idle_timeout"] = Int2String(autoSelector::kRuleIdleMins) + "m";
             }
-            if (!warm.isEmpty()) groupObject["warm"] = warm;
-            if (!pinnedTag.isEmpty()) groupObject["pinned"] = pinnedTag;
-            if (selector->maxRTTms > 0) groupObject["max_rtt"] = Int2String(selector->maxRTTms) + "ms";
-            // Never the latency test URL: that one is fetched through the proxy, and is routinely
-            // blocked directly. Omitted when unset, so the core uses the OS network state.
-            const auto connectivityURL = selector->connectivityURL.isEmpty() ? settings.direct_test_url
-                                                                             : selector->connectivityURL;
-            if (!connectivityURL.isEmpty()) groupObject["connectivity_url"] = connectivityURL;
-            if (settings.url_test_check_stall) groupObject["stall_check"] = true;
-            if (viaUpstream) groupObject["upstream"] = req.upstreamTag;
-            if (selector->balance)
+            if (!warm.isEmpty() || !pinnedTag.isEmpty() || selector->balance || selector->Prioritized() || selector->passive || viaUpstream)
             {
-                groupObject["balance"] = true;
-                groupObject["balance_mode"] = selector->balanceMode;
-                groupObject["balance_interval"] = Int2String(autoSelector::kBalanceIntervalSec) + "s";
+                MW_show_log(QObject::tr("[Auto selector] Official sing-box runs \"%1\" as a urltest group; advanced fork-only selector options are skipped.").arg(profileDisplayName(selectorEnt)));
             }
-            if (selector->Prioritized())
-            {
-                QJsonArray tiers;
-                for (const auto &tags : std::as_const(tierTags)) tiers.append(tags);
-                groupObject["strategy"] = "priority";
-                groupObject["tiers"] = tiers;
-                groupObject["failback_checks"] = autoSelector::kFailbackChecks;
-                groupObject["failback_delay"] = Int2String(autoSelector::kFailbackDelaySec) + "s";
-            }
-            if (selector->passive)
-                groupObject["passive"] = QJsonObject{{"enabled", true}, {"site_memory", Int2String(autoSelector::kSiteMemoryMins) + "m"}};
             ctx.outbounds.append(groupObject);
             (req.forRule ? ctx.result->ruleSelectors : ctx.result->autoSelectors).append(info);
             return groupTag;

@@ -156,7 +156,7 @@ namespace Configs {
         if (version == 4) object["version"] = socks4a ? "4a" : "4";
         if (uot) object["udp_over_tcp"] = uot_version != 0 ? QJsonValue(QJsonObject{{"enabled", true}, {"version", uot_version}}) : QJsonValue(true);
         if (!network.isEmpty()) object["network"] = network;
-        if (use_gateway) object["use_gateway"] = true;
+        // Official sing-box v1.15.0-beta.8 does not accept fork-only use_gateway on socks outbound.
         return {object, ""};
     }
 

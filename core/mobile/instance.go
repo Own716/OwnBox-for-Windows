@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"OwnBoxCore/internal/probe"
+	"OwnBoxCore/internal/rulesets"
 	"OwnBoxCore/internal/xray"
 
 	box "github.com/sagernet/sing-box"
@@ -170,6 +171,7 @@ func NewInstance(platform PlatformInterface, options *StartOptions) (*Instance, 
 	var routeRules []option.Rule
 	if boxOptions.Route != nil {
 		routeRules = boxOptions.Route.Rules
+		rulesets.Register(ctx, boxOptions.Route.RuleSet)
 	}
 	instance := &Instance{
 		platform:       platform,
@@ -359,17 +361,15 @@ func (i *Instance) resetConnections() {
 		i.connections.CloseAll()
 	}
 	var listeners []adapter.InterfaceUpdateListener
-	for _, endpoint := range i.handle.Endpoint().Endpoints() {
-		if listener, isListener := endpoint.(adapter.InterfaceUpdateListener); isListener && endpoint.Type() != C.TypeWireGuard {
-			listeners = append(listeners, listener)
-		}
-	}
 	for _, inbound := range i.handle.Inbound().Inbounds() {
 		if listener, isListener := inbound.(adapter.InterfaceUpdateListener); isListener {
 			listeners = append(listeners, listener)
 		}
 	}
 	for _, outbound := range i.handle.Outbound().Outbounds() {
+		if outbound.Type() == C.TypeWireGuard {
+			continue
+		}
 		if listener, isListener := outbound.(adapter.InterfaceUpdateListener); isListener {
 			listeners = append(listeners, listener)
 		}

@@ -149,7 +149,9 @@ void DialogUpdate::check(QWidget *parent, bool previews, const std::function<voi
         if (cancel.stop_requested()) return;
         const auto feed = QJsonDocument::fromJson(response.data);
         const bool ok = response.status == 200 && response.error.isEmpty() && feed.isArray();
-        const auto release = OwnBoxRelease::newest(feed.array(), previews);
+        const QString arch = OwnBoxRelease::currentWindowsArch();
+        auto release = OwnBoxRelease::newest(feed.array(), previews, arch);
+        const auto previewFallback = previews ? OwnBoxRelease::Release{} : OwnBoxRelease::newest(feed.array(), true, arch);
         runOnUiThread([=] {
             if (!progress || cancel.stop_requested() || progress->wasCanceled()) return;
             progress->hide();
@@ -159,26 +161,39 @@ void DialogUpdate::check(QWidget *parent, bool previews, const std::function<voi
                                                                 "无法获取版本列表，请检查网络后重试。"));
                 return;
             }
-            if (release.version <= QVersionNumber::fromString(QStringLiteral(NKR_VERSION))) {
-                QMessageBox::information(parent, "OwnBox", previews ?
-                    updateText("No newer version is available.", "当前已是最新版本。") :
-                    updateText("No newer stable version. Enable preview updates in Settings to include previews.",
-                               "暂无更新的正式版。可在「偏好设置 → 常规」中开启预览版更新。"));
-                return;
+            const auto currentVer = QVersionNumber::fromString(QStringLiteral(NKR_VERSION));
+            auto chosen = release;
+            if (chosen.version <= currentVer) {
+                if (!previews && previewFallback.version > currentVer) {
+                    const auto answer = QMessageBox::question(
+                        parent, "OwnBox",
+                        updateText("No newer stable version is available.\n\nA newer preview version (%1) is available. Would you like to view and install it?",
+                                   "暂无更新的正式版。\n\n检测到较新的预览版（%1），是否查看并安装？")
+                            .arg(previewFallback.version.toString()),
+                        QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
+                    if (answer != QMessageBox::Yes) return;
+                    chosen = previewFallback;
+                } else {
+                    QMessageBox::information(parent, "OwnBox", previews ?
+                        updateText("No newer version is available.", "当前已是最新版本。") :
+                        updateText("No newer stable version. Enable preview updates in Settings to include previews.",
+                                   "暂无更新的正式版。可在「偏好设置 → 常规」中开启预览版更新。"));
+                    return;
+                }
             }
             const auto dir = QCoreApplication::applicationDirPath();
             bool install = false;
-#if defined(Q_OS_WIN) && defined(Q_PROCESSOR_X86_64)
-            install = !release.download.isEmpty() && QFileInfo(dir + "/updater.exe").isFile() && QFileInfo(dir).isWritable();
+#if defined(Q_OS_WIN)
+            install = !chosen.download.isEmpty() && QFileInfo(dir + "/updater.exe").isFile() && QFileInfo(dir).isWritable();
 #endif
             const auto notice = install ?
-                updateText("Updating will close and restart OwnBox. Back up your settings first.",
-                           "更新将关闭并重新启动 OwnBox。请先备份配置。") :
+                updateText("Updating will close and restart OwnBox in place (no duplicate folder). Back up your settings first.",
+                           "更新将原地覆盖当前程序并自动重启（不会多出重复目录），建议先备份配置。") :
                 updateText("Open the release page to download this update manually.", "请打开发行页面手动下载本次更新。");
-            auto *dialog = new DialogUpdate(release.version.toString(), release.preview, release.notes,
-                                            QUrl(release.page), install, notice, parent);
+            auto *dialog = new DialogUpdate(chosen.version.toString(), chosen.preview, chosen.notes,
+                                            QUrl(chosen.page), install, notice, parent);
             dialog->setAttribute(Qt::WA_DeleteOnClose);
-            connect(dialog, &DialogUpdate::updateRequested, parent, [=] { downloadRelease(parent, release, quitForUpdate); });
+            connect(dialog, &DialogUpdate::updateRequested, parent, [=] { downloadRelease(parent, chosen, quitForUpdate); });
             dialog->open();
         });
     });

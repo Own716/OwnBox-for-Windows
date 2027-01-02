@@ -127,7 +127,7 @@ namespace Configs {
         bool compound_test_speed = true;
         // Service Check ids a profile must reach to pass the compound test's service step.
         QStringList compound_test_service_ids = {};
-        bool allow_beta_update = false;
+        bool allow_beta_update = true;
         bool use_custom_icons = false;
         bool follow_status_in_taskbar = true;
 #ifdef Q_OS_MACOS

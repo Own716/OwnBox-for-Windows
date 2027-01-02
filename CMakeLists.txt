@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(OwnBox VERSION 1.0.3)
+project(OwnBox VERSION 1.0.4)
 
 if(NOT DEFINED INPUT_VERSION AND "$ENV{INPUT_VERSION}" STREQUAL "")
     set(INPUT_VERSION "${PROJECT_VERSION}")

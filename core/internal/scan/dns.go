@@ -1,7 +1,6 @@
 package scan
 
 import (
-	"cmp"
 	"context"
 	"crypto/rand"
 	"encoding/binary"
@@ -16,13 +15,6 @@ import (
 	"sync"
 	"time"
 
-	C "github.com/sagernet/sing-box/constant"
-	"github.com/sagernet/sing-box/include"
-	"github.com/sagernet/sing-box/option"
-	"github.com/sagernet/sing-box/protocol/dnstt"
-	"github.com/sagernet/sing-box/protocol/masterdns"
-	singjson "github.com/sagernet/sing/common/json"
-	"github.com/sagernet/sing/common/json/badjson"
 	M "github.com/sagernet/sing/common/metadata"
 	"github.com/xtls/xray-core/transport/internet/finalmask/xdns"
 	"golang.org/x/net/dns/dnsmessage"
@@ -254,93 +246,12 @@ func (dryRunDialer) ListenPacket(context.Context, M.Socksaddr) (net.PacketConn, 
 	return nil, errDryRun
 }
 
-var boxContext = sync.OnceValue(func() context.Context {
-	return include.Context(context.Background())
-})
-
-func newDNSTTProbe(config string) (dnsProbe, error) {
-	outbound, err := singjson.UnmarshalExtendedContext[option.Outbound](boxContext(), []byte(config))
-	if err != nil {
-		return nil, fmt.Errorf("decode dnstt outbound: %w", err)
-	}
-	options, isDNSTT := outbound.Options.(*option.DNSTTOutboundOptions)
-	if outbound.Type != C.TypeDNSTT || !isDNSTT {
-		return nil, fmt.Errorf("expected a dnstt outbound, got %q", outbound.Type)
-	}
-	tcpFallback := false
-	for _, resolver := range options.Resolvers {
-		tcpFallback = tcpFallback || resolver.TCPFallback
-	}
-	resolverAt := func(server netip.AddrPort) option.DNSTTResolverOptions {
-		return option.DNSTTResolverOptions{
-			Type:          C.DNSTypeUDP,
-			ServerOptions: option.ServerOptions{Server: server.Addr().String(), ServerPort: server.Port()},
-			TCPFallback:   tcpFallback,
-		}
-	}
-	// Only option errors are returned, and they surface before any exchange.
-	if _, err = dnstt.Probe(context.Background(), dryRunDialer{}, *options, resolverAt(netip.AddrPortFrom(netip.IPv4Unspecified(), dnsDefaultPort))); err != nil {
-		return nil, fmt.Errorf("dnstt outbound: %w", err)
-	}
-	return func(ctx context.Context, egress Egress, server netip.AddrPort, result *Result) error {
-		dialer := &recordingDialer{egressDialer: egressDialer{egress}}
-		probed, err := dnstt.Probe(ctx, dialer, *options, resolverAt(server))
-		if err != nil {
-			return err
-		}
-		if probed.FirstReply > 0 {
-			result.DNSMs = answeredMs(probed.FirstReply)
-		}
-		if probed.Passed {
-			result.Sent, result.Answered = int32(probed.BurstSent), int32(probed.BurstAnswered)
-			return nil
-		}
-		result.DNSStage, result.DNSReason, result.ShortNamesOnly = cmp.Or(probed.Stage, dnsStagePoll), probed.Reason, probed.ShortNamesOnly
-		if err = dialer.failure(probed.Reason); err == nil {
-			err = dnsReasonError(probed.Reason, probed.Rcode, probed.ShortNamesOnly)
-		}
-		return &dnsStageError{stage: result.DNSStage, err: err}
-	}, nil
+func newDNSTTProbe(string) (dnsProbe, error) {
+	return nil, errors.New("dnstt probe is not supported by official sing-box core")
 }
 
-func newMasterDNSProbe(config string) (dnsProbe, error) {
-	var outbound struct {
-		Type string `json:"type"`
-		Tag  string `json:"tag,omitempty"`
-	}
-	if err := json.Unmarshal([]byte(config), &outbound); err != nil {
-		return nil, fmt.Errorf("decode masterdns outbound: %w", err)
-	}
-	if outbound.Type != C.TypeMasterDNS {
-		return nil, fmt.Errorf("expected a masterdns outbound, got %q", outbound.Type)
-	}
-	var options option.MasterDNSOutboundOptions
-	if err := badjson.UnmarshallExcludedContext(boxContext(), []byte(config), &outbound, &options); err != nil {
-		return nil, fmt.Errorf("decode masterdns outbound: %w", err)
-	}
-	if _, err := masterdns.ProbeResolver(context.Background(), dryRunDialer{}, options, netip.AddrPortFrom(netip.AddrFrom4([4]byte{127, 0, 0, 1}), dnsDefaultPort)); err != nil {
-		return nil, fmt.Errorf("masterdns outbound: %w", err)
-	}
-	return func(ctx context.Context, egress Egress, server netip.AddrPort, result *Result) error {
-		dialer := &recordingDialer{egressDialer: egressDialer{egress}}
-		probed, err := masterdns.ProbeResolver(ctx, dialer, options, server)
-		if err != nil {
-			return err
-		}
-		if probed.FirstReply > 0 {
-			result.DNSMs = answeredMs(probed.FirstReply)
-		}
-		if probed.Passed {
-			result.Sent, result.Answered = int32(probed.BurstSent), int32(probed.BurstAnswered)
-			return nil
-		}
-		// Both minimum-size checks only show whether the tunnel answers at all, which is the poll stage of the others.
-		result.DNSStage, result.DNSReason = dnsStagePoll, probed.Reason
-		if err = dialer.failure(probed.Reason); err == nil {
-			err = dnsReasonError(probed.Reason, 0, false)
-		}
-		return &dnsStageError{stage: cmp.Or(probed.FailedStage, dnsStagePoll), err: err}
-	}, nil
+func newMasterDNSProbe(string) (dnsProbe, error) {
+	return nil, errors.New("masterdns probe is not supported by official sing-box core")
 }
 
 type xdnsSettings struct {

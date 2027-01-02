@@ -3,9 +3,7 @@ package mobile
 import (
 	"time"
 
-	"github.com/sagernet/sing-box/protocol/group"
-	"github.com/sagernet/sing/common"
-	E "github.com/sagernet/sing/common/exceptions"
+	"OwnBoxCore/internal/autoselect"
 )
 
 // The same flattening and action semantics as the desktop's QueryAutoSelectors / AutoSelectorAction RPC
@@ -98,55 +96,20 @@ func (i *Instance) QueryAutoSelectors() AutoSelectorStatusIterator {
 	return newIterator(statuses)
 }
 
-// action "recheck" re-probes every member now; "select" pins member, and an empty member hands the group back to
-// automatic selection. An empty tag applies the action to every running auto-selector.
+// action "recheck" re-probes every member now; "select" pins member on selector groups
+// (official sing-box urltest groups do not support manual pinning).
 func (i *Instance) AutoSelectorAction(tag string, action string, member string) error {
-	selectors := i.autoSelectors()
-	if len(selectors) == 0 {
-		return E.New("no auto selector is running")
-	}
-	if tag != "" {
-		selectors = common.Filter(selectors, func(selector group.AutoSelectorGroup) bool {
-			return selector.Tag() == tag
-		})
-		if len(selectors) == 0 {
-			return E.New("no auto selector with tag ", tag)
-		}
-	}
-	switch action {
-	case "recheck":
-		for _, selector := range selectors {
-			selector.CheckOutbounds()
-		}
-	case "select":
-		for _, selector := range selectors {
-			if !selector.SelectOutbound(member) {
-				return E.New("no member ", member, " in group ", selector.Tag())
-			}
-		}
-	default:
-		return E.New("unknown auto selector action: ", action)
-	}
-	return nil
+	return autoselect.Act(i.autoSelectors(), tag, action, member)
 }
 
-// SetScreenOff tells every auto-selector in the process whether the screen is off: while it is, they probe less
-// often, though urgent rounds still run at once. Not tied to an instance, so it holds across restarts.
-func SetScreenOff(off bool) {
-	group.SetScreenOff(off)
-}
+// SetScreenOff is a no-op on official sing-box v1.15.0-beta.8 (which does not expose group.SetScreenOff).
+func SetScreenOff(bool) {}
 
-func (i *Instance) autoSelectors() []group.AutoSelectorGroup {
+func (i *Instance) autoSelectors() []autoselect.Group {
 	if !i.running() {
 		return nil
 	}
-	var selectors []group.AutoSelectorGroup
-	for _, outbound := range i.outbounds.Outbounds() {
-		if selector, isAuto := outbound.(group.AutoSelectorGroup); isAuto {
-			selectors = append(selectors, selector)
-		}
-	}
-	return selectors
+	return autoselect.Of(i.outbounds)
 }
 
 func unixMilliOrZero(t time.Time) int64 {
@@ -156,7 +119,7 @@ func unixMilliOrZero(t time.Time) int64 {
 	return t.UnixMilli()
 }
 
-func newAutoSelectorStatus(status group.AutoSelectorStatus) *AutoSelectorStatus {
+func newAutoSelectorStatus(status autoselect.Status) *AutoSelectorStatus {
 	out := &AutoSelectorStatus{
 		Tag:              status.Tag,
 		Phase:            status.Phase,

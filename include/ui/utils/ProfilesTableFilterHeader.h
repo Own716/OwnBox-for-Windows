@@ -10,6 +10,7 @@
 #include <QLineEdit>
 #include <QVector>
 #include <QScrollBar>
+#include <QSignalBlocker>
 #include <QToolButton>
 #include <QStyle>
 
@@ -95,6 +96,12 @@ public:
     }
 
     bool filtersVisible() const { return m_filtersVisible; }
+
+    void setNameFilterText(const QString &text) {
+        if (name_filter == nullptr || name_filter->text() == text) return;
+        const QSignalBlocker block(name_filter);
+        name_filter->setText(text);
+    }
 
     // Logical columns in display order; empty while that is the model order.
     QList<int> columnOrder() const {

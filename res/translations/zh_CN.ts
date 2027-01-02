@@ -3534,6 +3534,10 @@ Included: %2</source>
 <context>
     <name>DialogManageGroups</name>
     <message>
+        <source>No subscription groups to update. Add a subscription first.</source>
+        <translation>当前没有可更新的订阅分组，请先添加订阅。</translation>
+    </message>
+    <message>
         <source>Manage Groups</source>
         <translation>管理分组</translation>
     </message>
@@ -9756,6 +9760,50 @@ Close without saving?</source>
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Your clipboard is empty. Copy a subscription URL, share link, or config text first.</source>
+        <translation>剪贴板为空，请先复制订阅链接、节点分享链接或配置内容。</translation>
+    </message>
+    <message>
+        <source>Cloned %1 item(s)</source>
+        <translation>已复制 %1 个节点</translation>
+    </message>
+    <message>
+        <source>Pinned to top</source>
+        <translation>已置顶</translation>
+    </message>
+    <message>
+        <source>Unpinned</source>
+        <translation>已取消置顶</translation>
+    </message>
+    <message>
+        <source>No duplicate profiles found in this group.</source>
+        <translation>当前分组未发现重复节点。</translation>
+    </message>
+    <message>
+        <source>Traffic reset for %1 item(s)</source>
+        <translation>已重置 %1 个节点的流量统计</translation>
+    </message>
+    <message>
+        <source>No unavailable profiles found. Run a latency test first.</source>
+        <translation>当前分组没有不可用节点，请先运行延迟测试。</translation>
+    </message>
+    <message>
+        <source>No invalid profiles found in this group.</source>
+        <translation>当前分组未发现无效节点。</translation>
+    </message>
+    <message>
+        <source>No subscription groups to update. Add a subscription first.</source>
+        <translation>当前没有可更新的订阅分组，请先添加订阅。</translation>
+    </message>
+    <message>
+        <source>Updating %1 subscription(s)…</source>
+        <translation>正在更新 %1 个订阅分组…</translation>
+    </message>
+    <message>
+        <source>OwnBox is running in the system tray. Click the tray icon to reopen, or right-click it to quit.</source>
+        <translation>OwnBox 已最小化到系统托盘后台运行。点击托盘图标可重新打开，右键可退出。</translation>
+    </message>
+    <message>
         <source>Changing the order will prevent you from restoring the order before sorting. Are you sure you want to change the order?</source>
         <translation>更改顺序后，将无法恢复排序前的顺序。确定想要更改顺序吗？</translation>
     </message>
@@ -9861,7 +9909,7 @@ Close without saving?</source>
     </message>
     <message>
         <source>New profile</source>
-        <translation>新建配置档</translation>
+        <translation>手动新建节点</translation>
     </message>
     <message>
         <source>Manage groups</source>
@@ -9881,7 +9929,7 @@ Close without saving?</source>
     </message>
     <message>
         <source>Paste from clipboard</source>
-        <translation>粘贴自剪贴板</translation>
+        <translation>从剪贴板导入</translation>
     </message>
     <message>
         <source>Delete</source>
@@ -10005,7 +10053,7 @@ Close without saving?</source>
     </message>
     <message>
         <source>Import from file</source>
-        <translation>导入自文件</translation>
+        <translation>从文件导入</translation>
     </message>
     <message>
         <source>Exit IP</source>
@@ -13028,11 +13076,11 @@ Direct: %2</source>
     </message>
     <message>
         <source>Add profiles to this group</source>
-        <translation>添加配置档到这个分组</translation>
+        <translation>仅导入节点到当前分组</translation>
     </message>
     <message>
         <source>Create new subscription group</source>
-        <translation>创建新的订阅分组</translation>
+        <translation>新建订阅分组（推荐，可自动更新）</translation>
     </message>
     <message>
         <source>Import HTTP proxy profile</source>
@@ -13040,7 +13088,7 @@ Direct: %2</source>
     </message>
     <message>
         <source>URL detected</source>
-        <translation>检测到 URL</translation>
+        <translation>检测到链接</translation>
     </message>
     <message>
         <source>%1

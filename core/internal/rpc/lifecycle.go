@@ -12,6 +12,7 @@ import (
 	"OwnBoxCore/internal/boxmain"
 	"OwnBoxCore/internal/probe"
 	"OwnBoxCore/internal/process"
+	"OwnBoxCore/internal/rulesets"
 	"OwnBoxCore/internal/sysdns"
 	"OwnBoxCore/internal/xray"
 
@@ -106,10 +107,12 @@ func (s *server) Start(ctx context.Context, in *gen.LoadConfigReq) (out *gen.Err
 	}
 
 	var routeRules []option.Rule
+	var routeRuleSets []option.RuleSet
 	var probeRoutes probe.XrayProbeRoutes
 	box, cancel, err := boxmain.Create([]byte(*in.CoreConfig), stack.PublishBoxContext, func(options *option.Options) {
 		if options.Route != nil {
 			routeRules = options.Route.Rules
+			routeRuleSets = options.Route.RuleSet
 		}
 		if systemDNS {
 			sysdns.AdjustInbound(options)
@@ -120,6 +123,7 @@ func (s *server) Start(ctx context.Context, in *gen.LoadConfigReq) (out *gen.Err
 		return
 	}
 	probeRoutes.Register(box.Context())
+	rulesets.Register(box.Context(), routeRuleSets)
 	setBoxInstance(box, cancel, routeRules)
 
 	if systemDNS {

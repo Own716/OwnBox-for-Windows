@@ -1,22 +1,24 @@
-name: OwnBox for Windows - manual builds
+name: OwnBox for Windows - Build & Release
 on:
+  push:
+    tags:
+      - 'v*'
   workflow_dispatch:
+    inputs:
+      prerelease:
+        description: 'Mark GitHub Release as Pre-release'
+        type: boolean
+        default: true
+      publish_release:
+        description: 'Create or update GitHub Release'
+        type: boolean
+        default: true
 permissions:
   contents: read
 env:
-  # Every job's Go, and the golang image the Dockerfile builds thronectl with. The legacy builds take the same release
-  # from throneproj/go (branch legacy/go<version>), which adds Windows 7 SP1 and macOS 11 support behind run-time checks.
   GO_VERSION: "1.27.5"
-  # Part of the core cache keys: bump it whenever throneproj/go republishes a go<version>_legacy release.
   GO_LEGACY_REV: "1"
   PROTOC_VERSION: "36.2"
-  # throneproj/cronet-go commit whose Chromium toolchain builds the Linux core.
-  CRONET_GO_REF: "e06f659afd6fa1dcafde3a1e15a6e88b7f4b2ede"
-  # thronectl's source for the Linux zips and packages and the Docker image; the commit must be pushed to
-  # throneproj/Throne-api.
-  # A OWNBOX_API_REF repository variable overrides it.
-  OWNBOX_API_REF: ${{ vars.OWNBOX_API_REF || '6c9328d8a91945fc9c1c32d8432d2cda9487f1eb' }}
-  # Part of the Qt archive cache keys: bump it whenever throneproj/buildqt republishes a Qt_<version> release.
   QT_BUILD_REV: "1"
 jobs:
   changelog:
@@ -24,20 +26,45 @@ jobs:
       contents: read
     runs-on: ubuntu-latest
     outputs:
-      version: ${{ steps.version.outputs.version }}
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+      is_preview: ${{ steps.meta.outputs.is_preview }}
     steps:
       - name: Checking out sources
         uses: actions/checkout@v7.0.1
-      - name: Reading the version
-        id: version
+      - name: Reading release metadata
+        id: meta
+        shell: bash
         run: |
+          set -euo pipefail
           version=$(awk '{ sub(/\r$/, "") } /^#### / { print substr($0, 6); exit }' CHANGELOG.md | xargs)
           if [[ ! "$version" =~ ^[0-9A-Za-z][0-9A-Za-z._+-]*$ ]]; then
             echo "::error::CHANGELOG.md's first '#### ' heading is '$version', not a version"
             exit 1
           fi
-          echo "Version $version"
-          echo "version=$version" >>"$GITHUB_OUTPUT"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            tag="${GITHUB_REF_NAME}"
+          else
+            tag="v${version}"
+          fi
+          top_section=$(awk '
+            { sub(/\r$/, "") }
+            /^#### / { if (found) exit; found=1; next }
+            found { print }
+          ' CHANGELOG.md)
+          is_preview="false"
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            is_preview="${{ inputs.prerelease && 'true' || 'false' }}"
+          elif grep -Eqi '预览版|preview|beta|alpha|rc' <<<"$top_section"; then
+            is_preview="true"
+          fi
+          echo "version=$version tag=$tag is_preview=$is_preview"
+          {
+            echo "version=$version"
+            echo "tag=$tag"
+            echo "is_preview=$is_preview"
+          } >>"$GITHUB_OUTPUT"
+
   build-go:
     permissions:
       contents: read
@@ -50,27 +77,12 @@ jobs:
           - cross_os: windows
             cross_arch: arm64
             runner: ubuntu-22.04
-          - cross_os: linux
-            cross_arch: amd64
-            runner: ubuntu-22.04
-          - cross_os: linux
-            cross_arch: arm64
-            runner: ubuntu-22.04
-          - cross_os: darwin
-            cross_arch: amd64
-            runner: macos-latest
-          - cross_os: darwin
-            cross_arch: arm64
-            runner: macos-latest
-          - cross_os: darwinlegacy
-            cross_arch: amd64
-            runner: macos-latest
           - cross_os: windowslegacy
             cross_arch: amd64
-            runner: macos-latest
+            runner: ubuntu-22.04
           - cross_os: windowslegacy
             cross_arch: 386
-            runner: macos-latest
+            runner: ubuntu-22.04
       fail-fast: false
     runs-on: ${{ matrix.runner }}
     env:
@@ -83,7 +95,7 @@ jobs:
         uses: actions/cache@v6.1.0
         with:
           path: artifacts.tgz
-          key: CommonCache-${{ matrix.cross_os }}-${{ matrix.cross_arch }}-${{ hashFiles('script/build_go.sh', 'core/**') }}-${{ env.GO_VERSION }}-${{ env.GO_LEGACY_REV }}-${{ env.CRONET_GO_REF }}
+          key: CommonCache-${{ matrix.cross_os }}-${{ matrix.cross_arch }}-${{ hashFiles('script/build_go.sh', 'script/go_core.sh', 'core/**', 'tools/updater/**') }}-${{ env.GO_VERSION }}-${{ env.GO_LEGACY_REV }}
       - name: Install Golang
         if: steps.cache-common.outputs.cache-hit != 'true'
         uses: actions/setup-go@v7.0.0
@@ -102,8 +114,7 @@ jobs:
           set -euo pipefail
           case "$RUNNER_OS-$RUNNER_ARCH" in
             Linux-X64) platform=linux-x86_64 ;;
-            Linux-ARM64) platform=linux-aarch_64 ;;
-            macOS-*) platform=osx-universal_binary ;;
+            Linux-ARM64) platform=linux-aarch64 ;;
           esac
           curl -fLso "$RUNNER_TEMP/protoc.zip" "https://github.com/protocolbuffers/protobuf/releases/download/v$PROTOC_VERSION/protoc-$PROTOC_VERSION-$platform.zip"
           unzip -q "$RUNNER_TEMP/protoc.zip" -d "$RUNNER_TEMP/protoc"
@@ -113,27 +124,6 @@ jobs:
         run: |
           go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
           go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
-      - name: Clone cronet-go
-        if: matrix.cross_os == 'linux' && steps.cache-common.outputs.cache-hit != 'true'
-        run: |
-          set -xeuo pipefail
-          git init ~/cronet-go
-          git -C ~/cronet-go remote add origin https://github.com/throneproj/cronet-go.git
-          git -C ~/cronet-go fetch --depth=1 origin "$CRONET_GO_REF"
-          git -C ~/cronet-go checkout FETCH_HEAD
-          git -C ~/cronet-go submodule update --init --recursive --depth=1
-      - name: Download Chromium toolchain
-        if: matrix.cross_os == 'linux' && steps.cache-common.outputs.cache-hit != 'true'
-        run: |
-          set -xeuo pipefail
-          cd ~/cronet-go
-          go run ./cmd/build-naive --target=linux/${{ matrix.cross_arch }} download-toolchain
-      - name: Set Chromium toolchain environment
-        if: matrix.cross_os == 'linux' && steps.cache-common.outputs.cache-hit != 'true'
-        run: |
-          set -xeuo pipefail
-          cd ~/cronet-go
-          go run ./cmd/build-naive --target=linux/${{ matrix.cross_arch }} env >> $GITHUB_ENV
       - name: Build golang parts
         if: steps.cache-common.outputs.cache-hit != 'true'
         shell: bash
@@ -148,48 +138,7 @@ jobs:
           name: OwnBox-${{ github.sha }}-Common-${{ matrix.cross_os }}-${{ matrix.cross_arch }}
           path: artifacts.tgz
           compression-level: 0
-  build-android:
-    permissions:
-      contents: read
-    runs-on: ubuntu-22.04
-    env:
-      DEST: ${{ github.workspace }}/deployment/android
-      NDK_VERSION: "28.2.13676358"
-    steps:
-      - name: Checking out sources
-        uses: actions/checkout@v7.0.1
-      - name: Install Golang
-        uses: actions/setup-go@v7.0.0
-        with:
-          go-version: ${{ env.GO_VERSION }}
-          cache-dependency-path: |
-            core/go.sum
-      - name: Install JDK 17
-        uses: actions/setup-java@v6.1.0
-        with:
-          distribution: temurin
-          java-version: "17"
-      - name: Install Android NDK
-        run: |
-          set -xeuo pipefail
-          echo y | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION"
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
-      - name: Install gomobile
-        run: |
-          go install github.com/sagernet/gomobile/cmd/gomobile@v0.1.13
-          go install github.com/sagernet/gomobile/cmd/gobind@v0.1.13
-      - name: Build Android AAR
-        shell: bash
-        run: ./script/build_android.sh
-      - name: Uploading Artifact
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: OwnBoxCore-android-${{ github.sha }}
-          path: deployment/android/OwnBoxCore.aar
-          if-no-files-found: error
-          compression-level: 0
-  # The dashboard bundles Noto Color Emoji (5.7 MB of its 8.2 MB) for the flags Windows can't draw. Other emoji fall
-  # back to the system font, so only the flags are kept.
+
   dashboard:
     permissions:
       contents: read
@@ -206,8 +155,6 @@ jobs:
           shopt -s nullglob
           fonts=(dashboard/assets/noto-color-emoji-*.woff2)
           [ ${#fonts[@]} -gt 0 ] || echo "::warning::The web dashboard no longer bundles noto-color-emoji; nothing was cut down"
-          # Regional indicators, the flag emoji, and the parts of the tag and ZWJ flag sequences.
-          # lxml is what lets pyftsubset cut the font's SVG table.
           for font in "${fonts[@]}"; do
             if pipx run --spec 'fonttools[woff,lxml]==4.68.0' pyftsubset "$font" --output-file="$font.flags" --flavor=woff2 \
                 --layout-features='*' --unicodes='U+1F1E6-1F1FF,U+1F3F3,U+1F3F4,U+1F3C1,U+1F6A9,U+1F38C,U+E0020-E007F,U+200D,U+FE0F,U+2620,U+26A7,U+1F308'; then
@@ -217,7 +164,6 @@ jobs:
               echo "::warning::Cutting $font down to flags failed; the full font ships"
             fi
           done
-          # cmake globs res/dashboard at configure time and silently ships nothing if it is empty.
           test -f dashboard/index.html
       - name: Uploading Artifact
         uses: actions/upload-artifact@v7.0.2
@@ -225,6 +171,7 @@ jobs:
           name: Dashboard-${{ github.sha }}
           path: dashboard
           if-no-files-found: error
+
   build-cpp:
     permissions:
       contents: read
@@ -235,8 +182,6 @@ jobs:
     strategy:
       matrix:
         include:
-          # x64/x86 stay on VS 2022 (MSVC 14.44), the toolset buildqt builds Qt with: MSVC 14.52 on windows-latest put AVX
-          # instructions into SSE2 code, and the build crashed at startup on CPUs without AVX (#2175).
           - platform: windows-2022
             qt_version: "6.12.1"
             target: x64
@@ -249,29 +194,6 @@ jobs:
             dest_suffix: windows-arm64
             common: windows-arm64
             launcher: sccache
-          # The Linux builds are build-cpp-manylinux's.
-          - platform: macos-latest
-            qt_version: "6.12.1"
-            osx_target: "14.4"
-            target: x86_64
-            dest_suffix: darwin-amd64
-            common: darwin-amd64
-            launcher: ccache
-          - platform: macos-latest
-            qt_version: "6.12.1"
-            osx_target: "14.4"
-            target: arm64
-            dest_suffix: darwin-arm64
-            common: darwin-arm64
-            launcher: ccache
-          # The legacy builds take throneproj/buildqt's Qt_6.12.1_legacy, a 6.12.1 fork for Windows 7 SP1 and macOS 11.
-          - platform: macos-15
-            qt_version: "6.12.1_legacy"
-            osx_target: "11.0"
-            target: x86_64
-            dest_suffix: darwinlegacy-amd64
-            common: darwinlegacy-amd64
-            launcher: ccache
           - platform: windows-2022
             qt_version: "6.12.1_legacy"
             target: x64
@@ -295,26 +217,21 @@ jobs:
     steps:
       - name: Checking out sources
         uses: actions/checkout@v7.0.1
-      - &download-dashboard
-        name: Downloading the web dashboard
+      - name: Downloading the web dashboard
         uses: actions/download-artifact@v8.0.2
         with:
           name: Dashboard-${{ github.sha }}
           path: res/dashboard
-      # What ilammy/msvc-dev-cmd did: export the environment vcvarsall.bat sets up to the later steps.
       - name: Install MSVC compiler
-        if: contains( matrix.platform, 'windows' )
         shell: pwsh
         env:
           MSVC_ARCH: ${{ matrix.target }}
         run: |
           $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -prerelease -property installationPath
           if (-not $vs) { throw 'Visual Studio not found' }
-          # A wrapper script keeps the quoted path away from PowerShell's cmd.exe argument quoting.
           $bat = Join-Path $env:RUNNER_TEMP 'vcvars.cmd'
           Set-Content -LiteralPath $bat -Encoding ascii -Value "@call `"$vs\VC\Auxiliary\Build\vcvarsall.bat`" $env:MSVC_ARCH >nul && set"
           $vars = & $bat
-          # vcvarsall exits 0 even when it rejects the architecture.
           if (-not ($vars -ceq "VSCMD_ARG_TGT_ARCH=$env:MSVC_ARCH")) { throw "vcvarsall.bat $env:MSVC_ARCH did not set up the $env:MSVC_ARCH tools" }
           $changed = foreach ($line in $vars) {
             $name, $value = $line -split '=', 2
@@ -328,41 +245,13 @@ jobs:
           key: ${{ matrix.dest_suffix }}-${{ matrix.qt_version }}
           variant: ${{ matrix.launcher }}
           max-size: 500M
-      - &download-common
-        name: Download Artifacts
+      - name: Download Artifacts
         uses: actions/download-artifact@v8.0.2
         with:
           name: OwnBox-${{ github.sha }}-Common-${{ matrix.common }}
           path: download-artifact
-      # ========================================================================================================= Qt Install
-      - name: Install Qt
-        uses: jurplel/install-qt-action@v4.5.0
-        if: contains( matrix.platform, 'macos' ) && !contains( matrix.qt_version, 'legacy' )
-        with:
-          version: ${{ matrix.qt_version }}
-          setup-python: true
-          cache: true
-          cache-key-prefix: QtCache-${{ matrix.dest_suffix }}
-      - name: macOS - Cache legacy Qt
-        id: cache-macqt
-        if: contains( matrix.platform, 'macos' ) && contains( matrix.qt_version, 'legacy' )
-        uses: actions/cache@v6.1.0
-        with:
-          path: qt.tar.xz
-          key: MacQt-${{ matrix.qt_version }}-${{ env.QT_BUILD_REV }}
-      - name: macOS - Download legacy Qt
-        if: contains( matrix.platform, 'macos' ) && contains( matrix.qt_version, 'legacy' ) && steps.cache-macqt.outputs.cache-hit != 'true'
-        run: curl -fLo qt.tar.xz https://github.com/throneproj/buildqt/releases/download/Qt_${{ matrix.qt_version }}/Qt_${{ matrix.qt_version }}_macos.tar.xz
-      # Later steps use only install-qt-action's PATH: cmake finds Qt through it and deploy_macos.sh runs macdeployqt.
-      - name: macOS - Extract legacy Qt
-        if: contains( matrix.platform, 'macos' ) && contains( matrix.qt_version, 'legacy' )
-        run: |
-          tar xJf qt.tar.xz
-          echo "$PWD/Qt/bin" >> "$GITHUB_PATH"
-      # ========================================================================================================= Generate MakeFile and Build
       - name: Windows - Cache Qt and OpenSSL
         id: cache-winqt
-        if: contains( matrix.platform, 'windows' )
         uses: actions/cache@v6.1.0
         with:
           path: |
@@ -371,13 +260,12 @@ jobs:
           key: WinQt-${{ matrix.qt_version }}-${{ matrix.target }}-${{ env.QT_BUILD_REV }}
       - name: Windows - Download Qt and OpenSSL
         shell: bash
-        if: contains( matrix.platform, 'windows' ) && steps.cache-winqt.outputs.cache-hit != 'true'
+        if: steps.cache-winqt.outputs.cache-hit != 'true'
         run: |
           curl -fL -o qt.7z https://github.com/throneproj/buildqt/releases/download/Qt_${{ matrix.qt_version }}/Qt_${{ matrix.qt_version }}_${{ matrix.target }}.7z
           curl -fL -o openssl.7z https://github.com/throneproj/env_windows_legacy/releases/download/latest/openssl_${{ matrix.target }}.7z
       - name: Windows - Generate MakeFile and Build
         shell: bash
-        if: contains( matrix.platform, 'windows' )
         run: |
           7z x qt.7z
           7z x openssl.7z
@@ -390,234 +278,169 @@ jobs:
           ninja
           cd ..
           ./script/deploy_windows.sh
-      - name: macOS - Generate MakeFile and Build
-        shell: bash
-        if: contains( matrix.platform, 'macos' )
-        run: |
-          mkdir build
-          cd build
-          curl -fLso srslist.h "https://raw.githubusercontent.com/throneproj/routeprofiles/rule-set/srslist.h"
-          cmake -GNinja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DNKR_PACKAGE_MACOS=1 -DCMAKE_OSX_DEPLOYMENT_TARGET=${{ matrix.osx_target }} -DCMAKE_OSX_ARCHITECTURES=${{ matrix.target }} $LAUNCHER_ARGS ..
-          ninja
-          cd ..
-          ./script/deploy_macos.sh
-      # ========================================================================================================= Deployments
-      - &tar-deployment
-        name: Tar files
+      - name: Tar files
         shell: bash
         run: tar czf artifacts.tgz ./deployment
-      - &upload-deployment
-        name: Uploading Artifact
+      - name: Uploading Artifact
         uses: actions/upload-artifact@v7.0.2
         with:
           name: OwnBox-${{ github.sha }}-${{ matrix.dest_suffix }}
           path: artifacts.tgz
           compression-level: 0
-  # The Linux builds, in the manylinux_2_28 image (AlmaLinux 8, glibc 2.28) that throneproj/buildqt builds
-  # their Qt in. gcc-toolset's libstdc++_nonshared links the C++ symbols newer than GCC 8 statically, so the zip and its
-  # packages need no more than Debian 10, Ubuntu 20.04 and RHEL 8 ship.
-  build-cpp-manylinux:
-    permissions:
-      contents: read
-    needs:
-      - changelog
-      - build-go
-      - dashboard
-    strategy:
-      matrix:
-        include:
-          - platform: ubuntu-24.04
-            qt_version: "6.12.1"
-            target: x86_64
-            dest_suffix: linux-amd64
-            common: linux-amd64
-          - platform: ubuntu-24.04-arm
-            qt_version: "6.12.1"
-            target: aarch64
-            dest_suffix: linux-arm64
-            common: linux-arm64
-      fail-fast: false
-    runs-on: ${{ matrix.platform }}
-    container: quay.io/pypa/manylinux_2_28_${{ matrix.target }}:2026.11.01-2
-    defaults:
-      run:
-        shell: bash
-    env:
-      INPUT_VERSION: ${{ needs.changelog.outputs.version }}
-      DEST_SUFFIX: ${{ matrix.dest_suffix }}
-    steps:
-      - name: Checking out sources
-        uses: actions/checkout@v7.0.1
-      - *download-dashboard
-      # OwnBox's CMakeLists needs X11 and xcb, Qt6Gui's config OpenGL, and the link resolves libQt6Gui's libxkbcommon;
-      # cmake, patchelf and binutils come with the image. EL8's ninja-build 1.8 can't read CMake 4's multi-output rules.
-      - name: Installing the build dependencies
-        run: |
-          dnf install -y libX11-devel libxcb-devel mesa-libGL-devel libxkbcommon
-          pipx install ninja==1.13.2
-      # EPEL's ccache 3.7 ignores the cache_dir the action sets, so take the action's pinned static ccache instead.
-      - name: Setup compiler cache
-        uses: hendrikmuhs/ccache-action@v1.2.24
-        with:
-          key: ${{ matrix.dest_suffix }}-${{ matrix.qt_version }}-manylinux_2_28
-          install: binary
-          max-size: 500M
-      - *download-common
-      - name: Cache Qt
-        id: cache-qt
-        uses: actions/cache@v6.1.0
-        with:
-          path: qt.tar.xz
-          key: LinuxQt-${{ matrix.qt_version }}-${{ matrix.target }}-${{ env.QT_BUILD_REV }}
-      - name: Download Qt
-        if: steps.cache-qt.outputs.cache-hit != 'true'
-        run: curl -fLo qt.tar.xz https://github.com/throneproj/buildqt/releases/download/Qt_${{ matrix.qt_version }}/Qt_${{ matrix.qt_version }}_linux_${{ matrix.target }}.tar.xz
-      # No -static-libgcc: the toolset links the system's GCC 8 libgcc_s, which the bundled Qt loads anyway.
-      - name: Generate MakeFile and Build
-        run: |
-          tar xJf qt.tar.xz
-          export CMAKE_PREFIX_PATH=$PWD/Qt/lib/cmake
-          # github.workspace is the runner's path, not this container's.
-          export DEST=$GITHUB_WORKSPACE/deployment/$DEST_SUFFIX
-          mkdir build
-          cd build
-          curl -fLso srslist.h "https://raw.githubusercontent.com/throneproj/routeprofiles/rule-set/srslist.h"
-          cmake -GNinja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache ..
-          cmake --build .
-          cd ..
-          ./script/deploy_linux64.sh
-      - *tar-deployment
-      - *upload-deployment
-  pack:
-    name: Pack ${{ matrix.target }}
-    runs-on: ${{ matrix.runner }}
+
+  pack-and-release:
+    name: Pack & Publish Release
+    runs-on: windows-latest
     needs:
       - changelog
       - build-cpp
-      - build-cpp-manylinux
     permissions:
-      contents: read
-    strategy:
-      matrix:
-        include:
-          - target: windows
-            runner: windows-latest
-            artifacts: "windows*"
-          # symbol_limits: <deployment dir>=<GLIBC>[,<GLIBCXX>,<CXXABI>], the newest versions its ELF files may need: the
-          # glibc of the image it was built in and GCC 8's libstdc++ (Debian 10, RHEL 8).
-          - target: linux-amd64
-            runner: ubuntu-latest
-            artifacts: "linux-amd64*"
-            tools: rpm
-            symbol_limits: "linux-amd64=2.28,3.4.25,1.3.11"
-          - target: linux-arm64
-            runner: ubuntu-latest
-            artifacts: "linux-arm64*"
-            tools: rpm
-            symbol_limits: "linux-arm64=2.28,3.4.25,1.3.11"
-          - target: macos
-            runner: ubuntu-latest
-            artifacts: "darwin*"
-          - target: debug
-            runner: ubuntu-latest
-            artifacts: "*"
-      fail-fast: false
+      contents: write
     env:
-      THRONECTL: ${{ github.workspace }}/throne-api/thronectl
+      VERSION: ${{ needs.changelog.outputs.version }}
+      TAG: ${{ needs.changelog.outputs.tag }}
+      IS_PREVIEW: ${{ needs.changelog.outputs.is_preview }}
     steps:
-      - name: Checking the Throne-api ref is pushed
-        if: startsWith(matrix.target, 'linux-')
-        run: |
-          git init -q "$RUNNER_TEMP/throne-api-ref"
-          git -C "$RUNNER_TEMP/throne-api-ref" fetch -q --depth=1 https://github.com/throneproj/Throne-api "$OWNBOX_API_REF" || { echo "::error::Throne-api $OWNBOX_API_REF is not on GitHub; push it first"; exit 1; }
       - name: Checking out sources
         uses: actions/checkout@v7.0.1
-      - name: Download Artifacts
-        uses: actions/download-artifact@v8.0.2
-        with:
-          pattern: OwnBox-${{ github.sha }}-${{ matrix.artifacts }}
-          path: download-artifact
-      - name: Install packaging tools
-        if: matrix.tools
-        run: sudo apt install ${{ matrix.tools }}
-      # thronectl ships in the Linux zip and packages. No -X main.version: release builds set it to a tag, while
-      # OWNBOX_API_REF is a commit, so Go's VCS stamping names it (the tag when the commit has one), as in the image.
-      - name: Checking out Throne-api
-        if: startsWith(matrix.target, 'linux-')
-        uses: actions/checkout@v7.0.1
-        with:
-          repository: throneproj/Throne-api
-          ref: ${{ env.OWNBOX_API_REF }}
-          path: throne-api
-          persist-credentials: false
       - name: Install Golang
-        if: startsWith(matrix.target, 'linux-')
         uses: actions/setup-go@v7.0.0
         with:
           go-version: ${{ env.GO_VERSION }}
           cache-dependency-path: |
-            throne-api/go.sum
-      - name: Building thronectl
-        if: startsWith(matrix.target, 'linux-')
-        working-directory: throne-api
-        env:
-          TARGET: ${{ matrix.target }}
-        run: CGO_ENABLED=0 GOOS=linux GOARCH="${TARGET#linux-}" go build -trimpath -ldflags "-s -w" -o "$THRONECTL" ./cmd/thronectl
-      - name: Pack
+            tools/updater/go.mod
+      - name: Download all Windows build artifacts
+        uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: OwnBox-${{ github.sha }}-windows*
+          path: download-artifact
+      - name: Extract and package all architectures
         shell: bash
-        run: bash ./script/pack_release.sh ${{ matrix.target }} "${{ needs.changelog.outputs.version }}"
-      # Pins each build's floor over every ELF file it ships, Qt and its plugins included: a build image or dependency
-      # bump that raises it fails here, not in an older system's loader.
-      - name: Checking glibc and libstdc++ symbol versions
-        if: matrix.symbol_limits
-        shell: bash
-        env:
-          SYMBOL_LIMITS: ${{ matrix.symbol_limits }}
         run: |
-          rc=0
-          kinds=(GLIBC GLIBCXX CXXABI)
-          row() { printf '%-22s %-56s %-8s %-8s %-8s %s\n' "$@"; }
-          row dir file "${kinds[@]}" limit
-          for entry in $SYMBOL_LIMITS; do
-            dir=${entry%%=*}
-            limit=${entry#*=}
-            IFS=, read -r -a max <<<"$limit"
-            for bin in OwnBox OwnBoxCore; do
-              [ -f "deployment/$dir/$bin" ] || { echo "::error::deployment/$dir/$bin is missing"; rc=1; }
+          set -euo pipefail
+          rm -rf deployment .pack
+          mkdir -p deployment/release deployment/debug .pack
+
+          find download-artifact -name artifacts.tgz -not -path '*-Common-*' -print0 |
+            while IFS= read -r -d '' tgz; do
+              tar xzf "$tgz" --exclude='*.pdb'
             done
-            while IFS= read -r -d '' file; do
-              [ "$(od -An -tx1 -N4 "$file" | tr -d ' \n')" = 7f454c46 ] || continue
-              name=${file#deployment/$dir/}
-              # readelf, unlike this runner's objdump, reads arm64 binaries too.
-              versions=$(readelf -V -W "$file")
-              need=()
-              for i in 0 1 2; do
-                need[i]=$({ grep -o "${kinds[i]}_[0-9][0-9.]*" <<<"$versions" || true; } | sed "s/^${kinds[i]}_//" | sort -Vu | tail -n1)
-              done
-              row "$dir" "$name" "${need[0]:--}" "${need[1]:--}" "${need[2]:--}" "$limit"
-              for i in 0 1 2; do
-                if [ -n "${need[i]}" ] && [ -n "${max[i]:-}" ] &&
-                  [ "$(printf '%s\n' "${need[i]}" "${max[i]}" | sort -V | tail -n1)" != "${max[i]}" ]; then
-                  echo "::error::$dir/$name needs ${kinds[i]}_${need[i]}, newer than the ${kinds[i]}_${max[i]} this build may need"
-                  rc=1
-                fi
-              done
-            done < <(find "deployment/$dir" -type f ! -name '*.debug' -print0 | sort -z)
+
+          find download-artifact -name artifacts.tgz -not -path '*-Common-*' -print0 |
+            while IFS= read -r -d '' tgz; do
+              tar xzf "$tgz" --wildcards '*/OwnBox.pdb' 2>/dev/null || true
+            done
+
+          for dir in windows-amd64 windows-arm64 windowslegacy-amd64 windowslegacy-386; do
+            if [ -f "deployment/$dir/OwnBox.pdb" ]; then
+              mv "deployment/$dir/OwnBox.pdb" "deployment/debug/OwnBox-${VERSION}-${dir}.pdb"
+            fi
           done
-          exit $rc
-      - name: Uploading Artifact
-        if: matrix.target != 'debug'
+          if [ -n "$(ls -A deployment/debug 2>/dev/null)" ]; then
+            (cd deployment && 7z a -tzip -mx=5 -bd -bso0 "debug-symbols-windows.zip" debug)
+          fi
+
+          if [ "$IS_PREVIEW" = "true" ]; then
+            SUFFIX="-preview"
+          else
+            SUFFIX=""
+          fi
+
+          zip_pkg() {
+            local src="$1"
+            local out="$2"
+            mkdir -p ".pack/$out"
+            cp -r "deployment/$src" ".pack/$out/OwnBox"
+            rm -f ".pack/$out/OwnBox/"*.pdb
+            (cd ".pack/$out" && 7z a -tzip -mx=5 -bd -bso0 "../../deployment/release/$out.zip" OwnBox)
+          }
+
+          zip_pkg windows-amd64       "OwnBox-${VERSION}-Windows-x64${SUFFIX}"
+          zip_pkg windows-arm64       "OwnBox-${VERSION}-Windows-arm64${SUFFIX}"
+          zip_pkg windowslegacy-386   "OwnBox-${VERSION}-Windows-x86${SUFFIX}"
+          zip_pkg windowslegacy-amd64 "OwnBox-${VERSION}-Windows-x64-legacy${SUFFIX}"
+
+          # Build universal installer (.exe) covering x64 / arm64 / x86 / Win7-8 x64
+          parts=(${VERSION//./ })
+          ISCC="${ISCC:-/c/Program Files (x86)/Inno Setup 6/ISCC.exe}"
+          MSYS_NO_PATHCONV=1 "$ISCC" /Q \
+            "/DAppVersion=${VERSION}" \
+            "/DAppVersionMajor=${parts[0]:-1}" \
+            "/DAppVersionMinor=${parts[1]:-0}" \
+            "/DAppVersionPatch=${parts[2]:-0}" \
+            "/DAppVersionBuild=${parts[3]:-0}" \
+            "/O$(cygpath -w "$PWD/deployment/release")" \
+            "/FOwnBox-${VERSION}-Windows-universal-installer${SUFFIX}" \
+            "$(cygpath -w "$PWD/script/windows_installer.iss")"
+
+          (cd deployment/release && sha256sum OwnBox-* > SHA256SUMS.txt)
+          ls -lh deployment/release
+      - name: Verify in-app updater against built x64 package
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$IS_PREVIEW" = "true" ]; then
+            SUFFIX="-preview"
+          else
+            SUFFIX=""
+          fi
+          export OWNBOX_TEST_PACKAGE="$PWD/deployment/release/OwnBox-${VERSION}-Windows-x64${SUFFIX}.zip"
+          (cd tools/updater && go test -v -count=1 ./...)
+      - name: Upload Release Artifacts
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: Pack-${{ github.sha }}-${{ matrix.target }}
-          path: deployment/OwnBox-*
+          name: OwnBox-Windows-Release-${{ needs.changelog.outputs.version }}
+          path: deployment/release/*
           if-no-files-found: error
           compression-level: 0
-      - name: Uploading Debug Artifact
-        if: matrix.target == 'debug'
+      - name: Upload Debug Symbols Artifact
+        if: hashFiles('deployment/debug-symbols-windows.zip') != ''
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: Debug-${{ github.sha }}
-          path: deployment/debug-symbols.zip
-          if-no-files-found: error
+          name: Debug-Windows-${{ needs.changelog.outputs.version }}
+          path: deployment/debug-symbols-windows.zip
           compression-level: 0
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.publish_release == true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "$IS_PREVIEW" = "true" ]; then
+            SUFFIX="-preview"
+            PRE_FLAG="--prerelease"
+            LABEL="预览版"
+          else
+            SUFFIX=""
+            PRE_FLAG=""
+            LABEL="正式版"
+          fi
+          NOTES_FILE="$PWD/release_notes.md"
+          {
+            echo "## OwnBox for Windows ${VERSION} · ${LABEL}"
+            echo ""
+            bash script/release_notes.sh "$VERSION"
+            echo ""
+            echo "### 安装包选择指南"
+            echo ""
+            echo "| 文件名 | 适用设备 | 说明 |"
+            echo "| --- | --- | --- |"
+            echo "| \`OwnBox-${VERSION}-Windows-universal-installer${SUFFIX}.exe\` | **不确定选哪个就选它** | 通用安装程序，自动识别你的电脑是 x64 / ARM64 / x86 / Win7-8 |"
+            echo "| \`OwnBox-${VERSION}-Windows-x64${SUFFIX}.zip\` | 普通 Win10/11 电脑（最常见） | 64 位便携版，解压即用 |"
+            echo "| \`OwnBox-${VERSION}-Windows-arm64${SUFFIX}.zip\` | Surface Pro X / 骁龙等 ARM 笔记本 | ARM64 原生便携版 |"
+            echo "| \`OwnBox-${VERSION}-Windows-x86${SUFFIX}.zip\` | 老式 32 位 Windows 电脑 | 32 位便携版 |"
+            echo "| \`OwnBox-${VERSION}-Windows-x64-legacy${SUFFIX}.zip\` | Windows 7 / 8 / 早期 Win10（64 位） | 旧系统兼容便携版 |"
+            echo "| \`SHA256SUMS.txt\` | 所有用户 | 各安装包 SHA-256 校验值 |"
+            echo ""
+            echo "### 应用内自动更新说明"
+            echo ""
+            echo "所有架构均已内置 \`updater.exe\`。后续新版本在 **更多选项 → 检查更新** 中点击「更新」，会自动匹配当前系统架构并在**原目录原地覆盖重启**，保留全部配置与订阅，不会多出第二个文件夹。"
+          } > "$NOTES_FILE"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" deployment/release/* --clobber
+            gh release edit "$TAG" --title "OwnBox ${VERSION} ${LABEL}" --notes-file "$NOTES_FILE" $PRE_FLAG
+          else
+            gh release create "$TAG" deployment/release/* --title "OwnBox ${VERSION} ${LABEL}" --notes-file "$NOTES_FILE" $PRE_FLAG
+          fi

@@ -333,19 +333,13 @@ namespace Configs {
         if (!server.isEmpty()) object["server"] = server;
         if (server_port > 0) object["server_port"] = server_port;
         mergeJsonObjects(object, dialFields->Build().object);
-        // The custom fragment implementation lives at the dialer level, a sibling of "tls", not inside it.
+        // Official sing-box v1.15.0-beta.8 rejects fork-only dialer tls_fragment; omit it during Build().
         if (CustomFragmentApplies(*this)) {
             if (const auto error = FragmentSettingsError(); !error.isEmpty()) {
                 qWarning() << "Invalid TLS fragment settings:" << error;
                 return {object, error};
             }
-            // the core rejects tls_fragment combined with tcp_fast_open
             object.remove("tcp_fast_open");
-            object["tls_fragment"] = QJsonObject{
-                {"enabled", true},
-                {"size", outboundFragmentSize()},
-                {"sleep", outboundFragmentSleep()},
-            };
         }
         if (TlsDisorderApplies(*this)) object.remove("tcp_fast_open");
         return {object, ""};

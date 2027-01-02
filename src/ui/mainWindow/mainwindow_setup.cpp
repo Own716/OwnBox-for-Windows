@@ -800,6 +800,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     connect(filterHeader, &ProfilesTableFilterHeader::nameFilterChanged, this, [this](const QString& currentText)
     {
        nameFilterString = currentText;
+       if (desktop) desktop->syncNameFilter(currentText);
        m_filterRefreshDebounce->start();
     });
     connect(filterHeader, &ProfilesTableFilterHeader::testFilterChanged, this, [this](const QString& currentText)
@@ -889,7 +890,14 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
         dialog->deleteLater();
 
         if (ret == QDialog::Accepted) {
-            if (const auto error = Engine::GroupService::Add(ent)) MessageBoxWarning(software_name, SaveRefusalText(*error));
+            if (const auto error = Engine::GroupService::Add(ent)) {
+                MessageBoxWarning(software_name, SaveRefusalText(*error));
+                return;
+            }
+            if (!ent->url.isEmpty()) {
+                Engine::EngineEvents::SubscriptionNewGroup(ent->id);
+                Subscription::updater()->RefreshGroup(ent->id, Subscription::GroupUpdater::Surface::Report);
+            }
         }
     });
 
@@ -915,9 +923,18 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     });
 
     connect(ui->actionUpdate_All_Subscriptions, &QAction::triggered, this, [=,this]{
-        if (QMessageBox::question(this, tr("Confirmation"), tr("Update all subscriptions?")) == QMessageBox::StandardButton::Yes) {
-            Subscription::updater()->RefreshAll();
+        int subCount = 0;
+        for (const int gid : Configs::dataManager->groupsRepo->GetAllGroupIds()) {
+            if (const auto g = Configs::dataManager->groupsRepo->GetGroup(gid); g && !g->url.isEmpty()) ++subCount;
         }
+        if (subCount == 0) {
+            const QString msg = tr("No subscription groups to update. Add a subscription first.");
+            if (desktop) desktop->showToast(msg);
+            else MessageBoxInfo(software_name, msg);
+            return;
+        }
+        Subscription::updater()->RefreshAll();
+        if (desktop) desktop->showToast(tr("Updating %1 subscription(s)…").arg(subCount));
     });
 
     connect(ui->actionRefresh_Column_Widths, &QAction::triggered, this, [=, this] {
@@ -1036,7 +1053,9 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
             }
         }
         QApplication::clipboard()->setText(res);
-        MW_show_log(QString::number(counter) + tr(" Test result(s) copied to clipboard!"));
+        const QString msg = QString::number(counter) + tr(" Test result(s) copied to clipboard!");
+        MW_show_log(msg);
+        if (counter > 0 && desktop) desktop->showToast(msg);
     });
     connect(ui->actionAdd_profile_from_File, &QAction::triggered, this, [=,this]()
     {

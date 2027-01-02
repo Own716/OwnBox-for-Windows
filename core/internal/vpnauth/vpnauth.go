@@ -231,9 +231,6 @@ func statusOf(tag string, status adapter.VPNStatus) *Status {
 		out.Server = info.Server
 		out.Network = firstNonEmpty(info.Network, info.Transport)
 		out.Cipher = info.Cipher
-		out.Routes = prefixStrings(info.Routes)
-		out.ExcludedRoutes = prefixStrings(info.ExcludedRoutes)
-		out.SearchDomains = slices.Clone(info.SearchDomains)
 	}
 	if status.AuthChallenge != nil {
 		out.Challenge = challengeOf(tag, status.ProtocolName, status.AuthChallenge)
@@ -281,15 +278,19 @@ func noChallenges(tag string) error {
 
 // Lookup finds endpoint tag of the box whose service context is boxCtx.
 func Lookup(boxCtx context.Context, tag string) (adapter.Endpoint, error) {
-	endpoints := service.FromContext[adapter.EndpointManager](boxCtx)
-	if endpoints == nil {
-		return nil, E.New("nil endpoint manager")
+	outbounds := service.FromContext[adapter.OutboundManager](boxCtx)
+	if outbounds == nil {
+		return nil, E.New("nil outbound manager")
 	}
-	found, loaded := endpoints.Get(tag)
+	found, loaded := outbounds.Outbound(tag)
 	if !loaded {
 		return nil, E.New("endpoint not found: " + tag)
 	}
-	return found, nil
+	endpoint, ok := found.(adapter.Endpoint)
+	if !ok {
+		return nil, notVPNEndpoint(tag)
+	}
+	return endpoint, nil
 }
 
 // Endpoint is a VPN endpoint seen through its status.
@@ -352,14 +353,14 @@ func Await(ctx context.Context, endpoint *Endpoint, timeout time.Duration) *Stat
 
 // Tags lists the box's VPN endpoints, sorted.
 func Tags(boxCtx context.Context) []string {
-	endpoints := service.FromContext[adapter.EndpointManager](boxCtx)
-	if endpoints == nil {
+	outbounds := service.FromContext[adapter.OutboundManager](boxCtx)
+	if outbounds == nil {
 		return nil
 	}
 	var tags []string
-	for _, found := range endpoints.Endpoints() {
-		if sourceOf(found) != nil {
-			tags = append(tags, found.Tag())
+	for _, found := range outbounds.Outbounds() {
+		if endpoint, ok := found.(adapter.Endpoint); ok && sourceOf(endpoint) != nil {
+			tags = append(tags, endpoint.Tag())
 		}
 	}
 	slices.Sort(tags)

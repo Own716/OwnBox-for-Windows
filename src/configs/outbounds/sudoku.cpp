@@ -227,6 +227,7 @@ namespace Configs {
 
     BuildResult sudoku::Build()
     {
+        return {{}, QObject::tr("%1: Sudoku protocol is not supported by official sing-box v1.15.0-beta.8.").arg(DisplayTypeAndName())};
         QJsonObject object;
         object["type"] = "sudoku";
         const auto base = outbound::Build();

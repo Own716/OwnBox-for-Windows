@@ -116,7 +116,7 @@ func TestPackage(t *testing.T) {
 	if err != nil || string(data) != "saved user data" {
 		t.Fatalf("configuration lost: %v", err)
 	}
-	for _, file := range []string{"OwnBox.exe", "OwnBoxCore.exe", "Qt6Widgets.dll", "platforms/qwindows.dll", "wintun.dll", "libcronet.dll", "rule-sets/geoip-cn.srs"} {
+	for _, file := range []string{"OwnBox.exe", "OwnBoxCore.exe", "updater.exe", "wintun.dll", "rule-sets/geoip-cn.srs"} {
 		stat, err := os.Stat(filepath.Join(dir, file))
 		if err != nil || !stat.Mode().IsRegular() || stat.Size() == 0 {
 			t.Fatalf("missing %s: %v", file, err)

@@ -252,7 +252,7 @@ func (in *scanProbeRequest) probeRequest() scan.ProbeRequest {
 			PortMode:         in.Spec.PortMode,
 			MaxHostsPerEntry: in.Spec.MaxHostsPerEntry,
 			Shuffle:          in.Spec.Shuffle == nil || *in.Spec.Shuffle,
-			Seed:             uint64(in.Spec.Seed),
+			Seed:             scan.Seed(in.Spec.Seed),
 		},
 		Cursor:     in.Cursor,
 		MaxTargets: int(in.MaxTargets),
@@ -265,10 +265,10 @@ func (in *scanProbeRequest) probeRequest() scan.ProbeRequest {
 			Enabled:    in.WARP.Enabled,
 			ConfigJSON: in.WARP.ConfigJSON,
 			Attempts:   int(in.WARP.Attempts),
-			Timeout:    milliseconds(in.WARP.TimeoutMs),
+			TimeoutMs:  in.WARP.TimeoutMs,
 		},
-		Concurrency:   int(in.Concurrency),
-		SpawnInterval: milliseconds(in.SpawnIntervalMs),
+		Concurrency:     int(in.Concurrency),
+		SpawnIntervalMs: in.SpawnIntervalMs,
 	}
 }
 

@@ -294,30 +294,7 @@ namespace Configs {
 
     BuildResult masque::Build()
     {
-        if (private_key.isEmpty()) return {{}, QObject::tr("%1: the private key is empty").arg(DisplayTypeAndName())};
-        if (address.isEmpty()) return {{}, QObject::tr("%1: no address is set").arg(DisplayTypeAndName())};
-
-        tls->enabled = true;
-        QJsonObject object;
-        object["type"] = "masque";
-        if (!name.isEmpty()) object["tag"] = name;
-        const auto base = outbound::Build();
-        if (!base.error.isEmpty()) return {{}, base.error};
-        mergeJsonObjects(object, base.object);
-        object["private_key"] = private_key;
-        if (!peer_public_key.isEmpty()) object["peer_public_key"] = peer_public_key;
-        object["address"] = QListStr2QJsonArray(address);
-        object["mtu"] = mtu > 0 ? mtu : 1280;
-        if (http_version != 0) object["http_version"] = http_version;
-        if (disable_version_fallback) object["disable_version_fallback"] = true;
-        // TLS::Build fails only on REALITY, which is dropped here.
-        auto tlsObject = tls->Build().object;
-        tlsObject.remove("reality");
-        object["tls"] = tlsObject;
-        const auto quicResult = quic->Build();
-        if (!quicResult.error.isEmpty()) return {{}, quicResult.error};
-        mergeJsonObjects(object, quicResult.object);
-        return {object, ""};
+        return {{}, QObject::tr("%1: Cloudflare WARP MASQUE endpoint type \"masque\" is not included in official sing-box v1.15.0-beta.8 (use \"masque-client\" or WireGuard).").arg(DisplayTypeAndName())};
     }
 
     QString masque::DisplayType()

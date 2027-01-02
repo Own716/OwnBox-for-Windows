@@ -119,12 +119,25 @@ void DialogManageGroups::on_add_clicked() {
 
     // The row comes from refreshGroups(), queued on the groupsChanged that Add emits.
     if (ret == QDialog::Accepted) {
-        if (const auto error = Engine::GroupService::Add(ent)) MessageBoxWarning(software_name, SaveRefusalText(*error));
+        if (const auto error = Engine::GroupService::Add(ent)) {
+            MessageBoxWarning(software_name, SaveRefusalText(*error));
+            return;
+        }
+        if (!ent->url.isEmpty()) {
+            Engine::EngineEvents::SubscriptionNewGroup(ent->id);
+            Subscription::updater()->RefreshGroup(ent->id, Subscription::GroupUpdater::Surface::Report);
+        }
     }
 }
 
 void DialogManageGroups::on_update_all_clicked() {
-    if (QMessageBox::question(this, tr("Confirmation"), tr("Update all subscriptions?")) == QMessageBox::StandardButton::Yes) {
-        Subscription::updater()->RefreshAll();
+    int subCount = 0;
+    for (const int gid : Configs::dataManager->groupsRepo->GetAllGroupIds()) {
+        if (const auto g = Configs::dataManager->groupsRepo->GetGroup(gid); g && !g->url.isEmpty()) ++subCount;
     }
+    if (subCount == 0) {
+        MessageBoxInfo(software_name, tr("No subscription groups to update. Add a subscription first."));
+        return;
+    }
+    Subscription::updater()->RefreshAll();
 }

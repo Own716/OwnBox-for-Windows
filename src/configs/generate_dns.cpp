@@ -226,14 +226,7 @@ namespace Configs {
                 return legacyDnsObj(address);
             }
             if (parsed.type == "local") {
-                // The kill switch drops resolved's own upstream queries; a probe box outlives Tun toggles, and its `local` would follow resolved's `~.` into a running tun (#1975).
-                if (ctx.isResolvedUsed && (ctx.tunEnabled || ctx.policy.dnsAsIfTun || dataManager->settingsRepo->kill_switch)) {
-                    return {{"type", "underlying"}};
-                }
-                // A macOS Tun points the system resolver at its dns-system inbound, which `local` would query and loop through (#2045).
-                if (ctx.os == Darwin && (ctx.tunEnabled || ctx.policy.dnsAsIfTun)) {
-                    return {{"type", "underlying"}};
-                }
+                // Official sing-box v1.15.0-beta.8 does not expose fork-only "underlying" DNS transport; use "local".
                 return {{"type", "local"}};
             }
             if (parsed.type == "dhcp") {

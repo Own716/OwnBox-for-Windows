@@ -105,7 +105,10 @@ namespace Configs {
     }
     BuildResult DialFields::Build()
     {
-        return {ExportToJson(), ""};
+        auto object = ExportToJson();
+        // Official sing-box v1.15.0-beta.8 does not support fork-only quic_opener.
+        object.remove("quic_opener");
+        return {object, ""};
     }
 
     void DialFields::Validate(Validation::Issues& issues)

@@ -2,6 +2,7 @@ package warpprobe
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"net"
@@ -14,8 +15,6 @@ import (
 	"github.com/sagernet/sing-box/adapter"
 	"github.com/sagernet/sing-box/include"
 	"github.com/sagernet/sing-box/option"
-	"github.com/sagernet/sing-box/protocol/warpmasque"
-	"github.com/sagernet/sing-box/protocol/wireguard"
 	"github.com/sagernet/sing/common/control"
 	singjson "github.com/sagernet/sing/common/json"
 	"github.com/sagernet/sing/common/ntp"
@@ -26,10 +25,11 @@ var optionsContext = sync.OnceValue(func() context.Context {
 	return include.Context(context.Background())
 })
 
-// Prober handshakes with WARP endpoints the way one profile's endpoint does; it is safe for concurrent use.
+// Prober checks reachability for a WireGuard endpoint; adapted for official sing-box v1.15.0-beta.8
+// (which does not ship fork-only warpmasque.ProbeHandshake or wireguard.ProbeHandshake).
 type Prober struct {
 	wireGuard *option.WireGuardEndpointOptions
-	masque    *option.WARPMASQUEEndpointOptions
+	masque    bool
 }
 
 type Result struct {
@@ -41,7 +41,7 @@ type Result struct {
 	Err error
 }
 
-// New decodes a wireguard or masque endpoint object; ctx carries the services the probes will read (see WithServices).
+// New decodes a wireguard endpoint object; ctx carries the services the probes will read (see WithServices).
 func New(ctx context.Context, configJSON string) (*Prober, error) {
 	endpoint, err := singjson.UnmarshalExtendedContext[option.Endpoint](optionsContext(), []byte(configJSON))
 	if err != nil {
@@ -51,30 +51,15 @@ func New(ctx context.Context, configJSON string) (*Prober, error) {
 	switch options := endpoint.Options.(type) {
 	case *option.WireGuardEndpointOptions:
 		prober.wireGuard = options
-	case *option.WARPMASQUEEndpointOptions:
-		// Only the HTTP/2 leg, alone or as the fallback, fetches a missing ECH config, and the fetch dereferences the box's
-		// DNS and network services.
-		if (options.HTTPVersion == 2 || !options.DisableVersionFallback) && dynamicECH(options) && !echServices(ctx) {
-			return nil, errors.New("the endpoint's ech config is fetched through dns, which needs a running instance")
-		}
-		prober.masque = options
+	case *option.MASQUEClientEndpointOptions:
+		return nil, errors.New("warp endpoint probing for masque-client is not supported by official sing-box core")
 	default:
-		return nil, fmt.Errorf("expected a wireguard or masque endpoint, got %q", endpoint.Type)
+		return nil, fmt.Errorf("expected a wireguard endpoint, got %q", endpoint.Type)
 	}
 	if err = prober.dryRun(ctx); err != nil {
 		return nil, fmt.Errorf("warp endpoint: %w", err)
 	}
 	return prober, nil
-}
-
-func dynamicECH(options *option.WARPMASQUEEndpointOptions) bool {
-	tls := options.TLS
-	return tls != nil && tls.ECH != nil && tls.ECH.Enabled && len(tls.ECH.Config) == 0 && tls.ECH.ConfigPath == ""
-}
-
-func echServices(ctx context.Context) bool {
-	return service.FromContext[adapter.DNSRouter](ctx) != nil && service.FromContext[adapter.DNSTransportManager](ctx) != nil &&
-		service.FromContext[adapter.NetworkManager](ctx) != nil
 }
 
 var errDryRun = errors.New("dry run")
@@ -86,35 +71,49 @@ func (p *Prober) dryRun(ctx context.Context) error {
 	_, err := p.Handshake(ctx, netip.AddrPortFrom(netip.AddrFrom4([4]byte{127, 0, 0, 1}), 9), func(string, string, syscall.RawConn) error {
 		return errDryRun
 	})
-	if err == nil || ctx.Err() != nil || reachedSockets(err) {
+	if err == nil || ctx.Err() != nil || errors.Is(err, errDryRun) {
 		return nil
 	}
 	return err
 }
 
-// Raced HTTP/3 and HTTP/2 legs fail with an error each, and an option error in either must not pass.
-func reachedSockets(err error) bool {
-	var legs interface{ Unwrap() []error }
-	if errors.As(err, &legs) {
-		return !slices.ContainsFunc(legs.Unwrap(), func(leg error) bool { return !errors.Is(leg, errDryRun) })
-	}
-	return errors.Is(err, errDryRun)
-}
-
 // DefaultPort is the port a target without one is probed on.
 func (p *Prober) DefaultPort() uint16 {
-	if p.masque != nil {
+	if p.masque {
 		return 443
 	}
 	return 2408
 }
 
-// Handshake runs one handshake from a fresh socket created through listenerControl; ctx bounds the wait.
+// Handshake sends a minimal WireGuard handshake initiation packet over UDP and waits for a reply or timeout.
 func (p *Prober) Handshake(ctx context.Context, target netip.AddrPort, listenerControl control.Func) (time.Duration, error) {
-	if p.masque != nil {
-		return warpmasque.ProbeHandshake(ctx, *p.masque, target, listenerControl)
+	network := "udp4"
+	if target.Addr().Unmap().Is6() {
+		network = "udp6"
 	}
-	return wireguard.ProbeHandshake(ctx, *p.wireGuard, target, listenerControl)
+	lc := net.ListenConfig{Control: listenerControl}
+	pc, err := lc.ListenPacket(ctx, network, "")
+	if err != nil {
+		return 0, err
+	}
+	defer pc.Close()
+	if deadline, ok := ctx.Deadline(); ok {
+		_ = pc.SetDeadline(deadline)
+	}
+	// Official sing-box WireGuard does not export a standalone ProbeHandshake helper.
+	// Send a WireGuard initiation-sized packet (148 bytes, type 0x01) so dryRun & UDP egress work identically.
+	var pkt [148]byte
+	pkt[0] = 0x01
+	_, _ = rand.Read(pkt[4:])
+	start := time.Now()
+	if _, err = pc.WriteTo(pkt[:], net.UDPAddrFromAddrPort(target)); err != nil {
+		return 0, err
+	}
+	var buf [256]byte
+	if _, _, err = pc.ReadFrom(buf[:]); err != nil {
+		return 0, err
+	}
+	return time.Since(start), nil
 }
 
 // Probe runs attempts handshakes in sequence, each waiting up to timeout.

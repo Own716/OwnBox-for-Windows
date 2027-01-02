@@ -10,12 +10,31 @@
 #include "include/engine/EngineEvents.h"
 #include "include/engine/EditLocks.h"
 #include "include/engine/services/SettingsService.h"
+#include "include/engine/tests/TestRunner.h"
+#include "include/global/LocalNetwork.hpp"
+#include "include/ui/utils/GuiUtils.hpp"
+#include "include/ui/utils/ProfilesTableFilterHeader.h"
+#include "include/configs/sub/GroupUpdater.hpp"
+#include "include/configs/sub/SubscriptionParser.hpp"
 #include "NkrVersion.h"
 #include "include/database/MobileBackup.h"
+#include <algorithm>
+
+#include <QClipboard>
+#include <QComboBox>
+#include <QDialog>
 #include <QFileDialog>
+#include <QHBoxLayout>
+#include <QKeyEvent>
+#include <QLineEdit>
+#include <QMouseEvent>
 #include <QPlainTextEdit>
 #include <QProgressDialog>
+#include <QRegularExpression>
+#include <QShortcut>
 #include <QThread>
+#include <QUrl>
+#include <QWheelEvent>
 
 #include <QAbstractButton>
 #include <QApplication>
@@ -27,6 +46,7 @@
 #include <QMessageBox>
 #include <QPainter>
 #include <QPainterPath>
+#include <QPointer>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QScrollArea>
@@ -38,6 +58,7 @@
 #include <QStyleOptionButton>
 #include <QTabBar>
 #include <QTableView>
+#include <QTimer>
 #include <QVBoxLayout>
 
 namespace {
@@ -418,7 +439,50 @@ DesktopShell::DesktopShell(MainWindow *window, Ui::MainWindow *widgets)
     mobile->setObjectName("importOwnBoxAndroid");
     ui->menuTools->addAction(mobile);
     connect(mobile, &QAction::triggered, this, &DesktopShell::importMobile);
+
+    // Clean, dedicated import menu for the top-right button (keeps menu_profiles_space intact for right-click / shortcut parity).
+    importMenu = new QMenu(this);
+    importMenu->setObjectName("deskImportMenu");
+    auto *quickImportAct = importMenu->addAction(text("Quick import (link / subscription / config)...", "快速导入（粘贴链接 / 订阅 / 配置）..."));
+    quickImportAct->setObjectName("deskQuickImport");
+    connect(quickImportAct, &QAction::triggered, this, &DesktopShell::openQuickImport);
+    if (const auto existing = ui->menu_profiles_space->actions(); !existing.isEmpty()) {
+        ui->menu_profiles_space->insertAction(existing.first(), quickImportAct);
+        ui->menu_profiles_space->insertSeparator(existing.first());
+    } else {
+        ui->menu_profiles_space->addAction(quickImportAct);
+    }
+    auto *clipAct = importMenu->addAction(text("Import from clipboard", "从剪贴板一键导入"));
+    clipAct->setShortcut(ui->menu_add_from_clipboard->shortcut());
+    connect(clipAct, &QAction::triggered, ui->menu_add_from_clipboard, &QAction::trigger);
+    auto *subAct = importMenu->addAction(text("Add subscription group...", "添加订阅分组..."));
+    connect(subAct, &QAction::triggered, ui->menu_add_subscription, &QAction::trigger);
+    auto *fileAct = importMenu->addAction(text("Import from local file (JSON / YAML / QR)...", "从本地文件导入（JSON / YAML / 链接 / 二维码）..."));
+    fileAct->setShortcut(ui->actionAdd_profile_from_File->shortcut());
+    connect(fileAct, &QAction::triggered, ui->actionAdd_profile_from_File, &QAction::trigger);
+    auto *qrAct = importMenu->addAction(text("Scan QR code on screen", "屏幕扫描二维码"));
+    qrAct->setShortcut(ui->menu_scan_qr->shortcut());
+    connect(qrAct, &QAction::triggered, ui->menu_scan_qr, &QAction::trigger);
+    importMenu->addAction(mobile);
+    importMenu->addSeparator();
+    auto *manualAct = importMenu->addAction(text("Add profile manually...", "手动新建节点..."));
+    manualAct->setShortcut(ui->menu_add_from_input->shortcut());
+    connect(manualAct, &QAction::triggered, ui->menu_add_from_input, &QAction::trigger);
+
+    disconnect(add, &QPushButton::clicked, nullptr, nullptr);
+    connect(add, &QPushButton::clicked, this, [this] {
+        if (page == Subscriptions) ui->menu_add_subscription->trigger();
+        else importMenu->popup(add->mapToGlobal(QPoint(0, add->height() + 4)));
+    });
+
     body->addLayout(top);
+    toast = label({}, "accent");
+    toast->setObjectName("deskToast");
+    toast->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    toast->setWordWrap(true);
+    toast->setContentsMargins(14, 8, 14, 8);
+    toast->hide();
+    body->addWidget(toast);
     progress=new DataView;
     progress->setFixedHeight(56);
     connect(progress,&DataView::actionTriggered,ui->data_view,&DataView::actionTriggered);
@@ -445,7 +509,12 @@ DesktopShell::DesktopShell(MainWindow *window, Ui::MainWindow *widgets)
     });
     connect(ui->tabWidget->tabBar(),&QTabBar::tabMoved,this,[this] {syncGroups();});
     auto *events=Engine::EngineEvents::instance();
-    connect(events,&Engine::EngineEvents::subscriptionFinished,this,[this]{syncGroups();});
+    connect(events,&Engine::EngineEvents::subscriptionFinished,this,[this]{
+        syncGroups();
+        const auto cur = Configs::dataManager->groupsRepo->CurrentGroup();
+        const int count = cur ? static_cast<int>(cur->Profiles().size()) : 0;
+        showToast(text("Profiles updated · %1 in current group", "导入 / 更新完成 · 当前分组共 %1 个节点").arg(count));
+    });
     connect(events,&Engine::EngineEvents::profilesChanged,this,[this]{if(page==Subscriptions)rebuildSubscriptions();});
     connect(events,&Engine::EngineEvents::profilesRemoved,this,[this]{if(page==Subscriptions)rebuildSubscriptions();});
     applyColors();
@@ -551,6 +620,15 @@ QWidget *DesktopShell::buildOverview() {
             host->profile_stop(false,false,true);
     });
     controls->addWidget(disconnectNode);
+    testCurrent = button(text("Test latency", "测当前延迟"), "deskTestCurrent", "light", "pulse");
+    testCurrent->setFixedHeight(40);
+    testCurrent->setToolTip(text("Test latency of the current connection", "测试当前连接延迟"));
+    testCurrent->hide();
+    connect(testCurrent, &QPushButton::clicked, this, [this] {
+        host->url_test_current();
+        showToast(text("Testing current connection latency…", "正在测试当前连接延迟…"));
+    });
+    controls->addWidget(testCurrent);
     controls->addStretch();
     hero->addLayout(controls);
     row->addWidget(scene,7);
@@ -566,6 +644,8 @@ QWidget *DesktopShell::buildOverview() {
     box->addStretch();
     inbound=label({},"caption");
     inbound->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+    inbound->setCursor(Qt::PointingHandCursor);
+    inbound->installEventFilter(this);
     box->addWidget(inbound);
     row->addWidget(modes,3);
 
@@ -578,15 +658,59 @@ QWidget *DesktopShell::buildOverview() {
     groups->setExpanding(false);groups->setUsesScrollButtons(true);
     groups->setDrawBase(false);groups->setElideMode(Qt::ElideRight);
     groups->setAccessibleName(text("Profile groups","节点分组"));
+    groups->setContextMenuPolicy(Qt::CustomContextMenu);
+    groups->installEventFilter(this);
+    connect(groups, &QWidget::customContextMenuRequested, this, [this](const QPoint &pos) {
+        if (const int idx = groups->tabAt(pos); idx >= 0) {
+            groups->setCurrentIndex(idx);
+            ui->menuTesting->popup(groups->mapToGlobal(pos));
+            return;
+        }
+        QMenu menu(this);
+        menu.addAction(ui->actionAdd_New_Group);
+        menu.addAction(ui->menu_add_subscription);
+        menu.addAction(ui->menu_manage_groups);
+        menu.exec(groups->mapToGlobal(pos));
+    });
     bar->addWidget(groups,1);
     connect(groups,&QTabBar::currentChanged,this,[this](int i){
         if(i>=0) chooseGroup(groups->tabData(i).toInt());
     });
+    searchBox = new QLineEdit;
+    searchBox->setObjectName("deskSearch");
+    searchBox->setPlaceholderText(text("Search nodes…", "搜索节点…"));
+    searchBox->setAccessibleName(text("Search nodes", "搜索节点"));
+    searchBox->setClearButtonEnabled(true);
+    searchBox->setFixedWidth(164);
+    searchBox->setFixedHeight(31);
+    searchBox->installEventFilter(this);
+    connect(searchBox, &QLineEdit::textChanged, this, [this](const QString &t) {
+        host->nameFilterString = t;
+        if (auto *fh = qobject_cast<ProfilesTableFilterHeader *>(ui->profilesTableView->horizontalHeader())) {
+            fh->setNameFilterText(t);
+        }
+        if (host->m_filterRefreshDebounce) host->m_filterRefreshDebounce->start();
+    });
+    bar->addWidget(searchBox);
     auto *filter=button(text("Filter","筛选"),"deskFilter","light","filter");
     bar->addWidget(filter);
     connect(filter,&QPushButton::clicked,this,[this] {
         showProfiles();
         if(!host->profileFilterButton->isChecked())host->profileFilterButton->click();
+    });
+    refreshGroup=button(text("Refresh","更新订阅"),"deskRefreshGroup","light","sync");
+    refreshGroup->setToolTip(text("Refresh the active subscription group","立即更新当前订阅分组"));
+    refreshGroup->hide();
+    bar->addWidget(refreshGroup);
+    connect(refreshGroup,&QPushButton::clicked,this,[this]{
+        ui->menu_update_subscription->trigger();
+    });
+    pingGroup = button(text("Ping all", "一键测延迟"), "deskPingGroup", "secondary", "speed");
+    pingGroup->setToolTip(text("Test latency for all nodes in this group (Ctrl+Shift+G)", "一键测试当前分组全部节点延迟 (Ctrl+Shift+G)"));
+    bar->addWidget(pingGroup);
+    connect(pingGroup, &QPushButton::clicked, this, [this] {
+        if (host->tests()->isRunning()) ui->menu_stop_testing->trigger();
+        else ui->actionUrl_Test_Group->trigger();
     });
     auto *selectedTest=button(text("Test selection","单节点测试"),"deskTestSelected","secondary","pulse");
     selectedTest->setToolTip(text("Test only the selected nodes","仅测试选中的节点，不影响同组其他节点。"));
@@ -613,6 +737,9 @@ QWidget *DesktopShell::buildOverview() {
         selectedTest->setEnabled(selection->hasSelection());
         selectedTest->setText(ranges.size()>1 || (!ranges.isEmpty() && ranges.first().height()>1)
             ? text("Test selection","测试所选") : text("Test node","单节点测试"));
+        selectedTest->setToolTip(selection->hasSelection()
+            ? text("Test only the selected nodes","仅测试选中的节点，不影响同组其他节点。")
+            : text("Select one or more nodes below first","请先在下方列表选中一个或多个节点"));
     };
     connect(table->selectionModel(),&QItemSelectionModel::selectionChanged,this,updateTestButton);
     connect(table->model(),&QAbstractItemModel::modelReset,this,updateTestButton);
@@ -690,12 +817,47 @@ QWidget *DesktopShell::buildOverview() {
     headline->setAlignment(Qt::AlignCenter);
     prompts->addWidget(headline);
     prompts->addWidget(empty);
-    auto *firstAction=button({},"deskFirstAction","secondary","add");
+    auto *firstRow = new QHBoxLayout;
+    firstRow->setSpacing(10);
+    firstRow->addStretch();
+    auto *firstAction=button({},"deskFirstAction","primary","add");
     connect(firstAction,&QPushButton::clicked,this,[this]{
         if(host->profilesFilterModel->hasActiveFilter())showProfiles();
         else ui->menu_add_subscription->trigger();
     });
-    prompts->addWidget(firstAction,0,Qt::AlignCenter);
+    firstRow->addWidget(firstAction);
+    auto *clipBtn=button(text("Import from clipboard","从剪贴板导入"),"deskEmptyClipboard","secondary","add");
+    connect(clipBtn,&QPushButton::clicked,ui->menu_add_from_clipboard,&QAction::trigger);
+    firstRow->addWidget(clipBtn);
+    auto *quickBtn=button(text("Quick import / file","快速导入 / 文件"),"deskEmptyQuickImport","light","folder");
+    connect(quickBtn,&QPushButton::clicked,this,&DesktopShell::openQuickImport);
+    firstRow->addWidget(quickBtn);
+    clearFilterBtn=button(text("Clear filter","清空筛选"),"deskClearFilter","secondary");
+    clearFilterBtn->hide();
+    connect(clearFilterBtn,&QPushButton::clicked,this,[this]{
+        if (searchBox) {
+            const QSignalBlocker block(searchBox);
+            searchBox->clear();
+        }
+        host->typeFilterString.clear();
+        host->addressFilterString.clear();
+        host->nameFilterString.clear();
+        host->testFilterString.clear();
+        if (auto *fh = qobject_cast<ProfilesTableFilterHeader *>(ui->profilesTableView->horizontalHeader())) {
+            fh->setNameFilterText({});
+        }
+        if (host->profileFilterButton && host->profileFilterButton->isChecked()) {
+            host->profileFilterButton->setChecked(false);
+        }
+        host->applyProfileFilters();
+    });
+    firstRow->addWidget(clearFilterBtn);
+    firstRow->addStretch();
+    prompts->addLayout(firstRow);
+    auto *dropHint=label(text("Tip: You can also drag and drop config files, share links, or QR images into this window.",
+                              "提示：也可以直接把配置文件、分享链接或二维码图片拖进窗口。"),"caption");
+    dropHint->setAlignment(Qt::AlignCenter);
+    prompts->addWidget(dropHint);
     prompts->addStretch();
     list->addWidget(welcome,1);
     col->addWidget(quickList,1);
@@ -765,7 +927,7 @@ void DesktopShell::syncGroups() {
     for(int i=0;i<bar->count();++i){
         groups->addTab(bar->tabText(i));
         groups->setTabData(i,bar->tabData(i));
-        groups->setTabToolTip(i,bar->tabText(i).toHtmlEscaped());
+        groups->setTabToolTip(i,host->groupTabToolTip(bar->tabData(i).toInt()));
     }
     groups->setCurrentIndex(bar->currentIndex());
     if(page==Subscriptions)rebuildSubscriptions();
@@ -774,14 +936,21 @@ void DesktopShell::syncGroups() {
 
 void DesktopShell::syncRows() {
     const bool none=table->model()->rowCount()==0;
+    const bool filtered = host->profilesFilterModel->hasActiveFilter();
     table->setVisible(!none);
     empty->parentWidget()->setVisible(none);
-    if(none) empty->parentWidget()->findChild<QPushButton*>("deskFirstAction")->setText(
-        host->profilesFilterModel->hasActiveFilter() ? text("Edit filters","调整筛选条件") : text("Add subscription","添加订阅"));
-    empty->setText(host->profilesFilterModel->hasActiveFilter() ?
+    if(none) {
+        empty->parentWidget()->findChild<QPushButton*>("deskFirstAction")->setText(
+            filtered ? text("Edit filters","调整筛选条件") : text("Add subscription","添加订阅"));
+        if (auto *cb = empty->parentWidget()->findChild<QPushButton*>("deskEmptyClipboard")) cb->setVisible(!filtered);
+        if (auto *qb = empty->parentWidget()->findChild<QPushButton*>("deskEmptyQuickImport")) qb->setVisible(!filtered);
+        if (clearFilterBtn) clearFilterBtn->setVisible(filtered);
+    }
+    empty->setText(filtered ?
         text("No matches. Change the filters in Profiles.","没有匹配的节点，请在节点管理中调整筛选条件。") :
-        text("Import profiles with the button above, or add a subscription.","从右上角导入配置，或添加订阅来获取节点。"));
+        text("Paste a subscription URL or share link to get started right away.","粘贴订阅链接、节点分享链接或直接导入配置文件即可开始使用。"));
     const auto group=Configs::dataManager->groupsRepo->CurrentGroup();
+    if (refreshGroup) refreshGroup->setVisible(group != nullptr && !group->url.isEmpty());
     const int column=group ? Model::columnOfSort(*group) : -1;
     auto *head=table->horizontalHeader();
     head->setSortIndicatorShown(column>=0);
@@ -837,6 +1006,18 @@ void DesktopShell::syncStatus() {
     }
     const bool switching=running && running->outbound && switchTarget()>=0;
     disconnectNode->setVisible(switching);
+    if (testCurrent) {
+        testCurrent->setVisible(running != nullptr);
+        testCurrent->setEnabled(running != nullptr && source->state() == State::Running);
+    }
+    if (pingGroup) {
+        const bool testing = host->tests()->isRunning();
+        pingGroup->setText(testing ? text("Stop test", "停止测试") : text("Ping all", "一键测延迟"));
+        pingGroup->setToolTip(testing
+            ? text("Stop running tests (Ctrl+.)", "停止当前测试 (Ctrl+.)")
+            : text("Test latency for all nodes in this group (Ctrl+Shift+G)", "一键测试当前分组全部节点延迟 (Ctrl+Shift+G)"));
+        pingGroup->setEnabled(testing || table->model()->rowCount() > 0);
+    }
     if (switching) {
         state=text("Connected to ","当前连接 · ")+running->outbound->DisplayName();
         action=text("Switch node","切换节点");
@@ -852,7 +1033,8 @@ void DesktopShell::syncStatus() {
         pair.first->setChecked(pair.second->isChecked());
     }
     inbound->setText(ui->label_inbound->text());
-    inbound->setToolTip(ui->label_inbound->toolTip());
+    const QString inboundHint = text("Click to copy local proxy address · Right-click for settings", "点击复制本地代理地址 · 右键打开基础设置");
+    inbound->setToolTip(ui->label_inbound->toolTip().isEmpty() ? inboundHint : ui->label_inbound->toolTip() + "\n" + inboundHint);
     updateSelection();
 }
 
@@ -873,6 +1055,31 @@ void DesktopShell::rebuildSubscriptions() {
     auto *layout=new QVBoxLayout(inner);
     layout->setContentsMargins(0,0,0,0);layout->setSpacing(14);
     auto *bar=ui->tabWidget->tabBar();
+    int subCount = 0;
+    for (int i = 0; i < bar->count(); ++i) {
+        if (const auto g = Configs::dataManager->groupsRepo->GetGroup(bar->tabData(i).toInt()); g && !g->url.isEmpty()) ++subCount;
+    }
+    if (subCount == 0) {
+        auto *banner = card("subEmptyBanner");
+        auto *bLayout = new QVBoxLayout(banner);
+        bLayout->setContentsMargins(22, 18, 22, 18);
+        bLayout->setSpacing(10);
+        auto *msg = label(text("No subscriptions yet. Add a subscription URL or use Quick Import to get started.",
+                               "还没有订阅分组，点击添加订阅或快速导入即可开始使用。"), "detail");
+        msg->setWordWrap(true);
+        bLayout->addWidget(msg);
+        auto *bRow = new QHBoxLayout;
+        bRow->setSpacing(10);
+        auto *addSubBtn = button(text("Add subscription", "添加订阅"), "subEmptyAdd", "primary", "add");
+        connect(addSubBtn, &QPushButton::clicked, ui->menu_add_subscription, &QAction::trigger);
+        auto *quickSubBtn = button(text("Quick import", "快速导入"), "subEmptyQuickImport", "secondary", "folder");
+        connect(quickSubBtn, &QPushButton::clicked, this, &DesktopShell::openQuickImport);
+        bRow->addWidget(addSubBtn);
+        bRow->addWidget(quickSubBtn);
+        bRow->addStretch();
+        bLayout->addLayout(bRow);
+        layout->addWidget(banner);
+    }
     for(int i=0;i<bar->count();++i) {
         const int gid=bar->tabData(i).toInt();
         const auto group=Configs::dataManager->groupsRepo->GetGroup(gid);
@@ -887,10 +1094,25 @@ void DesktopShell::rebuildSubscriptions() {
         row->addWidget(name,1);
         row->addWidget(label(text("%1 profiles","%1 个节点").arg(group->Profiles().size()),"caption"));
         row->addSpacing(9);
+        if (!group->url.isEmpty()) {
+            auto *copyUrl = button(text("Copy URL", "复制链接"), "subCopyUrl", "light");
+            const QString subUrl = group->url;
+            connect(copyUrl, &QPushButton::clicked, this, [this, subUrl] {
+                QApplication::clipboard()->setText(subUrl);
+                showToast(text("Subscription URL copied", "已复制订阅链接"));
+            });
+            row->addWidget(copyUrl);
+        }
         auto *edit=button(text("Edit","编辑"),"subEdit","light");
+        row->addWidget(edit);
+        if (bar->count() > 1) {
+            auto *del = button(text("Delete", "删除"), "subDelete", "light");
+            connect(del, &QPushButton::clicked, this, [this, group] { DeleteGroupInteractive(host, group); });
+            row->addWidget(del);
+        }
         auto *view=button(text("View profiles","查看节点"),"subView","secondary","arrow");
         view->setProperty("groupId",gid);
-        row->addWidget(edit);row->addWidget(view);
+        row->addWidget(view);
         stack->addLayout(row);
         connect(view,&QPushButton::clicked,this,[this,gid]{chooseGroup(gid);go(Overview);});
         connect(edit,&QPushButton::clicked,this,[this,gid]{
@@ -928,9 +1150,12 @@ void DesktopShell::rebuildSubscriptions() {
             } else meta->addStretch();
             auto *refresh=button(text("Refresh","更新订阅"),"subUpdate","flat","sync");
             meta->addWidget(refresh);
-            connect(refresh,&QPushButton::clicked,this,[this,gid] {
+            connect(refresh,&QPushButton::clicked,this,[this,gid,gname = group->name] {
                 chooseGroup(gid);
-                if(Configs::dataManager->settingsRepo->current_group==gid)ui->menu_update_subscription->trigger();
+                if(Configs::dataManager->settingsRepo->current_group==gid) {
+                    showToast(text("Refreshing \"%1\"…", "正在更新订阅「%1」…").arg(gname));
+                    ui->menu_update_subscription->trigger();
+                }
             });
         }
         stack->addLayout(meta);
@@ -945,6 +1170,233 @@ void DesktopShell::rebuildSubscriptions() {
         auto icon=b->property("glyph").toString();
         if(!icon.isEmpty())b->setIcon(symbol(icon,QColor(dark?"#92bafa":"#2d60ce"),Qt::white));
     }
+}
+
+void DesktopShell::syncNameFilter(const QString &value) {
+    if (!searchBox || searchBox->text() == value) return;
+    const QSignalBlocker block(searchBox);
+    searchBox->setText(value);
+}
+
+void DesktopShell::showToast(const QString &message) {
+    if (!toast || message.trimmed().isEmpty()) return;
+    toast->setText(message);
+    toast->show();
+    QTimer::singleShot(4200, toast, [t = QPointer<QLabel>(toast), message] {
+        if (t && t->text() == message) t->hide();
+    });
+}
+
+void DesktopShell::openQuickImport() {
+    QDialog dialog(this);
+    dialog.setObjectName("quickImportDialog");
+    dialog.setWindowTitle(text("Quick Import", "快速导入"));
+    dialog.resize(620, 440);
+
+    auto *layout = new QVBoxLayout(&dialog);
+    layout->setContentsMargins(22, 20, 22, 18);
+    layout->setSpacing(12);
+    layout->addWidget(label(text("Quick Import", "快速导入"), "heading"));
+    auto *desc = label(text("Paste a subscription URL, node share links, Base64 text, Clash YAML, or sing-box JSON.",
+                            "支持粘贴订阅链接、单条或多条节点链接、Base64 文本、Clash YAML 或 sing-box JSON。"), "caption");
+    desc->setWordWrap(true);
+    layout->addWidget(desc);
+
+    auto *toolsRow = new QHBoxLayout;
+    auto *pasteBtn = button(text("Paste clipboard", "从剪贴板粘贴"), "qiPaste", "secondary");
+    auto *fileBtn = button(text("Choose local file...", "选择本地文件..."), "qiFile", "light", "folder");
+    auto *clearBtn = button(text("Clear", "清空"), "qiClear", "flat");
+    toolsRow->addWidget(pasteBtn);
+    toolsRow->addWidget(fileBtn);
+    toolsRow->addStretch();
+    toolsRow->addWidget(clearBtn);
+    layout->addLayout(toolsRow);
+
+    auto *editor = new QPlainTextEdit;
+    editor->setObjectName("qiEditor");
+    editor->setPlaceholderText(text("https://example.com/sub...\nvless://...\nvmess://...\nhysteria2://...",
+                                    "https://example.com/sub...\nvless://...\nvmess://...\nhysteria2://..."));
+    editor->setTabChangesFocus(true);
+    layout->addWidget(editor, 1);
+
+    auto *detect = label(text("Waiting for input…", "等待输入…"), "detail");
+    detect->setObjectName("qiDetect");
+    detect->setWordWrap(true);
+    layout->addWidget(detect);
+
+    auto *targetRow = new QHBoxLayout;
+    targetRow->setSpacing(10);
+    targetRow->addWidget(label(text("Import as", "导入方式"), "caption"));
+    auto *mode = new QComboBox;
+    mode->setObjectName("qiMode");
+    mode->addItem(text("New subscription group (auto-update)", "新建订阅分组（推荐，可自动更新）"), "new_sub");
+    mode->addItem(text("Add nodes to current group", "导入节点到当前分组"), "current_group");
+    targetRow->addWidget(mode, 1);
+    auto *groupName = new QLineEdit;
+    groupName->setObjectName("qiGroupName");
+    groupName->setPlaceholderText(text("Optional group name", "分组名称（可选，默认取域名）"));
+    targetRow->addWidget(groupName, 1);
+    layout->addLayout(targetRow);
+
+    const auto analyze = [&] {
+        const QString raw = editor->toPlainText().trimmed();
+        if (raw.isEmpty()) {
+            detect->setText(text("Waiting for input…", "等待输入…"));
+            groupName->setVisible(false);
+            return;
+        }
+        const bool oneLine = !raw.contains('\n');
+        const auto wrapped = Subscription::UnwrapSubscriptionLink(raw);
+        if (!wrapped.none()) {
+            if (!wrapped.refusal.isEmpty()) detect->setText(wrapped.refusal);
+            else {
+                detect->setText(text("Detected: Wrapped subscription URL (%1)", "已识别：订阅链接（%1）").arg(QUrl(wrapped.url).host()));
+                if (groupName->text().isEmpty() && !wrapped.name.isEmpty()) groupName->setText(wrapped.name);
+            }
+            mode->setCurrentIndex(0);
+            groupName->setVisible(true);
+            return;
+        }
+        if (oneLine && (raw.startsWith("http://", Qt::CaseInsensitive) || raw.startsWith("https://", Qt::CaseInsensitive))) {
+            detect->setText(text("Detected: Subscription URL (%1)", "已识别：订阅链接（%1）").arg(QUrl(raw).host()));
+            mode->setCurrentIndex(0);
+            groupName->setVisible(mode->currentData().toString() == "new_sub");
+            return;
+        }
+        if (!oneLine) {
+            QStringList lines;
+            for (const auto &line : raw.split('\n', Qt::SkipEmptyParts)) {
+                const QString trimmed = line.trimmed();
+                if (!trimmed.isEmpty()) lines << trimmed;
+            }
+            const bool allUrls = lines.size() > 1 && std::all_of(lines.cbegin(), lines.cend(), [](const QString &l) {
+                return l.startsWith("http://", Qt::CaseInsensitive) || l.startsWith("https://", Qt::CaseInsensitive);
+            });
+            if (allUrls) {
+                detect->setText(text("Detected: %1 subscription URLs", "已识别：%1 条订阅链接").arg(lines.size()));
+                mode->setCurrentIndex(0);
+                groupName->setVisible(false);
+                return;
+            }
+        }
+        if (raw.startsWith('{') || raw.startsWith('[')) {
+            detect->setText(text("Detected: JSON configuration", "已识别：JSON 配置（sing-box / Xray）"));
+            mode->setCurrentIndex(1);
+            groupName->setVisible(false);
+            return;
+        }
+        if (raw.contains("proxies:") && raw.contains("type:")) {
+            detect->setText(text("Detected: Clash YAML configuration", "已识别：Clash YAML 配置"));
+            mode->setCurrentIndex(1);
+            groupName->setVisible(false);
+            return;
+        }
+        static const QRegularExpression linkRe(R"([a-zA-Z][a-zA-Z0-9+.-]*://\S+)");
+        int count = 0;
+        auto it = linkRe.globalMatch(raw);
+        while (it.hasNext()) { it.next(); ++count; }
+        if (count > 0) {
+            detect->setText(text("Detected: %1 share link(s)", "已识别：%1 条节点分享链接").arg(count));
+        } else {
+            detect->setText(text("Detected: Raw text / Base64 subscription content", "已识别：文本 / Base64 订阅内容"));
+        }
+        mode->setCurrentIndex(1);
+        groupName->setVisible(false);
+    };
+
+    connect(editor, &QPlainTextEdit::textChanged, &dialog, analyze);
+    connect(mode, &QComboBox::currentIndexChanged, &dialog, [&] {
+        groupName->setVisible(mode->currentData().toString() == "new_sub");
+    });
+    connect(pasteBtn, &QPushButton::clicked, &dialog, [&] {
+        editor->setPlainText(QApplication::clipboard()->text().trimmed());
+    });
+    connect(clearBtn, &QPushButton::clicked, &dialog, [&] {
+        editor->clear();
+        groupName->clear();
+    });
+    connect(fileBtn, &QPushButton::clicked, &dialog, [&] {
+        dialog.reject();
+        ui->actionAdd_profile_from_File->trigger();
+    });
+
+    auto *buttons = new QHBoxLayout;
+    buttons->addWidget(label(text("Ctrl+Enter to import", "按 Ctrl+Enter 立即导入"), "caption"));
+    buttons->addStretch();
+    auto *cancel = button(text("Cancel", "取消"), "qiCancel", "light");
+    auto *submit = button(text("Import now", "立即导入"), "qiConfirm", "primary");
+    buttons->addWidget(cancel);
+    buttons->addWidget(submit);
+    layout->addLayout(buttons);
+
+    connect(cancel, &QPushButton::clicked, &dialog, &QDialog::reject);
+    connect(submit, &QPushButton::clicked, &dialog, &QDialog::accept);
+    auto *shortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Return), &dialog);
+    connect(shortcut, &QShortcut::activated, &dialog, &QDialog::accept);
+    auto *shortcutEnter = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Enter), &dialog);
+    connect(shortcutEnter, &QShortcut::activated, &dialog, &QDialog::accept);
+
+    // Pre-fill automatically if clipboard already holds something useful.
+    if (const QString clip = QApplication::clipboard()->text().trimmed(); !clip.isEmpty() && clip.size() < 256 * 1024) {
+        if (clip.contains("://") || clip.contains("proxies:") || clip.startsWith('{')) {
+            editor->setPlainText(clip);
+            editor->selectAll();
+        }
+    }
+    analyze();
+    editor->setFocus();
+
+    if (dialog.exec() != QDialog::Accepted) return;
+    const QString content = editor->toPlainText().trimmed();
+    if (content.isEmpty()) return;
+
+    const int gid = Configs::dataManager->settingsRepo->current_group;
+    const bool oneLine = !content.contains('\n');
+    const auto wrapped = Subscription::UnwrapSubscriptionLink(content);
+    if (!wrapped.none()) {
+        if (!wrapped.refusal.isEmpty()) {
+            QMessageBox::warning(this, text("Quick Import", "快速导入"), wrapped.refusal);
+            return;
+        }
+        const QString name = groupName->text().trimmed().isEmpty() ? wrapped.name : groupName->text().trimmed();
+        Subscription::updater()->SubscribeUrl(wrapped.url, name, true);
+        showToast(text("Adding subscription and fetching nodes…", "正在创建订阅分组并拉取节点…"));
+        return;
+    }
+    if (oneLine && (content.startsWith("http://", Qt::CaseInsensitive) || content.startsWith("https://", Qt::CaseInsensitive))) {
+        if (mode->currentData().toString() == "new_sub") {
+            const QString name = groupName->text().trimmed().isEmpty() ? QUrl(content).host() : groupName->text().trimmed();
+            Subscription::updater()->SubscribeUrl(content, name, true);
+            showToast(text("Adding subscription and fetching nodes…", "正在创建订阅分组并拉取节点…"));
+        } else {
+            Subscription::updater()->ImportUrl(gid, content);
+            showToast(text("Importing nodes from URL…", "正在从链接导入节点…"));
+        }
+        return;
+    }
+    if (!oneLine) {
+        QStringList lines;
+        for (const auto &line : content.split('\n', Qt::SkipEmptyParts)) {
+            const QString trimmed = line.trimmed();
+            if (!trimmed.isEmpty()) lines << trimmed;
+        }
+        const bool allUrls = lines.size() > 1 && std::all_of(lines.cbegin(), lines.cend(), [](const QString &l) {
+            return l.startsWith("http://", Qt::CaseInsensitive) || l.startsWith("https://", Qt::CaseInsensitive);
+        });
+        if (allUrls) {
+            const bool newSub = mode->currentData().toString() == "new_sub";
+            for (const QString &u : lines) {
+                if (newSub) Subscription::updater()->SubscribeUrl(u, {}, true);
+                else Subscription::updater()->ImportUrl(gid, u);
+            }
+            showToast(newSub
+                ? text("Adding %1 subscriptions and fetching nodes…", "正在创建 %1 个订阅分组并拉取节点…").arg(lines.size())
+                : text("Importing nodes from %1 URLs…", "正在从 %1 条链接导入节点…").arg(lines.size()));
+            return;
+        }
+    }
+    host->import_or_handle_deeplink(content, gid);
+    showToast(text("Importing profiles…", "正在解析并导入节点…"));
 }
 
 void DesktopShell::importMobile() {
@@ -1047,6 +1499,12 @@ void DesktopShell::applyColors() {
 }
 #mobilePreview {background:@bg;}
 #mobileDetails {color:@fg; background:@panel; font-size:14px; border:0; padding:5px;}
+#quickImportDialog {background:@bg;}
+#qiEditor {color:@fg; background:@panel; border:1px solid @edge; border-radius:10px; padding:10px; font-size:13px;}
+#qiEditor:focus {border-color:@accent;}
+#deskSearch {color:@fg; background:@panel; border:1px solid @edge; border-radius:8px; padding:0 10px; font-size:13px;}
+#deskSearch:focus {border-color:@accent;}
+#deskToast {background:@active; border:1px solid @edge; border-radius:10px; color:@accent; font-size:13px; font-weight:600;}
 #deskRail {background:@panel; border:none; border-right:1px solid @edge;}
 #railRule {background:@edge; border:none;}
 QFrame[tile="true"] {background:@panel;border:1px solid @edge;border-radius:17px;}
@@ -1161,6 +1619,7 @@ void DesktopShell::fitWindow() {
     }
     home->findChild<QWidget*>("deskScene")->setFixedHeight(tight?182:205);
     home->findChild<QWidget*>("deskModes")->setMinimumWidth(compact?208:250);
+    if (searchBox) searchBox->setVisible(!compact);
     table->verticalHeader()->setDefaultSectionSize(tight?39:48);
     fitQuickColumns();
 }
@@ -1184,4 +1643,54 @@ void DesktopShell::fitQuickColumns() {
 void DesktopShell::resizeEvent(QResizeEvent *e) {
     QWidget::resizeEvent(e);
     fitWindow();
+}
+
+bool DesktopShell::eventFilter(QObject *obj, QEvent *event) {
+    if (obj == inbound && event->type() == QEvent::MouseButtonPress) {
+        const auto *mouse = static_cast<QMouseEvent *>(event);
+        if (mouse->button() == Qt::RightButton) {
+            host->on_menu_basic_settings_triggered();
+            return true;
+        }
+        if (mouse->button() == Qt::LeftButton) {
+            const auto &settings = Configs::dataManager->settingsRepo;
+            if (settings->disable_mixed_inbound) {
+                host->on_menu_basic_settings_triggered();
+                return true;
+            }
+            QString hostAddr = settings->inbound_address.trimmed();
+            if (hostAddr.isEmpty() || hostAddr == QLatin1String("0.0.0.0") || hostAddr == QLatin1String("::")) {
+                hostAddr = QStringLiteral("127.0.0.1");
+            }
+            const QString addr = QStringLiteral("http://%1:%2").arg(
+                hostAddr.contains(':') ? QStringLiteral("[%1]").arg(hostAddr) : hostAddr,
+                QString::number(settings->inbound_socks_port));
+            QApplication::clipboard()->setText(addr);
+            showToast(text("Copied proxy address: %1", "已复制本地代理地址：%1").arg(addr));
+            return true;
+        }
+    }
+    if (obj == groups && event->type() == QEvent::Wheel && groups->count() > 1) {
+        const auto *wheel = static_cast<QWheelEvent *>(event);
+        const int delta = wheel->angleDelta().y() != 0 ? wheel->angleDelta().y() : wheel->angleDelta().x();
+        if (delta != 0) {
+            const int step = delta > 0 ? -1 : 1;
+            groups->setCurrentIndex(qBound(0, groups->currentIndex() + step, groups->count() - 1));
+            return true;
+        }
+    }
+    if (obj == searchBox && event->type() == QEvent::KeyPress) {
+        const int key = static_cast<QKeyEvent *>(event)->key();
+        if (key == Qt::Key_Escape) {
+            searchBox->clear();
+            table->setFocus();
+            return true;
+        }
+        if (key == Qt::Key_Return || key == Qt::Key_Enter) {
+            table->setFocus();
+            if (table->model()->rowCount() > 0) table->selectRow(0);
+            return true;
+        }
+    }
+    return QWidget::eventFilter(obj, event);
 }

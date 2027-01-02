@@ -6,12 +6,10 @@ import (
 
 	"OwnBoxCore/gen"
 	"OwnBoxCore/internal/autoselect"
-
-	"github.com/sagernet/sing-box/protocol/group"
 )
 
 // The live box owns them, so an absent box simply means "none".
-func autoSelectors() []group.AutoSelectorGroup {
+func autoSelectors() []autoselect.Group {
 	box := currentBox()
 	if box == nil {
 		return nil
@@ -26,7 +24,7 @@ func unixMilliOrZero(t time.Time) int64 {
 	return t.UnixMilli()
 }
 
-func autoSelectorStatusToProto(status group.AutoSelectorStatus) *gen.AutoSelectorStatus {
+func autoSelectorStatusToProto(status autoselect.Status) *gen.AutoSelectorStatus {
 	out := &gen.AutoSelectorStatus{
 		Tag:              To(status.Tag),
 		Phase:            To(status.Phase),

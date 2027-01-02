@@ -213,7 +213,10 @@ namespace Configs {
                 if (!nextTag.isEmpty() && opts.link) object["detour"] = nextTag;
                 if (tail) object["detour"] = opts.tailDetour;
                 if (opts.warpWrap && idx == 0) object["detour"] = tags::warpBypass;
-                if (nextTag.isEmpty() && !opts.handshakeTag.isEmpty()) object["handshake_detour"] = opts.handshakeTag;
+                // Official sing-box v1.15.0-beta.8 does not accept fork-only handshake_detour.
+                if (nextTag.isEmpty() && !opts.handshakeTag.isEmpty() && !ent->outbound->IsEndpoint()) {
+                    object["detour"] = opts.handshakeTag;
+                }
                 if (const auto *ts = ent->Tailscale(); ts != nullptr && object.contains("detour")) ts->DetourTraffic(object);
                 if (const auto *nb = ent->NetBird(); nb != nullptr && object.contains("detour")) nb->DetourTraffic(object);
                 // A detour gets the server hostname unresolved; endpoints look it up via DNS rules, which end at dns-remote over the proxy.

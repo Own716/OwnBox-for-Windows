@@ -330,20 +330,20 @@ void MainWindow::import_text(const QString &text, int gid) {
     }
     if ((content.startsWith("http://") || content.startsWith("https://")) && isOneLink(content)) {
         const QStringList items{
-            QObject::tr("Add profiles to this group"),
             QObject::tr("Create new subscription group"),
+            QObject::tr("Add profiles to this group"),
             QObject::tr("Import HTTP proxy profile"),
         };
         bool ok = false;
-        const auto choice = QInputDialog::getItem(nullptr, QObject::tr("URL detected"),
+        const auto choice = QInputDialog::getItem(GetMessageBoxParent(), QObject::tr("URL detected"),
                                                   QObject::tr("%1\nHow to update?").arg(content), items, 0, false, &ok);
         if (!ok) return;
         switch (items.indexOf(choice)) {
             case 0:
-                if (importTargetAccepted(gid)) Subscription::updater()->ImportUrl(gid, content);
+                Subscription::updater()->SubscribeUrl(content);
                 return;
             case 1:
-                Subscription::updater()->SubscribeUrl(content);
+                if (importTargetAccepted(gid)) Subscription::updater()->ImportUrl(gid, content);
                 return;
             default:
                 break;

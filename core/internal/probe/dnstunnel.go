@@ -217,9 +217,9 @@ func routeProbeTimeout(i Box, tag string, timeout time.Duration) (regular, start
 	var allowance time.Duration
 	walkChain(i, tag, func(tag string, outbound adapter.Outbound) {
 		switch outbound.Type() {
-		case C.TypeDNSTT:
+		case "dnstt":
 			allowance += DNSTunnelStartupTimeout
-		case C.TypeMasterDNS:
+		case "masterdns":
 			allowance += MasterDNSStartupTimeout
 		}
 		route := routes[tag]

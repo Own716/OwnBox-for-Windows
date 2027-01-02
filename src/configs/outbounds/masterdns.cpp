@@ -581,6 +581,7 @@ namespace Configs {
 
     BuildResult masterdns::Build()
     {
+        return {{}, QObject::tr("%1: MasterDNS protocol is not supported by official sing-box v1.15.0-beta.8.").arg(DisplayTypeAndName())};
         QJsonObject object;
         object["type"] = "masterdns";
         const auto base = outbound::Build();

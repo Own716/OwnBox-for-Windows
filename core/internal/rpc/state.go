@@ -25,6 +25,8 @@ var instanceCancel context.CancelFunc
 
 var closedConnections *closedHistory
 
+var trafficTracker *outboundTrafficTracker
+
 // Published before its sidecars start, so each one is visible as soon as it is up.
 var xrayStack *xray.Stack
 
@@ -55,14 +57,18 @@ func currentConnections() (*boxmain.Box, *closedHistory) {
 
 func setBoxInstance(box *boxmain.Box, cancel context.CancelFunc, routeRules []option.Rule) {
 	var history *closedHistory
+	var tracker *outboundTrafficTracker
 	if box != nil {
 		history = watchClosed(box)
+		tracker = watchTraffic(box)
 	}
 	stateMu.Lock()
 	defer stateMu.Unlock()
 	boxInstance, instanceCancel = box, cancel
 	closedConnections.close()
 	closedConnections = history
+	trafficTracker.close()
+	trafficTracker = tracker
 	connRules.reset(box, routeRules)
 }
 

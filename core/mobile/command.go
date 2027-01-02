@@ -96,28 +96,53 @@ type pendingTraffic struct {
 }
 
 // Bytes of one outbound or endpoint tag since the previous read of that direction; direction is "uplink" or
-// "downlink". TotalOutbound zeroes both of the tag's counters, so the direction not asked for is kept for its own read.
+// "downlink". Official sing-box trafficcontrol tracks per-connection bytes rather than TotalOutbound, so this
+// aggregates active + closed connections in the manager's ring.
+func (i *Instance) outboundTotals(tag string) (int64, int64) {
+	if i.traffic == nil {
+		return 0, 0
+	}
+	var up, down int64
+	for _, m := range i.traffic.Connections() {
+		if m.Outbound == tag {
+			up += m.Upload.Load()
+			down += m.Download.Load()
+		}
+	}
+	for _, m := range i.traffic.ClosedConnections() {
+		if m.Outbound == tag {
+			up += m.Upload.Load()
+			down += m.Download.Load()
+		}
+	}
+	return up, down
+}
+
 func (i *Instance) QueryOutboundStats(tag string, direction string) int64 {
 	if i.traffic == nil {
 		return 0
 	}
 	i.outboundTrafficAccess.Lock()
 	defer i.outboundTrafficAccess.Unlock()
-	uplink, downlink := i.traffic.TotalOutbound(tag)
-	pending := i.outboundTraffic[tag]
-	pending.uplink += uplink
-	pending.downlink += downlink
+	uplink, downlink := i.outboundTotals(tag)
+	prev := i.outboundTraffic[tag]
 	var value int64
 	switch direction {
 	case "uplink", "up", "upload":
-		value, pending.uplink = pending.uplink, 0
+		if delta := uplink - prev.uplink; delta > 0 {
+			value = delta
+			prev.uplink = uplink
+		}
 	case "downlink", "down", "download":
-		value, pending.downlink = pending.downlink, 0
+		if delta := downlink - prev.downlink; delta > 0 {
+			value = delta
+			prev.downlink = downlink
+		}
 	}
 	if i.outboundTraffic == nil {
 		i.outboundTraffic = make(map[string]pendingTraffic)
 	}
-	i.outboundTraffic[tag] = pending
+	i.outboundTraffic[tag] = prev
 	return value
 }
 
@@ -147,15 +172,23 @@ func (r *TrafficReader) Read() []byte {
 	}
 	i.outboundTrafficAccess.Lock()
 	defer i.outboundTrafficAccess.Unlock()
+	if i.outboundTraffic == nil {
+		i.outboundTraffic = make(map[string]pendingTraffic)
+	}
 	for index, tag := range r.tags {
-		uplink, downlink := i.traffic.TotalOutbound(tag)
-		if pending, loaded := i.outboundTraffic[tag]; loaded {
-			uplink += pending.uplink
-			downlink += pending.downlink
-			delete(i.outboundTraffic, tag)
+		uplink, downlink := i.outboundTotals(tag)
+		prev := i.outboundTraffic[tag]
+		du := uplink - prev.uplink
+		if du < 0 {
+			du = 0
 		}
-		binary.LittleEndian.PutUint64(result[index*16:], uint64(uplink))
-		binary.LittleEndian.PutUint64(result[index*16+8:], uint64(downlink))
+		dd := downlink - prev.downlink
+		if dd < 0 {
+			dd = 0
+		}
+		i.outboundTraffic[tag] = pendingTraffic{uplink: max(prev.uplink, uplink), downlink: max(prev.downlink, downlink)}
+		binary.LittleEndian.PutUint64(result[index*16:], uint64(du))
+		binary.LittleEndian.PutUint64(result[index*16+8:], uint64(dd))
 	}
 	return result
 }

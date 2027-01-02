@@ -919,15 +919,12 @@ namespace Configs {
                    QString::fromLatin1(otpCode.toUtf8().toBase64());
         }
         if (queryCredentials) {
-            object["query_credentials"] = true;
-            // The username only prefills the prompt. Beside a static challenge it would make the
-            // core ask for the secret alone and pack it with an empty password.
+            // Official sing-box v1.15.0-beta.8 does not accept fork-only query_credentials / auth_nocache.
             if (!user.isEmpty() && !user.contains(kOtpPlaceholder) && static_challenge.isEmpty()) object["username"] = user;
         } else {
             if (!user.isEmpty()) object["username"] = user;
             if (!pass.isEmpty()) object["password"] = pass;
         }
-        if (liveChallenge) object["auth_nocache"] = true;
         if (!packedChallenge) {
             if (!static_challenge.isEmpty()) object["static_challenge"] = static_challenge;
             if (static_challenge_echo) object["static_challenge_echo"] = true;
