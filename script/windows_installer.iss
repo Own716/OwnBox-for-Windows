@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "1.0.5"
+  #define AppVersion "1.0.6"
 #endif
 #ifndef AppVersionMajor
   #define AppVersionMajor "1"
@@ -8,7 +8,7 @@
   #define AppVersionMinor "0"
 #endif
 #ifndef AppVersionPatch
-  #define AppVersionPatch "5"
+  #define AppVersionPatch "6"
 #endif
 #ifndef AppVersionBuild
   #define AppVersionBuild "0"

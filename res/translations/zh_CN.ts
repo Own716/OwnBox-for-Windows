@@ -14354,8 +14354,8 @@ OwnBox 会在后台持续重试；重启 OwnBox 也会触发重试。</translati
         <translation>防止修改</translation>
     </message>
     <message>
-        <source>Use the route object as written; OwnBox adds only the rules that Xray profiles and endpoints need.</source>
-        <translation>按原样使用路由对象；OwnBox 仅添加 Xray 配置档和端点所需的规则。</translation>
+        <source>Use the route object as written; OwnBox adds only the rules that endpoints need.</source>
+        <translation>按原样使用路由对象；OwnBox 仅添加端点所需的规则。</translation>
     </message>
     <message>
         <source>Format JSON</source>

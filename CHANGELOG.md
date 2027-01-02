@@ -1,5 +1,16 @@
 # OwnBox for Windows 更新记录
 
+#### 1.0.6
+
+**2027 年 1 月 2 日 · 预览版**
+
+### 细节修复与仓库主页焕新
+
+- **WebSocket 旧节点迁移修复**：修复 `xrayvless` 迁移以及 Xray `vless` JSON 导入时，漏掉 `wsSettings.host` 独立 Host 字段的问题，确保过 CDN 的 WS 节点无损切换至纯 `sing-box`。
+- **分享链接导入加固**：将旧版 `ownbox://` / `nekoray://` 链接中的 Xray 出站统一交由 `xrayOutbound` 转换（或明确拦截不支持类型），避免生成无效的 `xrayvless` 节点。
+- **路由界面文案清理**：更新原始路由编辑页「防止修改」选项的悬停提示，移除残留的 `Xray profiles` 字样。
+- **GitHub 仓库主页升级**：重写 `README.md` 并更新仓库简介与标签，突出 **100% 纯正官方 `sing-box` 最新内核（`v1.15.0-beta.8` · 零 Xray 依赖）** 定位与全架构安装版/便携版下载入口。
+
 #### 1.0.5
 
 **2027 年 1 月 2 日 · 预览版**

@@ -1252,6 +1252,7 @@ namespace Subscription {
                     if (net == "ws") {
                         const auto ws = stream.value("wsSettings").toObject();
                         QJsonObject tr{{"type", "ws"}};
+                        if (const auto host = ws.value("host").toString(); !host.isEmpty()) tr["host"] = host;
                         if (const auto p = ws.value("path").toString(); !p.isEmpty()) tr["path"] = p;
                         if (const auto h = ws.value("headers").toObject(); !h.isEmpty()) tr["headers"] = h;
                         sb["transport"] = tr;
@@ -1591,29 +1592,23 @@ namespace Subscription {
                 return;
             }
             name = data["tag"].toString();
-            ProfilePtr ent;
             if (isXrayOutbound(data)) {
-                type = "xray" + data["protocol"].toString();
-                ent = Configs::ProfilesRepo::NewProfile(type);
-            } else {
-                type = data["type"].toString();
-                if (const auto refusal = Configs::RefusedForeignType(type); !refusal.isEmpty()) {
-                    damaged(refusal);
-                    return;
-                }
-                ent = Configs::ProfilesRepo::NewProfile(Configs::Protocols::Canonical(type));
+                xrayOutbound(data, 1, {});
+                return;
             }
+            type = data["type"].toString();
+            if (const auto refusal = Configs::RefusedForeignType(type); !refusal.isEmpty()) {
+                damaged(refusal);
+                return;
+            }
+            auto ent = Configs::ProfilesRepo::NewProfile(Configs::Protocols::Canonical(type));
             if (ent->outbound->invalid) {
                 damaged(type.isEmpty() ? QCoreApplication::translate("Validation", "Missing \"type\".")
                                        : QCoreApplication::translate("Validation", "Unsupported profile type \"%1\".").arg(type));
                 return;
             }
-            // xrayVless::ParseFromJson reads flat settings: a vnext outbound is flattened first, silently as on Android.
-            Validation::Issues flattenNotes;
-            const auto flattened = normalizeXrayVlessForParse(data, flattenNotes);
             Validation::Issues issues;
-            for (const auto &hop : Configs::XrayDialerProxyTags(data)) issues << parserWarning(missingHopMessage(hop), QStringLiteral("dialerProxy"));
-            const bool parsed = scoped([&] { return ent->outbound->ParseFromJson(flattened.isEmpty() ? data : flattened); }, issues);
+            const bool parsed = scoped([&] { return ent->outbound->ParseFromJson(data); }, issues);
             accept(ent, parsed, std::move(issues), source);
         }
 

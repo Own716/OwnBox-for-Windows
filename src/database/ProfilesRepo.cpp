@@ -76,6 +76,7 @@ namespace Configs {
             if (network == "ws") {
                 const auto ws = stream.value("wsSettings").toObject();
                 QJsonObject t{{"type", "ws"}};
+                if (const auto host = ws.value("host").toString(); !host.isEmpty()) t["host"] = host;
                 if (const auto p = ws.value("path").toString(); !p.isEmpty()) t["path"] = p;
                 if (const auto h = ws.value("headers").toObject(); !h.isEmpty()) t["headers"] = h;
                 out["transport"] = t;

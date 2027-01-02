@@ -130,7 +130,7 @@ RawRouteItem::RawRouteItem(QWidget* parent, const std::shared_ptr<Configs::Route
 
     preventCheck = new QCheckBox(tr("Prevent modifications"), this);
     preventCheck->setChecked(chain->preventModifications);
-    preventCheck->setToolTip(tr("Use the route object as written; OwnBox adds only the rules that Xray profiles and endpoints need."));
+    preventCheck->setToolTip(tr("Use the route object as written; OwnBox adds only the rules that endpoints need."));
     routeLayout->addWidget(preventCheck);
 
     jsonEdit = new RawRouteEdit(this);
