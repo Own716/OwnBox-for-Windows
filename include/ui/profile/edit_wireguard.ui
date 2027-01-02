@@ -72,7 +72,7 @@
       <item row="4" column="0">
        <widget class="QLabel" name="label">
         <property name="toolTip">
-         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;persistent_keepalive_interval in seconds, or an AmneziaWG range such as 22-30&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;persistent_keepalive_interval in seconds&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
         </property>
         <property name="whatsThis">
          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;br/&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
@@ -141,24 +141,7 @@
         </property>
        </widget>
       </item>
-      <item row="9" column="1">
-       <widget class="QCheckBox" name="enable_amnezia">
-        <property name="text">
-         <string>Enable Amnezia</string>
-        </property>
-       </widget>
-      </item>
-      <item row="10" column="0" colspan="2">
-       <widget class="QPushButton" name="amnezia_options">
-        <property name="toolTip">
-         <string>Edit the AmneziaWG obfuscation parameters.</string>
-        </property>
-        <property name="text">
-         <string>Amnezia Options</string>
-        </property>
-       </widget>
-      </item>
-      <item row="11" column="0" colspan="2">
+      <item row="9" column="0" colspan="2">
        <layout class="QHBoxLayout" name="warp_buttons">
         <item>
          <widget class="QPushButton" name="warp_autogen">
@@ -194,8 +177,6 @@
   <tabstop>mtu</tabstop>
   <tabstop>workers</tabstop>
   <tabstop>sys_ifc</tabstop>
-  <tabstop>enable_amnezia</tabstop>
-  <tabstop>amnezia_options</tabstop>
   <tabstop>warp_autogen</tabstop>
   <tabstop>warp_find</tabstop>
  </tabstops>

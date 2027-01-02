@@ -21,15 +21,12 @@ var errInstanceNotRunning = E.New("instance is not running")
 // One request shape for every probe kind: the speed-test fields are ignored by the URL and IP tests.
 // The tag and full-config lists stay unexported because gomobile binds no slice but []byte.
 type TestRequest struct {
-	CoreConfig              string
-	XrayConfig              string
-	NeedXray                bool
-	XrayOutboundDNSStrategy string
-	URL                     string
-	MaxConcurrency          int32
-	TimeoutMs               int32
-	UseDefaultOutbound      bool
-	TestCurrent             bool
+	CoreConfig         string
+	URL                string
+	MaxConcurrency     int32
+	TimeoutMs          int32
+	UseDefaultOutbound bool
+	TestCurrent        bool
 
 	TestDownload       bool
 	TestUpload         bool
@@ -49,7 +46,6 @@ type TestRequest struct {
 	TraceColo bool
 
 	tags            []string
-	xrayFullConfigs []string
 	vpnEndpointTags []string
 	serviceOnly     []string
 }
@@ -61,10 +57,6 @@ func (r *TestRequest) AddOutboundTag(tag string) {
 // URL tests only: an OpenVPN/OpenConnect endpoint tag whose tunnel state is reported when its test fails.
 func (r *TestRequest) AddVPNEndpointTag(tag string) {
 	r.vpnEndpointTags = append(r.vpnEndpointTags, tag)
-}
-
-func (r *TestRequest) AddXrayFullConfig(config string) {
-	r.xrayFullConfigs = append(r.xrayFullConfigs, config)
 }
 
 type URLTestHandler interface {
@@ -110,18 +102,11 @@ func prepareTestEnv(current *Instance, testCurrent bool, platform PlatformInterf
 		return testenv.Current(current.handle, request.tags, request.UseDefaultOutbound), nil
 	}
 
-	installProtector(platform)
-
 	envRequest := testenv.Request{
-		NeedXray:           request.NeedXray,
-		XrayConfig:         request.XrayConfig,
-		XrayFullConfigs:    request.xrayFullConfigs,
-		XrayDNSStrategy:    request.XrayOutboundDNSStrategy,
 		Tags:               request.tags,
 		UseDefaultOutbound: request.UseDefaultOutbound,
 	}
-	// No egress, as for the running instance: the protect controller covers the probe's Xray sockets.
-	return testenv.Prepare(envRequest, nil, func(publish func(context.Context), isolate func(*option.Options)) (*boxHandle, func(), error) {
+	return testenv.Prepare(envRequest, func(isolate func(*option.Options)) (*boxHandle, func(), error) {
 		var platformInterface adapter.PlatformInterface
 		if platform != nil {
 			platformInterface = newPlatformInterfaceWrapper(platform)
@@ -135,7 +120,6 @@ func prepareTestEnv(current *Instance, testCurrent bool, platform PlatformInterf
 			isolate(&options)
 		}
 		probe.LimitWireGuardWorkers(&options)
-		probe.CollectXrayProbeRoutes(&options, request.XrayConfig, request.xrayFullConfigs).Register(ctx)
 		ctx, cancel := context.WithCancel(ctx)
 		boxInstance, err := box.New(box.Options{
 			Context: ctx,
@@ -149,7 +133,6 @@ func prepareTestEnv(current *Instance, testCurrent bool, platform PlatformInterf
 		if logFactory := boxInstance.LogFactory(); logFactory != nil {
 			_ = logFactory
 		}
-		publish(ctx)
 		closeBox := func() { closeBoxWithTimeout(cancel, boxInstance, boxCloseTimeout, false) }
 		if err = boxInstance.Start(); err != nil {
 			closeBox()

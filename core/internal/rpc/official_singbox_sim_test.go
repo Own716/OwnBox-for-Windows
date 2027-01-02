@@ -353,6 +353,20 @@ func TestOfficialSingBoxEndToEndForwardingAndRPC(t *testing.T) {
 	defer cancel()
 	rpcClient := &framedRPCClient{conn: clientConn}
 
+	// CheckConfig RPC rejects NeedXray in pure official sing-box mode
+	var xrayCheckResp gen.ErrorResp
+	rpcClient.call(t, "CheckConfig", &gen.LoadConfigReq{CoreConfig: To(string(clientCfgBytes)), NeedXray: To(true)}, &xrayCheckResp)
+	if !strings.Contains(xrayCheckResp.GetError(), "Xray core is not supported") {
+		t.Fatalf("expected CheckConfig NeedXray rejection, got: %q", xrayCheckResp.GetError())
+	}
+
+	// Start RPC rejects NeedXray in pure official sing-box mode
+	var xrayStartResp gen.ErrorResp
+	rpcClient.call(t, "Start", &gen.LoadConfigReq{CoreConfig: To(string(clientCfgBytes)), NeedXray: To(true)}, &xrayStartResp)
+	if !strings.Contains(xrayStartResp.GetError(), "Xray core is not supported") {
+		t.Fatalf("expected Start NeedXray rejection, got: %q", xrayStartResp.GetError())
+	}
+
 	// CheckConfig RPC
 	var checkResp gen.ErrorResp
 	rpcClient.call(t, "CheckConfig", &gen.LoadConfigReq{CoreConfig: To(string(clientCfgBytes))}, &checkResp)

@@ -240,7 +240,6 @@ DialogBasicSettings::DialogBasicSettings(QWidget *parent)
 
     ui->inbound_socks_port_l->setText(ui->inbound_socks_port_l->text().replace("Socks", "Mixed (SOCKS+HTTP)"));
     ui->log_level->addItems(QString("trace debug info warn error fatal panic").split(" "));
-    ui->xray_loglevel->addItems(Configs::Xray::XrayLogLevels);
     ui->proxy_scheme->setCurrentText(snapshot_.proxy_scheme);
     basicSettingsRestoreCheckedParts(ui);
 
@@ -323,7 +322,6 @@ DialogBasicSettings::DialogBasicSettings(QWidget *parent)
 
     ui->max_log_line->setText(QString::number(snapshot_.max_log_line));
     ui->log_level->setCurrentText(snapshot_.log_level);
-    ui->xray_loglevel->setCurrentText(snapshot_.xray_log_level);
     ui->log_exclude_regex->setText(snapshot_.log_exclude_regex.join("|"));
     const auto loadSpin = [](QSpinBox *spin, int value) {
         const auto range = basicSettingsRange(spin->objectName(), {0, std::numeric_limits<int>::max()});
@@ -452,23 +450,6 @@ DialogBasicSettings::DialogBasicSettings(QWidget *parent)
     ui->dns_in_port->setText(Int2String(snapshot_.core_dns_in_port));
     ui->dns_in_lan->setChecked(snapshot_.core_dns_in_lan);
 
-    ui->vless_xray_pref->addItems(Configs::Xray::XrayVlessPreferenceString);
-    ui->vless_xray_pref->setCurrentIndex(snapshot_.xray_vless_preference);
-    auto populateGeoAssetCombo = [](QComboBox *combo, bool geoip, const QString &current, const QStringList &history) {
-        for (const auto &p: Configs::Xray::XrayGeoAssetProviders) {
-            combo->addItem(geoip ? p.geoip : p.geosite);
-            combo->setItemData(combo->count() - 1, p.name, Qt::ToolTipRole);
-        }
-        for (const auto &h: history) {
-            if (combo->findText(h) < 0) combo->addItem(h);
-        }
-        const auto &fallback = Configs::Xray::XrayGeoAssetProviders.first();
-        combo->lineEdit()->setPlaceholderText(geoip ? fallback.geoip : fallback.geosite);
-        combo->setCurrentText(current);
-    };
-    populateGeoAssetCombo(ui->xray_geoip_url, true, snapshot_.xray_geoip_url, snapshot_.xray_geoip_url_history);
-    populateGeoAssetCombo(ui->xray_geosite_url, false, snapshot_.xray_geosite_url, snapshot_.xray_geosite_url_history);
-
     ui->ntp_enable->setChecked(snapshot_.enable_ntp);
     ui->ntp_server->setEnabled(snapshot_.enable_ntp);
     ui->ntp_port->setEnabled(snapshot_.enable_ntp);
@@ -488,7 +469,6 @@ DialogBasicSettings::DialogBasicSettings(QWidget *parent)
     ui->disable_priv_req->setChecked(snapshot_.disable_privilege_req);
     ui->windows_no_admin->setChecked(snapshot_.disable_run_admin);
     ui->mozilla_cert->setChecked(snapshot_.use_mozilla_certs);
-    S_LOAD_BOOL(xray_use_system_ca)
     S_LOAD_BOOL(kill_switch)
 
     S_LOAD_BOOL(skip_cert)
@@ -603,9 +583,6 @@ void DialogBasicSettings::bindValidation() {
     // The core turns port 0 into 123.
     form->bind(ui->ntp_port, [](const QString &text) { return ToInt(text) == 0 ? QString() : Port(text, Empty::Allowed); }).label(tr("NTP port"));
 
-    form->bind(ui->xray_geoip_url, Rules::Url(http)).label(ui->label_xray_geoip_url->text());
-    form->bind(ui->xray_geosite_url, Rules::Url(http)).label(ui->label_xray_geosite_url->text());
-
     form->markAll();
 }
 
@@ -678,7 +655,6 @@ void DialogBasicSettings::accept() {
 
     proposed.max_log_line = ui->max_log_line->text().trimmed().toInt();
     proposed.log_level = ui->log_level->currentText().trimmed();
-    proposed.xray_log_level = ui->xray_loglevel->currentText().trimmed();
     const auto logExcludeRegex = ui->log_exclude_regex->text().trimmed();
     proposed.log_exclude_regex = logExcludeRegex.isEmpty() ? QStringList() : QStringList{logExcludeRegex};
     proposed.log_file_total_mb = ui->log_file_total_mb->value();
@@ -727,15 +703,6 @@ void DialogBasicSettings::accept() {
     proposed.core_dns_in_port = ui->dns_in_port->text().trimmed().toInt();
     proposed.core_dns_in_lan = ui->dns_in_lan->isChecked();
 
-    proposed.xray_vless_preference = static_cast<Configs::Xray::XrayVlessPreference>(ui->vless_xray_pref->currentIndex());
-    // An empty field means the provider shown as its placeholder; the download at profile start has no fallback of its own.
-    const auto geoAssetUrl = [](const QComboBox *combo) {
-        const auto url = combo->currentText().trimmed();
-        return url.isEmpty() ? combo->lineEdit()->placeholderText() : url;
-    };
-    proposed.xray_geoip_url = geoAssetUrl(ui->xray_geoip_url);
-    proposed.xray_geosite_url = geoAssetUrl(ui->xray_geosite_url);
-
     proposed.enable_ntp = ui->ntp_enable->isChecked();
     proposed.ntp_server_address = ui->ntp_server->text().trimmed();
     proposed.ntp_server_port = ui->ntp_port->text().trimmed().toInt();
@@ -747,7 +714,6 @@ void DialogBasicSettings::accept() {
     proposed.disable_privilege_req = ui->disable_priv_req->isChecked();
     proposed.disable_run_admin = ui->windows_no_admin->isChecked();
     proposed.use_mozilla_certs = ui->mozilla_cert->isChecked();
-    S_SAVE_BOOL(xray_use_system_ca)
     S_SAVE_BOOL(kill_switch)
 
     if (const auto error = Engine::SettingsService::ApplyEdit(snapshot_, proposed, {.interactive = true})) {
@@ -765,75 +731,6 @@ void DialogBasicSettings::done(int r) {
         if (qApp->font() != CACHE.openFont) qApp->setFont(CACHE.openFont);
     }
     QDialog::done(r);
-}
-
-void DialogBasicSettings::downloadXrayGeoAsset(const QString &url, const QString &fileName) {
-    const QString effectiveUrl = url.trimmed();
-    if (effectiveUrl.isEmpty()) {
-        QMessageBox::warning(this, tr("Download geo asset"),
-            tr("Please enter a URL for %1 first.").arg(fileName));
-        return;
-    }
-
-    Engine::AssetUpdates::GeoRequest request;
-    if (fileName == QLatin1String("geoip.dat")) {
-        request.files = {Engine::AssetUpdates::GeoFile::GeoIp};
-        request.geoipUrl = effectiveUrl;
-    } else {
-        request.files = {Engine::AssetUpdates::GeoFile::GeoSite};
-        request.geositeUrl = effectiveUrl;
-    }
-    // Don't capture the dialog, it may close first.
-    const bool started = Engine::AssetUpdates::UpdateGeoAssets(request, [fileName](const QList<Engine::AssetUpdates::GeoFileResult> &results) {
-        const QString err = results.isEmpty() ? QString() : results.first().error;
-        if (!results.isEmpty() && err.isEmpty()) {
-            QMessageBox::information(GetMainWindow(), QObject::tr("Download geo asset"),
-                QObject::tr("%1 was downloaded successfully.").arg(fileName));
-        } else {
-            MessageBoxWarning(QObject::tr("Download geo asset"),
-                QObject::tr("Failed to download %1:\n%2").arg(fileName, err));
-        }
-    });
-    // Refused only while this same file is downloading; the other file may download alongside.
-    if (!started) {
-        QMessageBox::warning(this, tr("Download geo asset"), tr("A geo asset download is already running."));
-        return;
-    }
-    MW_show_log(tr("Downloading Xray geo asset: %1").arg(fileName));
-}
-
-void DialogBasicSettings::rememberGeoAssetUrl(QComboBox *combo, const QString &url, QStringList &history) {
-    if (url.isEmpty()) return;
-    for (const auto &p: Configs::Xray::XrayGeoAssetProviders) {
-        if (url == p.geoip || url == p.geosite) return;
-    }
-
-    history.removeAll(url);
-    history.prepend(url);
-    while (history.size() > 5) history.removeLast();
-
-    // Providers occupy the head of the combo, so everything after them is history that may have aged out.
-    for (int i = combo->count() - 1; i >= static_cast<int>(Configs::Xray::XrayGeoAssetProviders.size()); --i) {
-        if (!history.contains(combo->itemText(i))) combo->removeItem(i);
-    }
-    if (combo->findText(url) < 0) combo->addItem(url);
-    combo->setCurrentText(url);
-
-    Configs::dataManager->settingsRepo->Save();
-}
-
-void DialogBasicSettings::on_xray_geoip_download_clicked() {
-    QString url = ui->xray_geoip_url->currentText().trimmed();
-    if (url.isEmpty()) url = ui->xray_geoip_url->lineEdit()->placeholderText();
-    rememberGeoAssetUrl(ui->xray_geoip_url, url, Configs::dataManager->settingsRepo->xray_geoip_url_history);
-    downloadXrayGeoAsset(url, "geoip.dat");
-}
-
-void DialogBasicSettings::on_xray_geosite_download_clicked() {
-    QString url = ui->xray_geosite_url->currentText().trimmed();
-    if (url.isEmpty()) url = ui->xray_geosite_url->lineEdit()->placeholderText();
-    rememberGeoAssetUrl(ui->xray_geosite_url, url, Configs::dataManager->settingsRepo->xray_geosite_url_history);
-    downloadXrayGeoAsset(url, "geosite.dat");
 }
 
 void DialogBasicSettings::on_backup_create_clicked() {

@@ -29,14 +29,12 @@ namespace Scanner {
         }
 
         QString scanProfilesNotWarp() {
-            return QObject::tr("A WARP scan needs a WARP profile: WireGuard, AmneziaWG or MASQUE");
+            return QObject::tr("A WARP scan needs a WireGuard WARP profile");
         }
     } // namespace
 
-    QString DnsTunnelProtocol(const Configs::Profile &profile) {
-        if (profile.outbound == nullptr || !Configs::IsDnsTunnelProfile(profile)) return {};
-        if (Configs::Protocols::Is(profile.type, Configs::Protocols::DnsTunnel)) return profile.type;
-        return QStringLiteral("xdns");
+    QString DnsTunnelProtocol(const Configs::Profile &) {
+        return {};
     }
 
     bool IsDnsTunnelBase(const Configs::Profile &profile) {
@@ -49,7 +47,6 @@ namespace Scanner {
 
     bool IsWarpScanProfile(const Configs::Profile &profile) {
         if (profile.outbound == nullptr) return false;
-        if (profile.Masque() != nullptr) return true;
         const auto *wireguard = profile.Wireguard();
         if (wireguard == nullptr || wireguard->peer == nullptr) return false;
         if (IsWarpPeerKey(wireguard->peer->public_key)) return true;
@@ -67,16 +64,11 @@ namespace Scanner {
         outbound.jmax = WarpPresets::kJunkMax;
     }
 
-    bool ApplyWarpEndpoint(Configs::Profile &profile, const Configs::IpListEntry &entry, bool junk, bool http2) {
+    bool ApplyWarpEndpoint(Configs::Profile &profile, const Configs::IpListEntry &entry, bool, bool) {
         if (!IsWarpScanProfile(profile)) return false;
         const auto canonical = NormalizeCidr(entry.cidr.trimmed());
         if (canonical.isEmpty() || !IsHostCidr(canonical)) return false;
         Configs::ReplaceServer(profile, canonical.section(QLatin1Char('/'), 0, 0), entry.port <= 65535 ? entry.port : 0);
-        if (auto *wireguard = profile.Wireguard(); wireguard != nullptr && junk && !wireguard->enable_amnezia) ApplyWarpJunk(*wireguard);
-        if (auto *masque = profile.Masque(); masque != nullptr && http2 && masque->http_version != 2) {
-            masque->http_version = 0;
-            masque->disable_version_fallback = false;
-        }
         if (!Configs::ResolveEndpointSource(profile.endpoint).address.isEmpty())
             profile.endpoint.mode = Configs::EndpointSource::Mode::Own;
         return true;

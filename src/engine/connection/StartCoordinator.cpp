@@ -244,21 +244,7 @@ namespace Engine {
             libcore::LoadConfigReq req;
             req.core_config = QJsonObject2QString(result->coreConfig, true).toStdString();
             req.tun_ipv4_cidr = result->tunIPv4CIDR.toStdString();
-            req.xray_config = QJsonObject2QString(result->xrayConfig, true).toStdString();
-            req.need_xray = !result->xrayConfig.isEmpty();
-            for (const auto &full : result->xrayFullConfigs) req.xray_full_configs.push_back(full.toStdString());
-            if (req.need_xray || !req.xray_full_configs.empty()) {
-                req.xray_outbound_dns_strategy = result->xrayDnsStrategy.toStdString();
-                if (auto selector = result->autoSelectors.isEmpty() || result->autoSelectors.first().profile == nullptr
-                                        ? nullptr : result->autoSelectors.first().profile->AutoSelector();
-                    selector != nullptr) {
-                    // The idle window must outlast the probe interval or the sidecar restarts every round.
-                    req.xray_lazy_start = true;
-                    req.xray_idle_seconds = std::max(120, selector->intervalSec * 2);
-                    // 0 = resident.
-                    req.xray_full_idle_seconds = 0;
-                }
-            }
+            req.need_xray = false;
             if (!result->extraCoreData->path.isEmpty())
             {
                 if (!Sys::KillSwitch::instance()->permitExtraCore(result->extraCoreData->path)) {
@@ -293,16 +279,6 @@ namespace Engine {
                 return false;
             }
             if (!error.isEmpty()) {
-                std::function<void()> onGeoInstalled;
-                if (m_options.geoAutoDownload) {
-                    // The request's token: a stop held during this start has moved it on already.
-                    onGeoInstalled = [this, id = ent->id, intent] { retryAfterGeoFetch(id, intent); };
-                }
-                if (Engine::AssetUpdates::HandleXrayGeoError(policy(), error, ent->outbound->DisplayTypeAndName(), resolved.interactive,
-                                                             onGeoInstalled)) {
-                    finish(StartOutcome::GeoAssetsMissing, error);
-                    return false;
-                }
                 if (error.contains("Fwpm", Qt::CaseInsensitive)) {
                     finish(StartOutcome::StrictRouteUnavailable, error);
                     if (!resolved.interactive) return false;

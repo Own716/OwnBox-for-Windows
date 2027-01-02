@@ -19,18 +19,6 @@ import (
 	M "github.com/sagernet/sing/common/metadata"
 )
 
-func currentEgress() (iface string, mark uint32) {
-	return defaultInterfaceFinder(), autoRedirectMark.Load()
-}
-
-func defaultInterfaceFinder() string {
-	ifc := netmon.DefaultInterface()
-	if ifc == nil {
-		return ""
-	}
-	return ifc.Name
-}
-
 var autoRedirectMark atomic.Uint32
 
 // The running box's auto_redirect mark when that box skips auto_detect_interface and follows the OS routes, else 0.
@@ -132,23 +120,9 @@ func configAutoRedirectMark(coreConfig []byte) uint32 {
 	return 0
 }
 
-// Before the first request: the handlers read the monitor, and every Xray instance follows its default interface.
+// Before the first request: the handlers read the monitor.
 func startEgressMonitor() {
 	netmon.Start()
-	monitor := netmon.Monitor()
-	if monitor == nil {
-		return
-	}
-	monitor.RegisterCallback(func(ifc *control.Interface, _ int) {
-		name := ""
-		if ifc != nil {
-			name = ifc.Name
-		}
-		// The callback's interface is fresher than currentEgress would report here; the mark carries over unchanged.
-		for _, inst := range liveXrayInstances() {
-			inst.SetEgress(name, autoRedirectMark.Load())
-		}
-	})
 }
 
 func (s *server) GetDefaultInterface(ctx context.Context, in *gen.EmptyReq) (*gen.GetDefaultInterfaceResponse, error) {

@@ -1,7 +1,11 @@
 #include "include/database/ProfilesRepo.h"
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QSemaphore>
 #include <map>
 
+#include "include/configs/common/TLS.h"
 #include "include/database/EntityTable.h"
 #include "include/database/GroupsRepo.h"
 #include "include/configs/common/OutboundFactory.h"
@@ -46,12 +50,109 @@ namespace Configs {
         }
     } // namespace
 
+    namespace {
+        // Converts a stored legacy v1.0.4 xrayvless outbound JSON object into a pure official sing-box vless object.
+        QJsonObject convertLegacyXrayVlessToSingBox(const QJsonObject& xray) {
+            const auto settings = xray.value("settings").toObject();
+            const auto stream = xray.value("streamSettings").toObject();
+            QJsonObject out;
+            out["type"] = "vless";
+            if (const auto tag = xray.value("tag").toString(); !tag.isEmpty()) out["tag"] = tag;
+            if (const auto addr = settings.value("address").toString(); !addr.isEmpty()) out["server"] = addr;
+            if (const int port = settings.value("port").toInt(); port > 0) out["server_port"] = port;
+            if (const auto uuid = settings.value("id").toString(); !uuid.isEmpty()) out["uuid"] = uuid;
+            QString flow = settings.value("flow").toString().trimmed().toLower();
+            if (flow == "xtls-rprx-vision-udp443") flow = "xtls-rprx-vision";
+            if (flow == "none") flow.clear();
+            if (!flow.isEmpty()) out["flow"] = flow;
+            out["packet_encoding"] = "xudp";
+
+            const auto sockopt = stream.value("sockopt").toObject();
+            if (const auto iface = sockopt.value("interface").toString(); !iface.isEmpty()) out["bind_interface"] = iface;
+
+            QString network = stream.value("method").toString().trimmed().toLower();
+            if (network.isEmpty()) network = stream.value("network").toString().trimmed().toLower();
+            if (network == "tcp" || network == "raw") network.clear();
+            if (network == "ws") {
+                const auto ws = stream.value("wsSettings").toObject();
+                QJsonObject t{{"type", "ws"}};
+                if (const auto p = ws.value("path").toString(); !p.isEmpty()) t["path"] = p;
+                if (const auto h = ws.value("headers").toObject(); !h.isEmpty()) t["headers"] = h;
+                out["transport"] = t;
+            } else if (network == "grpc") {
+                const auto grpc = stream.value("grpcSettings").toObject();
+                QJsonObject t{{"type", "grpc"}};
+                if (const auto s = grpc.value("serviceName").toString(); !s.isEmpty()) t["service_name"] = s;
+                out["transport"] = t;
+            } else if (network == "httpupgrade") {
+                const auto hu = stream.value("httpupgradeSettings").toObject();
+                QJsonObject t{{"type", "httpupgrade"}};
+                if (const auto host = hu.value("host").toString(); !host.isEmpty()) t["host"] = host;
+                if (const auto p = hu.value("path").toString(); !p.isEmpty()) t["path"] = p;
+                if (const auto h = hu.value("headers").toObject(); !h.isEmpty()) t["headers"] = h;
+                out["transport"] = t;
+            }
+
+            const auto security = stream.value("security").toString().trimmed().toLower();
+            if (security == "tls") {
+                const auto ts = stream.value("tlsSettings").toObject();
+                QJsonObject tls{{"enabled", true}};
+                if (const auto sni = ts.value("serverName").toString(); !sni.isEmpty()) tls["server_name"] = sni;
+                if (ts.value("allowInsecure").toBool()) tls["insecure"] = true;
+                if (const auto alpn = ts.value("alpn").toArray(); !alpn.isEmpty()) tls["alpn"] = alpn;
+                if (const auto fp = ImportTlsFingerprint(ts.value("fingerprint").toString(), {}); !fp.isEmpty()) {
+                    tls["utls"] = QJsonObject{{"enabled", true}, {"fingerprint", fp}};
+                }
+                out["tls"] = tls;
+            } else if (security == "reality") {
+                const auto rs = stream.value("realitySettings").toObject();
+                QJsonObject tls{{"enabled", true}};
+                if (const auto sni = rs.value("serverName").toString(); !sni.isEmpty()) tls["server_name"] = sni;
+                auto fp = ImportTlsFingerprint(rs.value("fingerprint").toString(), {});
+                if (fp.isEmpty()) fp = QStringLiteral("chrome");
+                tls["utls"] = QJsonObject{{"enabled", true}, {"fingerprint", fp}};
+                QJsonObject reality{{"enabled", true}};
+                auto pbk = rs.value("password").toString();
+                if (pbk.isEmpty()) pbk = rs.value("publicKey").toString();
+                if (!pbk.isEmpty()) reality["public_key"] = ImportRealityPublicKey(pbk, {});
+                if (const auto sid = rs.value("shortId").toString(); !sid.isEmpty()) reality["short_id"] = sid;
+                tls["reality"] = reality;
+                out["tls"] = tls;
+            }
+            return out;
+        }
+    } // namespace
+
     ProfilesRepo::ProfilesRepo(Database& database) : db(database) {
         writer.setMaxThreadCount(1);
         writer.setExpiryTimeout(-1);
         profilesRepoTable().create(db);
         db.exec("CREATE INDEX IF NOT EXISTS idx_profiles_name ON profiles(name)");
         db.exec("CREATE INDEX IF NOT EXISTS idx_profiles_type ON profiles(type)");
+
+        // Losslessly migrate any existing v1.0.4 xrayvless profiles to pure official sing-box vless.
+        QList<std::pair<int, std::string>> migrations;
+        Database::attempt("ProfilesRepo::migrateXrayVless", [&] {
+            db.read("SELECT id, outbound_json FROM profiles WHERE type = 'xrayvless'", [&](SQLite::Statement& row) {
+                const int id = row.getColumn(0).getInt();
+                const std::string raw = row.getColumn(1).getText();
+                const auto doc = QJsonDocument::fromJson(QByteArray::fromStdString(raw));
+                if (!doc.isObject()) return;
+                const auto converted = convertLegacyXrayVlessToSingBox(doc.object());
+                migrations.append({id, QJsonDocument(converted).toJson(QJsonDocument::Compact).toStdString()});
+            });
+        });
+        if (!migrations.isEmpty()) {
+            const bool migrated = db.write("ProfilesRepo::migrateXrayVless", [&] {
+                for (const auto& [id, jsonText] : migrations) {
+                    db.execThrow("UPDATE profiles SET type = 'vless', outbound_json = ?, updated_at = strftime('%s', 'now') WHERE id = ?",
+                                 jsonText, id);
+                }
+            });
+            if (migrated) {
+                LOG_INFO(QStringLiteral("Migrated %1 legacy xrayvless profile(s) to pure sing-box vless.").arg(migrations.size()));
+            }
+        }
     }
 
     ProfilesRepo::~ProfilesRepo() {

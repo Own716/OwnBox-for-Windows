@@ -223,38 +223,17 @@ void DialogEditProfile::saveXrayStream() {
 }
 
 void DialogEditProfile::updateXrayRows() {
-    const bool hasStream = ent->outbound->HasXrayStream();
-    ui->xray_settings_box->setVisible(hasStream);
-
-    const auto security = ui->xray_security->currentText();
-    const bool tls = security == "tls";
-    const bool reality = security == "reality";
-    const bool securityBox = hasStream && (tls || reality);
-    ui->xray_security_box->setVisible(securityBox);
-    ui->xray_tls_only->setVisible(tls);
-    ui->xray_reality_box->setVisible(reality);
-
-    const auto network = ui->xray_network->currentText();
-    const bool xhttp = network == "xhttp";
-    const bool grpc = network == "grpc";
-    const bool xdrive = network == "xdrive";
-    const bool kcp = network == "kcp";
-    const bool networkBox = hasStream && network != "raw";
-    ui->xray_network_box->setVisible(networkBox);
-    ui->xray_common_box->setVisible(!xdrive && !kcp);
-    ui->xray_xdrive_box->setVisible(xdrive);
-    ui->xray_kcp_box->setVisible(kcp);
-    setRowVisible(xdnsResolversLabel, xdnsResolvers, kcp && Configs::XrayFinalmaskHasXdns(CACHE.XrayFinalmask));
-    ui->xray_network_scroll->setMinimumWidth(xdrive ? kXrayPanelNetworkMinWidth : 0);
-    setRowVisible(ui->xray_ed_label, ui->xray_ed_length, !xhttp && !grpc);
-    setRowVisible(ui->xray_headers_l, ui->xray_headers, !grpc);
-    setRowVisible(ui->xray_mode_l, ui->xray_mode, xhttp);
-    setRowVisible(ui->xray_xhttp_extra_l, ui->xray_xhttp_extra_edit, xhttp);
-    ui->xray_multi_mode->setVisible(grpc);
-    ui->xray_mux_custom->setVisible(ui->xray_mux->currentIndex() == Configs::kXrayMuxCustom);
-    updateXrayXDriveControls();
-
-    ui->xray_widget->setVisible(securityBox || networkBox);
+    // Pure official sing-box mode: keep all Xray UI panels hidden.
+    ui->xray_settings_box->hide();
+    ui->xray_security_box->hide();
+    ui->xray_tls_only->hide();
+    ui->xray_reality_box->hide();
+    ui->xray_network_box->hide();
+    ui->xray_common_box->hide();
+    ui->xray_xdrive_box->hide();
+    ui->xray_kcp_box->hide();
+    setRowVisible(xdnsResolversLabel, xdnsResolvers, false);
+    ui->xray_widget->hide();
 }
 
 void DialogEditProfile::on_xray_finalmask_edit_clicked() {

@@ -16,9 +16,7 @@ func (s *server) Test(ctx context.Context, in *gen.TestReq) (*gen.TestResp, erro
 	if in.GetTestCurrent() {
 		testCtx = probe.LiveInstance(testCtx)
 	}
-	env, err := prepareTestEnv(in.GetTestCurrent(), in.GetNeedXray(), in.GetXrayConfig(),
-		in.XrayFullConfigs, in.GetConfig(), in.OutboundTags, in.GetUseDefaultOutbound(),
-		in.GetXrayOutboundDnsStrategy())
+	env, err := prepareTestEnv(in.GetTestCurrent(), in.GetConfig(), in.OutboundTags, in.GetUseDefaultOutbound())
 	if err != nil {
 		if errors.Is(err, errInstanceNotRunning) {
 			return &gen.TestResp{Results: []*gen.URLTestResp{{
@@ -79,9 +77,7 @@ func (s *server) IPTest(ctx context.Context, in *gen.IPTestRequest) (*gen.IPTest
 	// Always builds its own box: there is no test-current variant of an IP test.
 	const current = false
 	testCtx := probe.TestContext()
-	env, err := prepareTestEnv(current, in.GetNeedXray(), in.GetXrayConfig(),
-		in.XrayFullConfigs, in.GetConfig(), in.OutboundTags, in.GetUseDefaultOutbound(),
-		in.GetXrayOutboundDnsStrategy())
+	env, err := prepareTestEnv(current, in.GetConfig(), in.OutboundTags, in.GetUseDefaultOutbound())
 	if err != nil {
 		return nil, err
 	}

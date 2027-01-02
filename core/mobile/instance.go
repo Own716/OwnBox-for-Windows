@@ -13,7 +13,6 @@ import (
 
 	"OwnBoxCore/internal/probe"
 	"OwnBoxCore/internal/rulesets"
-	"OwnBoxCore/internal/xray"
 
 	box "github.com/sagernet/sing-box"
 	"github.com/sagernet/sing-box/adapter"
@@ -41,19 +40,7 @@ var runningInstances atomic.Int32
 var activeInstance atomic.Pointer[Instance]
 
 type StartOptions struct {
-	CoreConfig              string
-	NeedXray                bool
-	XrayConfig              string
-	XrayOutboundDNSStrategy string
-	XrayLazyStart           bool
-	XrayIdleSeconds         int32
-	XrayFullIdleSeconds     int32
-	// Unexported so gomobile skips the slice; filled through AddXrayFullConfig.
-	xrayFullConfigs []string
-}
-
-func (o *StartOptions) AddXrayFullConfig(config string) {
-	o.xrayFullConfigs = append(o.xrayFullConfigs, config)
+	CoreConfig string
 }
 
 var _ probe.Box = (*boxHandle)(nil)
@@ -74,7 +61,6 @@ type Instance struct {
 	wrapper  *platformInterfaceWrapper
 	handle   *boxHandle
 	cancel   context.CancelFunc
-	xray     *xray.Stack
 
 	pauseManager   pause.Manager
 	outbounds      adapter.OutboundManager
@@ -113,8 +99,7 @@ type Instance struct {
 	outboundTraffic       map[string]pendingTraffic
 }
 
-// Mirrors rpc.Start + boxmain.Create: Xray first, then the box, whose ctx is published to the Xray
-// resolvers before Start.
+// Mirrors rpc.Start + boxmain.Create for pure official sing-box.
 func NewInstance(platform PlatformInterface, options *StartOptions) (*Instance, error) {
 	if platform == nil {
 		return nil, E.New("nil platform interface")
@@ -124,35 +109,14 @@ func NewInstance(platform PlatformInterface, options *StartOptions) (*Instance, 
 	}
 	if sDebug {
 		stdlog.Println("Start:", options.CoreConfig)
-		if options.NeedXray {
-			stdlog.Println("Start Xray:", options.XrayConfig)
-		}
-	}
-	installProtector(platform)
-
-	// No Egress: BindToDevice needs CAP_NET_RAW, which an app never has; the protect controller covers the plain dial path.
-	xrayStack := new(xray.Stack)
-	err := xrayStack.Start(xray.StackOptions{
-		NeedXray:    options.NeedXray,
-		Config:      options.XrayConfig,
-		Lazy:        options.XrayLazyStart,
-		Idle:        time.Duration(options.XrayIdleSeconds) * time.Second,
-		FullConfigs: options.xrayFullConfigs,
-		FullIdle:    time.Duration(options.XrayFullIdleSeconds) * time.Second,
-		DNSStrategy: options.XrayOutboundDNSStrategy,
-	})
-	if err != nil {
-		return nil, err
 	}
 
 	wrapper := newPlatformInterfaceWrapper(platform)
 	ctx := newBoxContext(platform, wrapper)
 	boxOptions, err := parseConfig(ctx, options.CoreConfig)
 	if err != nil {
-		xrayStack.Close()
 		return nil, err
 	}
-	probe.CollectXrayProbeRoutes(&boxOptions, options.XrayConfig, options.xrayFullConfigs).Register(ctx)
 	ctx, cancel := context.WithCancel(ctx)
 	urlTestHistory := urltest.NewHistoryStorage()
 	ctx = service.ContextWithPtr(ctx, urlTestHistory)
@@ -164,10 +128,8 @@ func NewInstance(platform PlatformInterface, options *StartOptions) (*Instance, 
 	if err != nil {
 		cancel()
 		urlTestHistory.Close()
-		xrayStack.Close()
 		return nil, E.Cause(err, "create service")
 	}
-	xrayStack.PublishBoxContext(ctx)
 	var routeRules []option.Rule
 	if boxOptions.Route != nil {
 		routeRules = boxOptions.Route.Rules
@@ -178,7 +140,6 @@ func NewInstance(platform PlatformInterface, options *StartOptions) (*Instance, 
 		wrapper:        wrapper,
 		handle:         &boxHandle{ctx: ctx, Box: boxInstance},
 		cancel:         cancel,
-		xray:           xrayStack,
 		pauseManager:   service.FromContext[pause.Manager](ctx),
 		outbounds:      service.FromContext[adapter.OutboundManager](ctx),
 		connections:    service.FromContext[adapter.ConnectionManager](ctx),
@@ -205,19 +166,13 @@ func (i *Instance) watchDefaultInterface(monitor tun.DefaultInterfaceMonitor) {
 	i.interfaceCallback = monitor.RegisterCallback(i.defaultInterfaceUpdated)
 }
 
-// sing-box resets its own connections on every update, but Xray's pooled transports only go stale when the default
-// interface moves to another one; a loss alone, or the same interface coming back, leaves Xray alone.
 func (i *Instance) defaultInterfaceUpdated(defaultInterface *control.Interface, _ int) {
 	if defaultInterface == nil {
 		return
 	}
 	i.interfaceAccess.Lock()
-	switched := i.interfaceName != "" && (i.interfaceName != defaultInterface.Name || i.interfaceIndex != defaultInterface.Index)
 	i.interfaceName, i.interfaceIndex = defaultInterface.Name, defaultInterface.Index
 	i.interfaceAccess.Unlock()
-	if switched {
-		go i.xray.Recycle(xrayRecycleCooldown)
-	}
 }
 
 func (i *Instance) Start() error {
@@ -286,8 +241,6 @@ func (i *Instance) Close() error {
 	}
 	err := closeBoxWithTimeout(i.cancel, i.handle.Box, boxCloseTimeout, true)
 	i.urlTestHistory.Close()
-	i.xray.Close()
-	releaseProtector(i.platform)
 	return err
 }
 
@@ -351,7 +304,6 @@ func (i *Instance) ResetNetwork() {
 		return
 	}
 	network.ResetNetwork(i.handle.ctx)
-	i.xray.Recycle(xrayRecycleCooldown)
 }
 
 // NetworkManager.ResetNetwork without the WireGuard rebind.

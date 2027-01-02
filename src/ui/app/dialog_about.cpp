@@ -39,17 +39,15 @@ DialogAbout::DialogAbout(QWidget *parent) : QDialog(parent) {
         return label;
     };
     auto *singBoxVersion = valueLabel(QStringLiteral("…"));
-    auto *xrayVersion = valueLabel(QStringLiteral("…"));
     auto *goVersion = valueLabel(QStringLiteral("…"));
 
     auto *versions = new QFormLayout;
     versions->addRow(tr("Version:"), valueLabel(QStringLiteral(NKR_VERSION)));
     versions->addRow(QStringLiteral("sing-box:"), singBoxVersion);
-    versions->addRow(QStringLiteral("Xray-core:"), xrayVersion);
     versions->addRow(QStringLiteral("Qt:"), valueLabel(QString::fromLatin1(qVersion())));
     versions->addRow(QStringLiteral("Go:"), goVersion);
 
-    auto *description = new QLabel(QStringLiteral("OwnBox for Windows   ·   UI Preview"), this);
+    auto *description = new QLabel(QStringLiteral("OwnBox for Windows   ·   Pure sing-box"), this);
     description->setWordWrap(true);
     description->setMinimumWidth(fontMetrics().averageCharWidth() * 50);
 
@@ -92,7 +90,6 @@ DialogAbout::DialogAbout(QWidget *parent) : QDialog(parent) {
         }
         const auto unknown = tr("Unknown");
         singBoxVersion->setText(found.value(QStringLiteral("sing-box"), unknown));
-        xrayVersion->setText(found.value(QStringLiteral("Xray-core"), unknown));
         goVersion->setText(found.value(QStringLiteral("Go"), unknown));
     };
     connect(core, &QProcess::finished, this, [=] { showCoreVersions(core->readAllStandardOutput()); });

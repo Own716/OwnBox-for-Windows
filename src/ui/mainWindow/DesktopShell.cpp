@@ -1280,7 +1280,7 @@ void DesktopShell::openQuickImport() {
             }
         }
         if (raw.startsWith('{') || raw.startsWith('[')) {
-            detect->setText(text("Detected: JSON configuration", "已识别：JSON 配置（sing-box / Xray）"));
+            detect->setText(text("Detected: sing-box JSON configuration", "已识别：sing-box JSON 配置"));
             mode->setCurrentIndex(1);
             groupName->setVisible(false);
             return;

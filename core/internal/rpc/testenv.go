@@ -1,7 +1,6 @@
 package rpc
 
 import (
-	"context"
 	"log"
 	"time"
 
@@ -14,10 +13,7 @@ import (
 )
 
 // `current` measures the running instance instead of building one, and owns nothing.
-func prepareTestEnv(current bool, needXray bool, xrayConfig string, xrayFullConfigs []string,
-	coreConfig string, tags []string, useDefaultOutbound bool,
-	xrayDNSStrategy string) (*testenv.Env[*boxmain.Box], error) {
-
+func prepareTestEnv(current bool, coreConfig string, tags []string, useDefaultOutbound bool) (*testenv.Env[*boxmain.Box], error) {
 	if current {
 		box := currentBox()
 		if box == nil {
@@ -27,26 +23,19 @@ func prepareTestEnv(current bool, needXray bool, xrayConfig string, xrayFullConf
 	}
 
 	request := testenv.Request{
-		NeedXray:           needXray,
-		XrayConfig:         xrayConfig,
-		XrayFullConfigs:    xrayFullConfigs,
-		XrayDNSStrategy:    xrayDNSStrategy,
 		Tags:               tags,
 		UseDefaultOutbound: useDefaultOutbound,
 		BoxRunning:         currentBox() != nil,
 	}
-	return testenv.Prepare(request, currentEgress, func(publish func(context.Context), isolate func(*option.Options)) (*boxmain.Box, func(), error) {
-		var probeRoutes probe.XrayProbeRoutes
-		box, cancel, err := boxmain.Create([]byte(coreConfig), publish, func(options *option.Options) {
+	return testenv.Prepare(request, func(isolate func(*option.Options)) (*boxmain.Box, func(), error) {
+		box, cancel, err := boxmain.Create([]byte(coreConfig), nil, func(options *option.Options) {
 			isolate(options)
 			applyAutoRedirectMark(options, autoRedirectMark.Load())
 			probe.LimitWireGuardWorkers(options)
-			probeRoutes = probe.CollectXrayProbeRoutes(options, xrayConfig, xrayFullConfigs)
 		})
 		if err != nil {
 			return nil, nil, err
 		}
-		probeRoutes.Register(box.Context())
 		return box, func() {
 			box.CloseWithTimeout(cancel, 2*time.Second, log.Println, false)
 		}, nil

@@ -20,7 +20,7 @@ namespace Engine::WarpService {
 
         std::optional<ServiceError> warpServiceCheckMode(const QString &mode) {
             if (IsMode(mode)) return std::nullopt;
-            return ServiceError{400, QStringLiteral("bad_request"), QStringLiteral("Unknown WARP mode \"%1\"; use wireguard, amnezia or masque").arg(mode)};
+            return ServiceError{400, QStringLiteral("bad_request"), QStringLiteral("Unknown WARP mode \"%1\"; only wireguard is supported in pure official sing-box mode").arg(mode)};
         }
 
         void warpServiceStore(const QString &mode, const Configs_network::WarpIdentity &identity, const QStringList &packets) {
@@ -61,7 +61,7 @@ namespace Engine::WarpService {
     }
 
     bool IsMode(const QString &mode) {
-        return mode == QLatin1String("wireguard") || mode == QLatin1String("amnezia") || mode == QLatin1String("masque");
+        return mode == QLatin1String("wireguard");
     }
 
     std::optional<ServiceError> Apply(const Change &change, const std::function<std::optional<ServiceError>()> &beforeWrite,

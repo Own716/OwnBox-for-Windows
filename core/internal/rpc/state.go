@@ -7,10 +7,8 @@ import (
 
 	"OwnBoxCore/internal/boxmain"
 	"OwnBoxCore/internal/process"
-	"OwnBoxCore/internal/xray"
 
 	"github.com/sagernet/sing-box/option"
-	"github.com/xtls/xray-core/core"
 )
 
 // Serializes Start against Stop: the dispatcher gives every request its own goroutine.
@@ -26,9 +24,6 @@ var instanceCancel context.CancelFunc
 var closedConnections *closedHistory
 
 var trafficTracker *outboundTrafficTracker
-
-// Published before its sidecars start, so each one is visible as soon as it is up.
-var xrayStack *xray.Stack
 
 // Reached only from Start/Stop, i.e. always under lifecycleMu.
 var extraProcess *process.Process
@@ -70,26 +65,4 @@ func setBoxInstance(box *boxmain.Box, cancel context.CancelFunc, routeRules []op
 	trafficTracker.close()
 	trafficTracker = tracker
 	connRules.reset(box, routeRules)
-}
-
-func setXrayStack(stack *xray.Stack) {
-	stateMu.Lock()
-	defer stateMu.Unlock()
-	xrayStack = stack
-}
-
-// The slot is cleared before the close so no reader picks up a stack that is going away.
-func closeXray() {
-	stateMu.Lock()
-	stack := xrayStack
-	xrayStack = nil
-	stateMu.Unlock()
-	stack.Close()
-}
-
-func liveXrayInstances() []*core.Instance {
-	stateMu.RLock()
-	stack := xrayStack
-	stateMu.RUnlock()
-	return stack.Instances()
 }

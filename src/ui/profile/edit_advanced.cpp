@@ -44,9 +44,6 @@ EditAdvanced::EditAdvanced(QWidget *parent, const std::shared_ptr<Configs::Profi
     ui->reuse_addr->setChecked(dialFieldsObj->reuse_addr);
     ui->tcp_fast_open->setChecked(dialFieldsObj->tcp_fast_open);
     ui->udp_fragment->setChecked(dialFieldsObj->udp_fragment);
-    ui->quic_opener->setChecked(dialFieldsObj->quic_opener);
-    // Xray builds its own dialer, so the option never reaches it.
-    ui->quic_opener->setEnabled(!ent->outbound->IsXray());
     ui->tcp_multipath->setChecked(dialFieldsObj->tcp_multi_path);
     ui->connect_timeout->setText(dialFieldsObj->connect_timeout);
 
@@ -95,17 +92,11 @@ EditAdvanced::EditAdvanced(QWidget *parent, const std::shared_ptr<Configs::Profi
         connect(ui->tls_spoof, &QLineEdit::textChanged, this, syncSpoofFields);
         connect(ui->tls_spoof_state, &QComboBox::currentIndexChanged, this, syncSpoofFields);
         syncSpoofFields();
-        ui->tls_tricks->setCurrentIndex(tlsObj->getTlsTricksState());
         ui->fragment_fallback_delay->setText(tlsObj->fragment_fallback_delay);
         auto *editor = qobject_cast<DialogEditProfile *>(parent);
         fragmentMethod = editor != nullptr ? editor->singboxFragmentMethod() : tlsObj->EffectiveFragment();
         const bool limited = ent->outbound->LimitedTLS();
-        if (limited) {
-            ui->tls_tricks_l->hide();
-            ui->tls_tricks->hide();
-        }
-        // The core waits the fallback delay only for segment, which the custom implementation replaces.
-        if (limited || fragmentMethod != Configs::tlsFragmentSegment || Configs::dataManager->settingsRepo->fragment_implementation == "custom") {
+        if (limited || fragmentMethod != Configs::tlsFragmentSegment) {
             ui->fragment_fallback_delay_l->hide();
             ui->fragment_fallback_delay->hide();
         }
@@ -297,7 +288,7 @@ void EditAdvanced::accept() {
     dialFieldsObj->reuse_addr = ui->reuse_addr->isChecked();
     dialFieldsObj->tcp_fast_open = ui->tcp_fast_open->isChecked();
     dialFieldsObj->udp_fragment = ui->udp_fragment->isChecked();
-    dialFieldsObj->quic_opener = ui->quic_opener->isChecked();
+    dialFieldsObj->quic_opener = false;
     dialFieldsObj->tcp_multi_path = ui->tcp_multipath->isChecked();
     dialFieldsObj->connect_timeout = ui->connect_timeout->text().trimmed();
     dialFieldsObj->bind_interface = ui->bind_interface->currentText().trimmed();
@@ -325,7 +316,6 @@ void EditAdvanced::accept() {
         tlsObj->saveSpoofState(ui->tls_spoof_state->currentIndex());
         tlsObj->spoof = ui->tls_spoof->text().trimmed();
         tlsObj->spoof_method = ui->tls_spoof_method->currentText().trimmed();
-        tlsObj->saveTlsTricksState(ui->tls_tricks->currentIndex());
         tlsObj->fragment_fallback_delay = ui->fragment_fallback_delay->text().trimmed();
         tlsObj->ech->enabled = ui->enable_ech->isChecked();
         tlsObj->ech->SetQueryTarget(ui->ech_server_name->text());

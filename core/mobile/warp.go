@@ -98,7 +98,8 @@ func directWarpDial() warp.DialFunc {
 		return nil
 	}
 	running := instance.handle.ctx
-	dialer := &net.Dialer{Timeout: warpDialTimeout, KeepAlive: 30 * time.Second, Control: protectDial}
+	control, _ := (scanEgress{}).Control()
+	dialer := &net.Dialer{Timeout: warpDialTimeout, KeepAlive: 30 * time.Second, Control: control}
 	return func(ctx context.Context, network, address string) (net.Conn, error) {
 		host, port, err := net.SplitHostPort(address)
 		if err != nil {

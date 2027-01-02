@@ -36,9 +36,7 @@ func (s *server) ServiceTest(ctx context.Context, in *gen.ServiceTestRequest) (*
 	if current {
 		testCtx = probe.LiveInstance(testCtx)
 	}
-	env, err := prepareTestEnv(current, in.GetNeedXray(), in.GetXrayConfig(),
-		in.XrayFullConfigs, in.GetConfig(), in.OutboundTags, in.GetUseDefaultOutbound(),
-		in.GetXrayOutboundDnsStrategy())
+	env, err := prepareTestEnv(current, in.GetConfig(), in.OutboundTags, in.GetUseDefaultOutbound())
 	if err != nil {
 		return nil, err
 	}

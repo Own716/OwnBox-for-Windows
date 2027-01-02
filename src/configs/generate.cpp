@@ -218,12 +218,7 @@ namespace Configs {
         buildServicesSection(ctx);
         if (failed()) return ctx.result;
 
-        buildXrayConfig(ctx);
-        if (failed()) return ctx.result;
-
-        if (!ctx.result->xrayConfig.isEmpty() || !ctx.result->xrayFullConfigs.isEmpty())
-            ctx.result->xrayDnsStrategy = getXrayOutboundDomainStrategy();
-
+        ctx.result->isXrayNeeded = false;
         return ctx.result;
     }
 
@@ -311,39 +306,21 @@ namespace Configs {
             return Validity::Invalid;
         }
         const bool singFullConfig = custom != nullptr && custom->type == Custom::CustomFullConfig;
-        const bool xrayFullConfig = custom != nullptr && custom->type == Custom::CustomXrayFullConfig;
-        // Xray outbounds carry only a dummy sing-box Build(); validate the real one via the Xray core.
-        const bool viaXray = xrayFullConfig || (!singFullConfig && ent->outbound->IsXray());
+        const bool xrayCustom = custom != nullptr && (custom->type == Custom::CustomXrayFullConfig || custom->type == Custom::CustomXrayOutbound);
+        if (xrayCustom || (!singFullConfig && ent->outbound->IsXray()))
+        {
+            MW_show_log("Invalid ent " + ent->outbound->name + ": Xray profiles are not supported in pure official sing-box mode.");
+            return Validity::Invalid;
+        }
         const auto invalid = [&](const QString &reason) {
-            MW_show_log((viaXray ? "Invalid Xray ent " : "Invalid ent ") + ent->outbound->name + ": " + reason);
+            MW_show_log("Invalid ent " + ent->outbound->name + ": " + reason);
             return Validity::Invalid;
         };
 
         QJsonObject conf;
-        bool envDropped = false;
         if (singFullConfig)
         {
             conf = QString2QJsonObject(custom->config);
-        }
-        else if (xrayFullConfig)
-        {
-            conf = QString2QJsonObject(custom->config);
-            if (conf.isEmpty())
-            {
-                MW_show_log("Custom Xray full config is not valid JSON");
-                return Validity::Invalid;
-            }
-            // The core builds it in its own process, where an env section would stay in force.
-            envDropped = conf.keys().contains("env", Qt::CaseInsensitive);
-            isolateXrayConfig(conf);
-            // Checked as buildOutboundChain runs it: Xray now refuses the legacy shapes this rewrites.
-            UpgradeXrayConfig(conf);
-        }
-        else if (viaXray)
-        {
-            auto [out, err] = ent->outbound->BuildXray();
-            if (!err.isEmpty()) return invalid(err);
-            conf = {{"outbounds", QJsonArray{out}}};
         }
         else
         {
@@ -359,27 +336,11 @@ namespace Configs {
         // Without a core the call would only log a line for every profile.
         if (!API::defaultClient->IsConnected()) return Validity::Unanswered;
 
-        if (!viaXray) conf.insert("log", QJsonObject{{"level", dataManager->settingsRepo->log_level}});
+        conf.insert("log", QJsonObject{{"level", dataManager->settingsRepo->log_level}});
         bool ok = false;
-        const auto refusal = API::defaultClient->CheckConfig(&ok, QJsonObject2QString(conf, true), viaXray);
+        const auto refusal = API::defaultClient->CheckConfig(&ok, QJsonObject2QString(conf, true), false);
         if (!ok) return Validity::Unanswered;
         if (refusal.isEmpty()) return Validity::Valid;
-        // The env section may name the folder of a file that the core did not find.
-        if (envDropped)
-        {
-            MW_show_log(QObject::tr("%1 is left out because the core refuses it without its env section, which is used only when the profile itself is started: %2")
-                            .arg(ent->outbound->DisplayTypeAndName(), refusal));
-            return Validity::StartOnly;
-        }
-        if (viaXray && (refusal.contains("geoip.dat") || refusal.contains("geosite.dat")))
-        {
-            // Left to fail in its own test, where HandleXrayGeoError() names the missing file or category.
-            if (xrayFullConfig) return Validity::Valid;
-            // An outbound would take the other profiles of the shared Xray instance down with it.
-            MW_show_log(QObject::tr("%1 is left out because a geo file or category it names is missing: %2")
-                            .arg(ent->outbound->DisplayTypeAndName(), refusal));
-            return Validity::StartOnly;
-        }
         return invalid(refusal);
     }
 

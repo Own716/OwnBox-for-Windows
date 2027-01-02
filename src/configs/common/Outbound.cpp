@@ -75,23 +75,13 @@ namespace Configs {
 
     QString FragmentSettingsError()
     {
-        if (Configs::dataManager->settingsRepo->fragment_implementation != "custom") return {};
-        const auto size = outboundFragmentSize();
-        const auto sleep = outboundFragmentSleep();
-        if (const auto message = Checks::TlsFragmentSize(size); !message.isEmpty()) {
-            return QCoreApplication::translate("Validation", "The TLS fragment size \"%1\" in Preset Settings > TLS is invalid. %2").arg(size, message);
-        }
-        if (const auto message = Checks::TlsFragmentSleep(sleep); !message.isEmpty()) {
-            return QCoreApplication::translate("Validation", "The TLS fragment sleep \"%1\" in Preset Settings > TLS is invalid. %2").arg(sleep, message);
-        }
+        // Pure official sing-box uses only built-in tls.fragment; fork-only custom fragment size/sleep are disabled.
         return {};
     }
 
-    bool CustomFragmentApplies(outbound& out)
+    bool CustomFragmentApplies(outbound&)
     {
-        if (!out.HasTLS() || Configs::dataManager->settingsRepo->fragment_implementation != "custom") return false;
-        const auto tls = out.GetTLS();
-        return tls->enabled && tls->EffectiveFragment() == tlsFragmentSegment && outboundDialsTcp(out);
+        return false;
     }
 
     bool TlsDisorderApplies(outbound& out)

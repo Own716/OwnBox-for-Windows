@@ -1,7 +1,5 @@
 #include "include/ui/profile/edit_wireguard.h"
 
-#include "include/ui/profile/edit_wireguard_amnezia.h"
-
 #include <QPointer>
 
 #include <limits>
@@ -9,34 +7,16 @@
 #include "include/configs/sub/warp.h"
 #include "include/global/Utils.hpp"
 #include "include/scanner/ScanProfiles.h"
-#include "include/ui/profile/HandshakePicker.h"
 #include "include/ui/scanner/dialog_warp_finder.h"
 #include "include/ui/utils/ValidationForm.h"
 
 namespace {
     constexpr auto kEditWireguardWarpHostSuffix = ".cloudflareclient.com";
-
-    QString editWireguardAmneziaLabel(const QString &field) {
-        const auto *option = Configs::FindAmneziaOption(field);
-        return option != nullptr ? QCoreApplication::translate("EditWireguardAmnezia", option->label) : field;
-    }
 }
 
 EditWireguard::EditWireguard(QWidget *parent) : QWidget(parent), ui(new Ui::EditWireguard) {
     ui->setupUi(this);
-    handshake = new HandshakePicker(this);
-    handshake->addTo(ui->formLayout_3, ui->formLayout_3->rowCount() - 1);
-
-    connect(ui->amnezia_options, &QPushButton::clicked, this, [=, this] {
-        if (ent == nullptr) return;
-        auto *amnezia = new EditWireguardAmnezia(this, ent);
-        amnezia->setAttribute(Qt::WA_DeleteOnClose);
-        // The dialog writes into the profile, which the Enable Amnezia rule reads.
-        connect(amnezia, &QDialog::accepted, this, [this] {
-            if (form) form->revalidate(ui->enable_amnezia);
-        });
-        amnezia->show();
-    });
+    handshake = nullptr;
 
     connect(ui->public_key, &QLineEdit::textChanged, this, [this] { updateWarpFind(); });
     connect(ui->warp_find, &QPushButton::clicked, this, [this] { findWarpEndpoint(); });
@@ -107,8 +87,6 @@ void EditWireguard::onStart(std::shared_ptr<Configs::Profile> _ent) {
     ui->local_addr->setText(outbound->address.join(","));
     ui->workers->setText(Int2String(outbound->worker_count));
 
-    ui->enable_amnezia->setChecked(outbound->enable_amnezia);
-    handshake->load(ent);
     updateWarpFind();
 }
 
@@ -125,9 +103,8 @@ bool EditWireguard::onEnd() {
     outbound->address = SplitAndTrim(ui->local_addr->text(), ",", false);
     outbound->address = Configs::HostPrefixed(outbound->address);
     outbound->worker_count = ui->workers->text().trimmed().toInt();
-
-    outbound->enable_amnezia = ui->enable_amnezia->isChecked();
-    handshake->store();
+    outbound->enable_amnezia = false;
+    ent->handshake_via = -1;
 
     return true;
 }
@@ -146,16 +123,6 @@ void EditWireguard::bindValidation(Validation::Form &form) {
     form.bind(ui->local_addr, Rules::List(Split::Comma, Rules::Cidr(Family::Any, true), Empty::Required), this);
     form.bind(ui->mtu, Rules::Int(0, kIntMax), this);
     form.bind(ui->workers, Rules::Int(0, kIntMax), this);
-    handshake->bindValidation(form);
-    form.addRule({ui->enable_amnezia}, [this] {
-        if (!ui->enable_amnezia->isChecked() || ent == nullptr) return QString();
-        for (const auto &issue: ent->Wireguard()->AmneziaIssues()) {
-            if (issue.severity == Severity::Error) {
-                return tr("Open Amnezia Options and fix %1: %2").arg(editWireguardAmneziaLabel(issue.field), issue.message);
-            }
-        }
-        return QString();
-    }, this);
 }
 
 void EditWireguard::updateWarpFind() {
@@ -180,14 +147,9 @@ void EditWireguard::findWarpEndpoint() {
     finder->show();
 }
 
-void EditWireguard::applyWarpEndpoint(const Configs::IpListEntry &entry, bool junk, bool ownAddress) {
+void EditWireguard::applyWarpEndpoint(const Configs::IpListEntry &entry, bool, bool ownAddress) {
     if (ent == nullptr) return;
     if (set_edit_text_serverAddress) set_edit_text_serverAddress(entry.cidr);
     if (set_edit_text_serverPort && entry.port > 0) set_edit_text_serverPort(QString::number(entry.port));
-    if (junk && !ui->enable_amnezia->isChecked()) {
-        Scanner::ApplyWarpJunk(*ent->Wireguard());
-        ui->enable_amnezia->setChecked(true);
-        if (form) form->revalidate(ui->enable_amnezia);
-    }
     if (ownAddress && use_own_endpoint) use_own_endpoint();
 }

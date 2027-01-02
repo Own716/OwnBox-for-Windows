@@ -52,10 +52,6 @@ private:
 
     void refreshUrlSchemeStatus();
 
-    void downloadXrayGeoAsset(const QString &url, const QString &fileName);
-
-    void rememberGeoAssetUrl(QComboBox *combo, const QString &url, QStringList &history);
-
     // Inspect, choose the parts, apply and restart; fallbackDeviceName names the creator when the archive does not.
     void restoreBackupFile(const QString &filePath, const QString &fallbackDeviceName);
 
@@ -98,6 +94,4 @@ private slots:
     void on_webdav_settings_clicked();
     void on_webdav_upload_clicked();
     void on_webdav_restore_clicked();
-    void on_xray_geoip_download_clicked();
-    void on_xray_geosite_download_clicked();
 };

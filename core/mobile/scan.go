@@ -8,6 +8,7 @@ import (
 	"runtime/debug"
 	"slices"
 	"sync/atomic"
+	"syscall"
 	"time"
 
 	"OwnBoxCore/internal/probe"
@@ -194,8 +195,19 @@ func (scanEgress) Control() (control.Func, error) {
 	if monitor := instance.interfaceMonitor; monitor != nil && monitor.DefaultInterface() == nil {
 		return nil, scan.ErrNoEgress
 	}
-	// NewInstance installs the protector before Start; Close releases it only after the instance stops running.
-	return protectDial, nil
+	platform := instance.platform
+	if platform == nil || !platform.UsePlatformAutoDetectInterfaceControl() {
+		return nil, nil
+	}
+	return func(_, _ string, conn syscall.RawConn) error {
+		var protectErr error
+		if err := conn.Control(func(fd uintptr) {
+			protectErr = platform.AutoDetectInterfaceControl(int32(fd))
+		}); err != nil {
+			return err
+		}
+		return protectErr
+	}, nil
 }
 
 // The desktop's watchScanEgress over one box's monitor: latches any default-interface loss until stop.

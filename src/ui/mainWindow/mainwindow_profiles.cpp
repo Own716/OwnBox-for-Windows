@@ -354,10 +354,6 @@ void MainWindow::on_menu_export_config_triggered() {
         MessageBoxWarning("Build config error", result->error);
         return;
     }
-    // Taken from one build: the sing-box <-> Xray bridge ports and credentials are generated per build.
-    QStringList xrayConfigs = result->xrayFullConfigs;
-    if (!result->xrayConfig.isEmpty()) xrayConfigs.prepend(QJsonObject2QString(result->xrayConfig, false));
-
     QDialog dialog(this);
     dialog.setWindowTitle(tr("Export Config"));
     auto *layout = new QVBoxLayout(&dialog);
@@ -369,15 +365,12 @@ void MainWindow::on_menu_export_config_triggered() {
         tabs->addTab(view, name);
     };
     addConfigTab("sing-box", QJsonObject2QString(result->coreConfig, false));
-    for (int i = 0; i < xrayConfigs.size(); i++) {
-        addConfigTab(xrayConfigs.size() == 1 ? QString("Xray") : QString("Xray %1").arg(i + 1), xrayConfigs[i]);
-    }
     int confTab = -1;
     if (const auto *wireguard = ent->Wireguard()) {
         auto *view = new QPlainTextEdit(wireguard->ExportToConf(exportConfDns()), tabs);
         view->setReadOnly(true);
         view->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
-        confTab = tabs->addTab(view, wireguard->enable_amnezia ? "AmneziaWG" : "WireGuard");
+        confTab = tabs->addTab(view, "WireGuard");
     }
     layout->addWidget(tabs, 1);
 

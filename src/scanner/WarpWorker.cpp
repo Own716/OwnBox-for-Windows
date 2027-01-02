@@ -484,49 +484,13 @@ namespace Scanner {
         return picked;
     }
 
-    // Only for a profile without AmneziaWG of its own: an answer to OwnBox's junk switches the run to it.
-    QString WarpWorker::tryJunk(const QList<Target> &targets, QList<Candidate> &found) {
-        const auto *wireguard = base_->Wireguard();
-        if (!found.isEmpty() || wireguard == nullptr || wireguard->enable_amnezia || stopRuleMet()) return {};
-        const auto junk = warpWorkerJunkCopy(base_);
-        const auto json = warpWorkerProbeJson(junk);
-        if (json.isEmpty()) return {};
-        pushLog(ScanManager::tr("Trying AmneziaWG junk"));
-        const auto plain = std::exchange(probeJson_, json);
-        if (auto error = probeTargets(targets, true, &found); !error.isEmpty() || stop_) return error;
-        if (found.isEmpty()) {
-            probeJson_ = plain;
-            return {};
-        }
-        base_ = junk;
-        junkMode_ = true;
-        {
-            QMutexLocker locker(&mutex_);
-            live_.warpJunk = true;
-        }
-        pushLog(ScanManager::tr("Endpoints answer only with AmneziaWG junk; continuing with junk packets"));
+    // AmneziaWG junk packets are fork-only and not supported in pure official sing-box mode.
+    QString WarpWorker::tryJunk(const QList<Target> &, QList<Candidate> &) {
         return {};
     }
 
-    // An HTTP/3-only profile nothing answered: with the fallback on, HTTP/2 over TCP may get through where QUIC is blocked.
-    void WarpWorker::tryHttp2(const QList<Target> &targets, QList<Candidate> &found) {
-        const auto *masque = base_->Masque();
-        if (!found.isEmpty() || masque == nullptr || masque->http_version == 2 || !masque->disable_version_fallback || stopRuleMet())
-            return;
-        const auto copy = warpWorkerHttpCopy(base_, 0);
-        const auto json = warpWorkerProbeJson(copy);
-        if (json.isEmpty()) return;
-        pushLog(ScanManager::tr("Trying HTTP/2"));
-        const auto http3 = std::exchange(probeJson_, json);
-        const auto error = probeTargets(targets, true, &found);
-        if (stop_) return;
-        // A copy that cannot probe here (its ECH fetch needs a running instance) leaves the profile's own outcome.
-        if (!error.isEmpty() || found.isEmpty()) {
-            probeJson_ = http3;
-            found.clear();
-            return;
-        }
-        useHttp2(copy, json);
+    // Fork-only MASQUE HTTP/2 fallback is not supported in pure official sing-box mode.
+    void WarpWorker::tryHttp2(const QList<Target> &, QList<Candidate> &) {
     }
 
     // The copy turns the HTTP/2 fallback on rather than forcing HTTP/2, so HTTP/3 stays in use wherever it works.

@@ -40,31 +40,12 @@ void EditCustom::onStart(std::shared_ptr<Configs::Profile> _ent) {
             "    \"inbounds\": [],\n"
             "    \"outbounds\": []\n"
             "}");
-    } else if (preset_core == Configs::Custom::CustomXrayOutbound) {
-        preset_command = preset_config = "";
-        ui->config_simple->setPlaceholderText(
-            "{\n"
-            "    \"protocol\": \"vless\",\n"
-            "    \"settings\": { /* ... */ }\n"
-            "}");
-    } else if (preset_core == Configs::Custom::CustomXrayFullConfig) {
-        preset_command = preset_config = "";
-        ui->config_simple->setPlaceholderText(
-            "{\n"
-            "    \"inbounds\": [],\n"
-            "    \"outbounds\": [],\n"
-            "    \"routing\": {}\n"
-            "}");
     }
 
     ui->config_simple->setPlainText(outbound->config);
 
     if (preset_core == Configs::Custom::CustomOutbound) {
         ui->core_l->setText(tr("Outbound JSON, please read the documentation."));
-    } else if (preset_core == Configs::Custom::CustomXrayOutbound) {
-        ui->core_l->setText(tr("Xray outbound JSON, please read the Xray documentation."));
-    } else if (preset_core == Configs::Custom::CustomXrayFullConfig) {
-        ui->core_l->setText(tr("Xray full config (OwnBox adds a socks inbound and uses sing-box for tun/routing)."));
     } else {
         ui->core_l->setText(tr("Please fill the complete config."));
     }

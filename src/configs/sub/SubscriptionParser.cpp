@@ -1060,14 +1060,11 @@ namespace Subscription {
         }
 
         void Parser::json(const QJsonDocument &doc, std::string_view text) {
-            // Xray first: its configs share the "outbounds" wrapper with sing-box.
+            // Pure official sing-box mode: reject standalone Xray JSON instead of creating dead Xray custom profiles.
             const auto xrayType = getXraySubType(doc);
-            if (xrayType == XraySubType::outboundObject) {
-                xray(QJsonDocument(QJsonArray{doc.object()}), XraySubType::outboundJsonArray);
-                return;
-            }
             if (xrayType != XraySubType::invalid) {
-                xray(doc, xrayType);
+                xray(xrayType == XraySubType::outboundObject ? QJsonDocument(QJsonArray{doc.object()}) : doc,
+                     xrayType == XraySubType::outboundObject ? XraySubType::outboundJsonArray : xrayType);
                 return;
             }
 
@@ -1091,7 +1088,8 @@ namespace Subscription {
                 return;
             }
             if (looksLikeTrustTunnelSubscription(doc)) {
-                trustTunnelSubscription(doc.object());
+                report([&] { return QCoreApplication::translate("Validation", "TrustTunnel subscription"); }, false,
+                       {parserError(QCoreApplication::translate("Validation", "TrustTunnel is not supported in pure official sing-box mode."))});
                 return;
             }
             if (const auto servers = doc.object().value("servers"); servers.isArray() && text.find("version") != npos) {
@@ -1150,24 +1148,15 @@ namespace Subscription {
         }
 
         void Parser::xray(const QJsonDocument &doc, XraySubType type) {
-            // Each element is a self-contained config (balancers, dialerProxy chains) that must run verbatim.
+            // Each element is an Xray full config, which is not supported in pure official sing-box mode.
             if (type == XraySubType::configJsonArray) {
                 int index = 0;
                 for (const auto &c : doc.array()) {
                     ++index;
                     if (!c.isObject()) continue;
-                    auto cfg = c.toObject();
-                    if (!cfg.contains("outbounds")) continue;
-                    if (cfg["outbounds"].isArray()) cfg["outbounds"] = xrayProxySettingsToDialers(cfg["outbounds"].toArray());
-                    // OwnBox runs its own bridge inbound in place of the client listener, kept for its tag and settings;
-                    // the other inbounds only risk port-bind conflicts.
-                    Configs::KeepXrayClientListener(cfg);
-                    auto ent = Configs::ProfilesRepo::NewProfile("custom");
-                    ent->Custom()->type = Configs::Custom::CustomXrayFullConfig;
-                    ent->Custom()->config = QJsonObject2QString(cfg, false);
-                    const auto remarks = cfg["remarks"].toString();
-                    if (!remarks.isEmpty()) ent->Custom()->name = remarks;
-                    accept(ent, true, {}, [&] { return xrayConfigSource(remarks, index); });
+                    const auto remarks = c.toObject()["remarks"].toString();
+                    report([&] { return xrayConfigSource(remarks, index); }, false,
+                           {parserError(QCoreApplication::translate("Validation", "Xray configs are not supported; OwnBox uses pure official sing-box."))});
                 }
                 return;
             }
@@ -1233,12 +1222,8 @@ namespace Subscription {
                     xrayOutbound(chain.first().toObject(), index, std::move(notes));
                     continue;
                 }
-                // Only the outbounds go: with no routing Xray sends everything to the first one, the head of the chain.
-                auto ent = Configs::ProfilesRepo::NewProfile("custom");
-                ent->Custom()->type = Configs::Custom::CustomXrayFullConfig;
-                ent->Custom()->config = QJsonObject2QString(QJsonObject{{"outbounds", chain}}, false);
-                if (!tag.isEmpty()) ent->Custom()->name = tag;
-                accept(ent, true, std::move(notes), [&] { return xraySource(tag, index); });
+                report([&] { return xraySource(tag, index); }, false,
+                       {parserError(QCoreApplication::translate("Validation", "Xray chained configs are not supported; OwnBox uses pure official sing-box."))});
             }
         }
 
@@ -1248,47 +1233,84 @@ namespace Subscription {
             if (out["protocol"].toString() == "vless") {
                 Validation::Issues issues;
                 if (const auto normalized = normalizeXrayVlessForParse(out, issues); !normalized.isEmpty()) {
-                    auto ent = Configs::ProfilesRepo::NewProfile("xrayvless");
-                    if (scoped([&] { return ent->XrayVLESS()->ParseFromJson(normalized); }, issues)) {
-                        adoptXrayXDriveFront(*ent->XrayVLESS());
-                        const auto unmodelled = xrayUnmodelledKeys(out);
-                        Validation::Issues checked;
-                        if (!unmodelled.isEmpty()) ent->outbound->Validate(checked);
-                        // A verbatim copy keeps the original values, so it fits only when Xray accepts them and the typed parse fixed nothing.
-                        if (unmodelled.isEmpty() || Validation::HasError(checked) || !issues.isEmpty()
-                            || xrayTypedRepaired(out, *ent->XrayVLESS())) {
-                            for (const auto &key : unmodelled) issues << xrayUnmodelledIssue(key);
-                            accept(ent, true, notes + issues, source);
-                            return;
-                        }
-                        QStringList paths;
-                        for (const auto &key : unmodelled) paths << key.path;
-                        notes << parserWarning(QCoreApplication::translate("Validation", "Imported as a custom Xray outbound to keep %1, which a VLESS profile would drop.")
-                                                   .arg(paths.join(QStringLiteral(", "))));
+                    const auto settings = normalized.value("settings").toObject();
+                    const auto stream = normalized.value("streamSettings").toObject();
+                    QJsonObject sb{{"type", "vless"}};
+                    if (const auto tag = out.value("tag").toString(); !tag.isEmpty()) sb["tag"] = tag;
+                    if (const auto addr = settings.value("address").toString(); !addr.isEmpty()) sb["server"] = addr;
+                    if (const int port = settings.value("port").toInt(); port > 0) sb["server_port"] = port;
+                    if (const auto id = settings.value("id").toString(); !id.isEmpty()) sb["uuid"] = id;
+                    auto flow = settings.value("flow").toString().trimmed().toLower();
+                    if (flow == "xtls-rprx-vision-udp443") flow = "xtls-rprx-vision";
+                    if (flow != "none" && !flow.isEmpty()) sb["flow"] = flow;
+                    sb["packet_encoding"] = "xudp";
+                    if (const auto iface = stream.value("sockopt").toObject().value("interface").toString(); !iface.isEmpty()) {
+                        sb["bind_interface"] = iface;
                     }
+                    auto net = stream.value("method").toString().trimmed().toLower();
+                    if (net.isEmpty()) net = stream.value("network").toString().trimmed().toLower();
+                    if (net == "ws") {
+                        const auto ws = stream.value("wsSettings").toObject();
+                        QJsonObject tr{{"type", "ws"}};
+                        if (const auto p = ws.value("path").toString(); !p.isEmpty()) tr["path"] = p;
+                        if (const auto h = ws.value("headers").toObject(); !h.isEmpty()) tr["headers"] = h;
+                        sb["transport"] = tr;
+                    } else if (net == "grpc") {
+                        const auto grpc = stream.value("grpcSettings").toObject();
+                        QJsonObject tr{{"type", "grpc"}};
+                        if (const auto s = grpc.value("serviceName").toString(); !s.isEmpty()) tr["service_name"] = s;
+                        sb["transport"] = tr;
+                    } else if (net == "httpupgrade") {
+                        const auto hu = stream.value("httpupgradeSettings").toObject();
+                        QJsonObject tr{{"type", "httpupgrade"}};
+                        if (const auto host = hu.value("host").toString(); !host.isEmpty()) tr["host"] = host;
+                        if (const auto p = hu.value("path").toString(); !p.isEmpty()) tr["path"] = p;
+                        if (const auto h = hu.value("headers").toObject(); !h.isEmpty()) tr["headers"] = h;
+                        sb["transport"] = tr;
+                    } else if (!net.isEmpty() && net != "tcp" && net != "raw") {
+                        report(source, false, {parserError(QCoreApplication::translate("Validation", "Xray transport \"%1\" is not supported in pure official sing-box mode.").arg(net))});
+                        return;
+                    }
+                    const auto security = stream.value("security").toString().trimmed().toLower();
+                    if (security == "tls") {
+                        const auto ts = stream.value("tlsSettings").toObject();
+                        QJsonObject tls{{"enabled", true}};
+                        if (const auto sni = ts.value("serverName").toString(); !sni.isEmpty()) tls["server_name"] = sni;
+                        if (ts.value("allowInsecure").toBool()) tls["insecure"] = true;
+                        if (const auto alpn = ts.value("alpn").toArray(); !alpn.isEmpty()) tls["alpn"] = alpn;
+                        if (const auto fp = Configs::ImportTlsFingerprint(ts.value("fingerprint").toString(), {}); !fp.isEmpty()) {
+                            tls["utls"] = QJsonObject{{"enabled", true}, {"fingerprint", fp}};
+                        }
+                        sb["tls"] = tls;
+                    } else if (security == "reality") {
+                        const auto rs = stream.value("realitySettings").toObject();
+                        QJsonObject tls{{"enabled", true}};
+                        if (const auto sni = rs.value("serverName").toString(); !sni.isEmpty()) tls["server_name"] = sni;
+                        auto fp = Configs::ImportTlsFingerprint(rs.value("fingerprint").toString(), {});
+                        if (fp.isEmpty()) fp = QStringLiteral("chrome");
+                        tls["utls"] = QJsonObject{{"enabled", true}, {"fingerprint", fp}};
+                        QJsonObject reality{{"enabled", true}};
+                        auto pbk = rs.value("password").toString();
+                        if (pbk.isEmpty()) pbk = rs.value("publicKey").toString();
+                        if (!pbk.isEmpty()) reality["public_key"] = Configs::ImportRealityPublicKey(pbk, {});
+                        if (const auto sid = rs.value("shortId").toString(); !sid.isEmpty()) reality["short_id"] = sid;
+                        tls["reality"] = reality;
+                        sb["tls"] = tls;
+                    }
+                    auto ent = Configs::ProfilesRepo::NewProfile("vless");
+                    const bool parsed = scoped([&] { return ent->outbound->ParseFromJson(sb); }, issues);
+                    accept(ent, parsed, notes + issues, source);
+                    return;
                 }
             }
-            // Kept verbatim, so nothing was lost; the notes of a failed typed parse no longer apply.
-            auto ent = Configs::ProfilesRepo::NewProfile("custom");
-            ent->Custom()->type = Configs::Custom::CustomXrayOutbound;
-            ent->Custom()->config = QJsonObject2QString(out, false);
-            if (const auto tag = out["tag"].toString(); !tag.isEmpty()) ent->Custom()->name = tag;
-            accept(ent, true, std::move(notes), source);
+            report(source, false,
+                   {parserError(QCoreApplication::translate("Validation", "Xray outbound \"%1\" is not supported; OwnBox uses pure official sing-box.")
+                                    .arg(out["protocol"].toString()))});
         }
 
-        void Parser::trustTunnelSubscription(const QJsonObject &sub) {
-            auto ent = Configs::ProfilesRepo::NewProfile("trusttunnel");
-            Validation::Issues issues;
-            const bool parsed = scoped([&] {
-                if (!ent->outbound->ParseFromJson(trustTunnelSubscriptionOutbound(sub))) return false;
-                // The deep link's mapping: chrome_canary, okhttp and boringssl have no fingerprint of their own name.
-                if (const auto profile = sub["tls_profile"].toString().trimmed(); Configs::trustTunnelTlsProfiles.contains(profile.toLower())) {
-                    ent->TrustTunnel()->ApplyTlsProfile(profile);
-                }
-                return true;
-            }, issues);
-            if (parsed && ent->outbound->name.isEmpty()) ent->outbound->name = sub["hostname"].toString().trimmed();
-            accept(ent, parsed, std::move(issues), [&] { return QCoreApplication::translate("Validation", "TrustTunnel subscription"); });
+        void Parser::trustTunnelSubscription(const QJsonObject &) {
+            report([&] { return QCoreApplication::translate("Validation", "TrustTunnel subscription"); }, false,
+                   {parserError(QCoreApplication::translate("Validation", "TrustTunnel is not supported in pure official sing-box mode."))});
         }
 
         void Parser::sip008(const QJsonArray &servers) {
@@ -1386,7 +1408,8 @@ namespace Subscription {
                     infra = isClashInfraType(out.type);
                     unsupported = QString::fromStdString(out.type);
                 } else {
-                    ent = Configs::ProfilesRepo::NewProfile(clashUsesXrayVless(out) ? QLatin1String("xrayvless") : protocol->Id());
+                    // Pure official sing-box: always import Clash vless as native sing-box vless.
+                    ent = Configs::ProfilesRepo::NewProfile(protocol->Id());
                     parsed = ent->outbound->ParseFromClash(out);
                     if (const auto dialer = QString::fromStdString(out.dialer_proxy).trimmed(); !dialer.isEmpty()) {
                         Configs::ParseDiag::Warn(QStringLiteral("dialer-proxy"), missingHopMessage(dialer));
@@ -1520,18 +1543,9 @@ namespace Subscription {
                     return;
                 }
             }
-            ProfilePtr ent;
-            if (line.starts_with("vless://") && Configs::useXrayVless(str)) {
-                ent = Configs::ProfilesRepo::NewProfile("xrayvless");
-            } else if (line.starts_with("dnst://") && Configs::DnstLinkTransport(str) == QLatin1String("masterdns")) {
-                ent = Configs::ProfilesRepo::NewProfile("masterdns");
-            } else if (line.starts_with("masque://") && Configs::MasqueLinkIsGeneric(str)) {
-                ent = Configs::ProfilesRepo::NewProfile("masque-client");
-            } else {
-                ent = Configs::ProfilesRepo::NewProfile(protocol->Id());
-            }
-            // Go splits the user-info at the last '@' and refuses a port QUrl would wrap; the DNS tunnel links are parsed by hand.
-            const auto parseText = protocol->has(Configs::Protocols::DnsTunnel) ? str : Configs::StrictLinkAuthority(Configs::EscapeUserInfoAts(str));
+            // Pure official sing-box: always import vless:// and masque:// with native sing-box types.
+            ProfilePtr ent = Configs::ProfilesRepo::NewProfile(protocol->Id());
+            const auto parseText = Configs::StrictLinkAuthority(Configs::EscapeUserInfoAts(str));
             Validation::Issues issues;
             const bool parsed = scoped([&] { return ent->outbound->ParseFromLink(parseText); }, issues);
 

@@ -10,20 +10,24 @@ import (
 
 	"OwnBoxCore/gen"
 	"OwnBoxCore/internal/boxmain"
-	"OwnBoxCore/internal/probe"
 	"OwnBoxCore/internal/process"
 	"OwnBoxCore/internal/rulesets"
 	"OwnBoxCore/internal/sysdns"
-	"OwnBoxCore/internal/xray"
 
 	"github.com/google/shlex"
 	"github.com/sagernet/sing-box/option"
 	E "github.com/sagernet/sing/common/exceptions"
 )
 
+const errXrayUnsupported = "Xray core is not supported; OwnBox uses pure official sing-box"
+
 func (s *server) Start(ctx context.Context, in *gen.LoadConfigReq) (out *gen.ErrorResp, _ error) {
 	lifecycleMu.Lock()
 	defer lifecycleMu.Unlock()
+
+	if in.GetNeedXray() || len(in.GetXrayFullConfigs()) > 0 {
+		return &gen.ErrorResp{Error: To(errXrayUnsupported)}, nil
+	}
 
 	// Ahead of the cleanup below, which would take down the running box.
 	if currentBox() != nil {
@@ -46,12 +50,9 @@ func (s *server) Start(ctx context.Context, in *gen.LoadConfigReq) (out *gen.Err
 
 	if debugLog {
 		log.Println("Start:", *in.CoreConfig)
-		if in.XrayConfig != nil {
-			log.Println("Start Xray:", *in.XrayConfig)
-		}
 	}
 
-	if *in.NeedExtraProcess {
+	if in.GetNeedExtraProcess() {
 		args, e := shlex.Split(in.GetExtraProcessArgs())
 		if e != nil {
 			err = E.Cause(e, "Failed to parse args")
@@ -82,21 +83,6 @@ func (s *server) Start(ctx context.Context, in *gen.LoadConfigReq) (out *gen.Err
 
 	autoRedirectMark.Store(autoRedirectMarkFor([]byte(in.GetCoreConfig())))
 
-	stack := new(xray.Stack)
-	setXrayStack(stack)
-	if err = stack.Start(xray.StackOptions{
-		NeedXray:    *in.NeedXray,
-		Config:      in.GetXrayConfig(),
-		Lazy:        in.GetXrayLazyStart(),
-		Idle:        time.Duration(in.GetXrayIdleSeconds()) * time.Second,
-		FullConfigs: in.GetXrayFullConfigs(),
-		FullIdle:    time.Duration(in.GetXrayFullIdleSeconds()) * time.Second,
-		DNSStrategy: in.GetXrayOutboundDnsStrategy(),
-		Egress:      currentEgress,
-	}); err != nil {
-		return
-	}
-
 	// A macOS Tun whose system resolver cannot be pointed at it would start with every lookup scoped past it.
 	systemDNS := runtime.GOOS == "darwin" && in.GetTunIpv4Cidr() != ""
 	if systemDNS {
@@ -108,8 +94,7 @@ func (s *server) Start(ctx context.Context, in *gen.LoadConfigReq) (out *gen.Err
 
 	var routeRules []option.Rule
 	var routeRuleSets []option.RuleSet
-	var probeRoutes probe.XrayProbeRoutes
-	box, cancel, err := boxmain.Create([]byte(*in.CoreConfig), stack.PublishBoxContext, func(options *option.Options) {
+	box, cancel, err := boxmain.Create([]byte(*in.CoreConfig), nil, func(options *option.Options) {
 		if options.Route != nil {
 			routeRules = options.Route.Rules
 			routeRuleSets = options.Route.RuleSet
@@ -117,12 +102,10 @@ func (s *server) Start(ctx context.Context, in *gen.LoadConfigReq) (out *gen.Err
 		if systemDNS {
 			sysdns.AdjustInbound(options)
 		}
-		probeRoutes = probe.CollectXrayProbeRoutes(options, in.GetXrayConfig(), in.GetXrayFullConfigs())
 	})
 	if err != nil {
 		return
 	}
-	probeRoutes.Register(box.Context())
 	rulesets.Register(box.Context(), routeRuleSets)
 	setBoxInstance(box, cancel, routeRules)
 
@@ -169,7 +152,6 @@ func stopInstance() {
 		extraProcess = nil
 	}
 
-	closeXray()
 	// The Tun and its nftables rules went down with the box, so later test instances must not carry the exemption mark.
 	autoRedirectMark.Store(0)
 }
@@ -186,9 +168,7 @@ func (s *server) CheckConfig(ctx context.Context, in *gen.LoadConfigReq) (out *g
 		}
 	}()
 	if in.GetNeedXray() {
-		if err := xray.CheckXrayConfig(in.GetXrayConfig()); err != nil {
-			out.Error = To(err.Error())
-		}
+		out.Error = To(errXrayUnsupported)
 		return
 	}
 	err := boxmain.Check([]byte(*in.CoreConfig))

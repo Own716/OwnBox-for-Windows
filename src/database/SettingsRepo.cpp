@@ -111,6 +111,9 @@ namespace Configs {
         if (!stored.contains(QStringLiteral("dns_final_out_auto_known")) && dns_final_out == QLatin1String("remote")) dns_final_out = QStringLiteral("auto");
         // An exit this version lacks reads as the selected profile, and the row is rewritten.
         exit_through = ExitValue(ExitOf(exit_through));
+        // Pure official sing-box supports only WireGuard WARP and built-in TLS fragment.
+        if (warp_mode != QLatin1String("wireguard")) warp_mode = QStringLiteral("wireguard");
+        if (fragment_implementation != QLatin1String("built-in")) fragment_implementation = QStringLiteral("built-in");
         // Builds before 1.2.1 saved the translated interval label ("5 мин.", "۱۰ دقیقه"), which the core rejects.
         if (!Validation::Duration(ntp_interval).isEmpty()) {
             QString minutes;

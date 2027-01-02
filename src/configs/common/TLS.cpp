@@ -87,7 +87,7 @@ namespace Configs {
         {
             if (tlsSecureCipherSuites.contains(name)) return {};
             if (tlsInsecureCipherSuites.contains(name)) {
-                return QCoreApplication::translate("Validation", "sing-box refuses this suite because Go lists it as insecure (CBC-SHA256, RC4, 3DES and RSA key exchange); only VLESS profiles running on Xray can use it.");
+                return QCoreApplication::translate("Validation", "sing-box refuses this suite because Go lists it as insecure (CBC-SHA256, RC4, 3DES and RSA key exchange).");
             }
             return QCoreApplication::translate("Validation", "Unknown cipher suite. Use Go's names, for example TLS_AES_128_GCM_SHA256.");
         }
@@ -572,7 +572,7 @@ namespace Configs {
             public_key = ImportRealityPublicKey(key, "pbk");
             short_id = query.queryItemValue("sid", QUrl::FullyDecoded).trimmed();
             if (!query.queryItemValue("pqv", QUrl::FullyDecoded).trimmed().isEmpty()) {
-                ParseDiag::Error("pqv", QCoreApplication::translate("Validation", "sing-box cannot verify the REALITY ML-DSA-65 key, and ignoring it would weaken the server check. Only VLESS profiles running on Xray support it."));
+                ParseDiag::Error("pqv", QCoreApplication::translate("Validation", "sing-box does not support the REALITY ML-DSA-65 verification key (pqv)."));
             }
         }
         return true;

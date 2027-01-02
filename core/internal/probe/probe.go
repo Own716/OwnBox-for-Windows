@@ -152,7 +152,6 @@ func normalizeConcurrency(maxConcurrency int) int {
 // One result per tag, in the order given. Cancelling ctx aborts the tags that have no result yet.
 func runBatch[T any](ctx context.Context, i Box, outboundTags []string, maxConcurrency int, probe batchProbe[T]) []*T {
 	outbounds := service.FromContext[adapter.OutboundManager](i.Context())
-	xrayFailures := service.FromContext[XrayFailures](i.Context())
 	probeTag := func(tag string) (res *T) {
 		started := time.Now()
 		// Out of reach of the dispatcher's recover. Dials and reads run on goroutines of net/http, where a panic still ends the core.
@@ -165,9 +164,6 @@ func runBatch[T any](ctx context.Context, i Box, outboundTags []string, maxConcu
 		outbound, found := outbounds.Outbound(tag)
 		if !found {
 			return probe.fail(tag, fmt.Errorf("no outbound with tag %s found", tag), started)
-		}
-		if err := xrayFailures[tag]; err != nil {
-			return probe.fail(tag, err, started)
 		}
 		if err := awaitTunnels(ctx, i, tag); err != nil {
 			return probe.fail(tag, err, started)

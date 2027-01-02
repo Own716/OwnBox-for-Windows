@@ -35,10 +35,10 @@ type request struct {
 func envAllowed(key string) bool {
 	key = strings.ToUpper(key)
 	switch key {
-	case "OWNBOX_CORE_SOCKET", "OWNBOX_CORE_DEBUG", "OWNBOX_GUARD", "GOTRACEBACK", "XRAY_LOCATION_ASSET":
+	case "OWNBOX_CORE_SOCKET", "OWNBOX_CORE_DEBUG", "OWNBOX_GUARD", "GOTRACEBACK":
 		return true
 	}
-	return strings.HasPrefix(key, "XRAY_") || strings.HasPrefix(key, "ENABLE_DEPRECATED_")
+	return strings.HasPrefix(key, "ENABLE_DEPRECATED_")
 }
 
 func Requested() bool {

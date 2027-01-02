@@ -21,7 +21,6 @@ import (
 	"time"
 
 	C "github.com/sagernet/sing-box/constant"
-	"github.com/xtls/xray-core/core"
 )
 
 const (
@@ -86,7 +85,6 @@ type meta struct {
 	} `json:"capture"`
 	Versions struct {
 		SingBox string `json:"sing_box"`
-		Xray    string `json:"xray"`
 		Go      string `json:"go"`
 	} `json:"versions"`
 	Build struct {
@@ -298,7 +296,6 @@ func captureWindow(ctx context.Context, out *archive, window time.Duration,
 func newMeta(boxRunning func() bool) *meta {
 	info := &meta{Created: time.Now().Format(time.RFC3339)}
 	info.Versions.SingBox = C.Version
-	info.Versions.Xray = core.Version()
 	info.Versions.Go = runtime.Version()
 	if build, ok := runtimeDebug.ReadBuildInfo(); ok {
 		info.Build.Path = build.Main.Path

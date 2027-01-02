@@ -15,15 +15,11 @@ EditSocks::EditSocks(QWidget *parent)
 
     ui->setupUi(this);
     ui->version->addItem(QStringLiteral("4a"));
-    useGateway = new QCheckBox(tr("Use network gateway"), this);
-    useGateway->setToolTip(tr("Connect to the current network's gateway instead of the server address"));
-    connect(useGateway, &QCheckBox::toggled, this, [this] {
-        if (editor_state_changed) editor_state_changed();
-    });
+    // Pure official sing-box does not support fork-only use_gateway on socks outbound.
+    useGateway = nullptr;
 }
 
 EditSocks::~EditSocks() {
-    delete useGateway.data();
     delete ui;
 }
 
@@ -34,7 +30,6 @@ void EditSocks::onStart(std::shared_ptr<Configs::Profile> _ent) {
     ui->version->setCurrentIndex(outbound->version != 4 ? socksVersion5Index : outbound->socks4a ? socksVersion4aIndex : socksVersion4Index);
     ui->username->setText(outbound->username);
     ui->password->setText(outbound->password);
-    useGateway->setChecked(outbound->use_gateway);
 }
 
 bool EditSocks::onEnd() {
@@ -45,16 +40,16 @@ bool EditSocks::onEnd() {
     outbound->socks4a = version == socksVersion4aIndex;
     outbound->username = ui->username->text().trimmed();
     outbound->password = ui->password->text();
-    outbound->use_gateway = useGateway->isChecked();
+    outbound->use_gateway = false;
     return true;
 }
 
 QString EditSocks::lockedAddressText() {
-    return useGateway->isChecked() ? tr("Network gateway") : QString();
+    return {};
 }
 
 QWidget *EditSocks::commonRowWidget() {
-    return useGateway;
+    return nullptr;
 }
 
 void EditSocks::bindValidation(Validation::Form &form) {

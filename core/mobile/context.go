@@ -5,8 +5,6 @@ import (
 	"net/netip"
 	"os"
 
-	"OwnBoxCore/internal/xray"
-
 	box "github.com/sagernet/sing-box"
 	"github.com/sagernet/sing-box/adapter"
 	C "github.com/sagernet/sing-box/constant"
@@ -92,8 +90,8 @@ func CheckConfig(coreConfig string) (err error) {
 	return err
 }
 
-func CheckXrayConfig(xrayConfig string) error {
-	return xray.CheckXrayConfig(xrayConfig)
+func CheckXrayConfig(string) error {
+	return E.New("Xray core is not supported; OwnBox uses pure official sing-box")
 }
 
 type platformInterfaceStub struct{}

@@ -13,8 +13,6 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/xtls/xray-core/core"
-
 	"OwnBoxCore/internal/boxmain"
 	"OwnBoxCore/internal/capcheck"
 	"OwnBoxCore/internal/elevation"
@@ -25,8 +23,6 @@ import (
 	"OwnBoxCore/internal/sysdns"
 
 	C "github.com/sagernet/sing-box/constant"
-
-	_ "OwnBoxCore/internal/distro/all"
 )
 
 const (
@@ -168,7 +164,6 @@ func RunCore(attached *elevation.Attached) {
 
 func printVersions() {
 	fmt.Println("sing-box:", C.Version)
-	fmt.Println("Xray-core:", core.Version())
 	fmt.Println("Go:", runtime.Version())
 }
 

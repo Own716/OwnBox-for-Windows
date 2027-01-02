@@ -284,7 +284,8 @@ void DialogScanInstance::setupResults() {
     connect(ui->copy_results, &QPushButton::clicked, this, [this] { copyResults(); });
     connect(ui->export_results, &QPushButton::clicked, this, [this] { exportResults(); });
     connect(ui->remove_results, &QPushButton::clicked, this, [this] { removeSelectedResults(); });
-    connect(ui->use_as_resolvers, &QPushButton::clicked, this, [this] { useResultsAsResolvers(); });
+    // DNS tunnel protocols are removed in pure official sing-box mode.
+    ui->use_as_resolvers->hide();
 }
 
 void DialogScanInstance::setupRunPanel() {
@@ -484,7 +485,7 @@ void DialogScanInstance::applyLock(bool locked) {
     ui->save_as_list->setEnabled(hasResults);
     ui->copy_results->setEnabled(hasResults);
     ui->export_results->setEnabled(hasResults);
-    ui->use_as_resolvers->setEnabled(hasResults);
+    ui->use_as_resolvers->setVisible(false);
 }
 
 void DialogScanInstance::applyLogLines() {

@@ -300,15 +300,12 @@ void DialogEditProfile::setupTypeList() {
     };
     for (const auto &protocol : Configs::Protocols::All()) {
         const QString t = protocol.Id();
-        if (protocol.id == "dnstt") {
-            addNamedType(tr("DNSTT / VayDNS"), t);
-        } else if (protocol.id == "custom") {
+        if (protocol.id == "custom") {
             addNamedType(tr("Custom (%1 outbound)").arg(software_core_name), Configs::Custom::CustomOutbound);
             addNamedType(tr("Custom (%1 config)").arg(software_core_name), Configs::Custom::CustomFullConfig);
-            addNamedType(tr("Custom (Xray outbound)"), Configs::Custom::CustomXrayOutbound);
-            addNamedType(tr("Custom (Xray config)"), Configs::Custom::CustomXrayFullConfig);
         } else if (protocol.id == "extracore") {
-            addNamedType(tr("Extra Core"), t);
+            // Hidden in pure official sing-box mode.
+            continue;
         } else {
             addType(t);
         }

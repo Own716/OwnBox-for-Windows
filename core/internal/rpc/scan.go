@@ -146,9 +146,7 @@ func (s *server) ScanURLTest(ctx context.Context, in *gen.ScanURLTestRequest) (*
 		TraceColo:   in.GetTraceColo(),
 		VPNTags:     test.VpnEndpointTags,
 	}, netmon.Monitor(), func() (*testenv.Env[*boxmain.Box], error) {
-		return prepareTestEnv(false, test.GetNeedXray(), test.GetXrayConfig(),
-			test.XrayFullConfigs, test.GetConfig(), test.OutboundTags, test.GetUseDefaultOutbound(),
-			test.GetXrayOutboundDnsStrategy())
+		return prepareTestEnv(false, test.GetConfig(), test.OutboundTags, test.GetUseDefaultOutbound())
 	})
 	if err != nil {
 		return nil, err

@@ -30,27 +30,9 @@ DialogPresetSettings::DialogPresetSettings(QWidget *parent) : QDialog(parent), u
 
     ui->mux_singbox->setSettings(Configs::MuxSettings::Preset());
     S_LOAD_BOOL(mux_default_on)
-    ui->mux_xray->setSettings(Configs::XrayMuxSettings::Preset());
-    ui->xray_default_mux->setChecked(snapshot_.xray_mux_default_on);
 
-    ui->fragment_implementation->addItems({"built-in", "custom"});
-    S_LOAD_COMBO_STRING(fragment_implementation)
-    S_LOAD_STRING(fragment_size)
-    S_LOAD_STRING(fragment_sleep)
     AddTlsFragmentItems(ui->fragment_default_method);
     ui->fragment_default_method->setCurrentIndex(qMax(0, ui->fragment_default_method->findData(snapshot_.fragment_default_method)));
-    S_LOAD_BOOL(tls_tricks_default_on)
-    ui->fragment_size->setValidator(new QRegularExpressionValidator(QRegularExpression("^[0-9]+(-[0-9]+)?$"), this));
-    ui->fragment_sleep->setValidator(new QRegularExpressionValidator(QRegularExpression("^[0-9]+(-[0-9]+)?$"), this));
-    auto syncFragParams = [this](const QString &impl) {
-        bool custom = impl == "custom";
-        ui->fragment_size->setEnabled(custom);
-        ui->fragment_sleep->setEnabled(custom);
-        ui->fragment_size_l->setEnabled(custom);
-        ui->fragment_sleep_l->setEnabled(custom);
-    };
-    connect(ui->fragment_implementation, &QComboBox::currentTextChanged, this, syncFragParams);
-    syncFragParams(ui->fragment_implementation->currentText());
     ui->utlsFingerprint->addItems(Configs::tlsFingerprints);
     ui->utlsFingerprint->setCurrentText(snapshot_.utlsFingerprint);
     // a non-editable combo drops setCurrentText while it holds no items
@@ -75,13 +57,7 @@ DialogPresetSettings::DialogPresetSettings(QWidget *parent) : QDialog(parent), u
     S_LOAD_BOOL(quic_disable_path_mtu_discovery)
 
     using namespace Validation;
-    const auto boxLabel = [](const QGroupBox *box, const QLabel *label) { return QStringLiteral("%1 %2").arg(box->title(), label->text()); };
     ui->mux_singbox->bindValidation(form, ui->mux_singbox_box->title());
-    ui->mux_xray->bindValidation(form, ui->mux_xray_box->title());
-    const QString fragmentSizeLabel = boxLabel(ui->tls_fragment_box, ui->fragment_size_l);
-    form->bind(ui->fragment_size, Configs::Checks::TlsFragmentSize).label(fragmentSizeLabel);
-    form->bind(ui->fragment_size, Configs::Checks::TlsFragmentSizeLarge).label(fragmentSizeLabel).warning();
-    form->bind(ui->fragment_sleep, Configs::Checks::TlsFragmentSleep).label(boxLabel(ui->tls_fragment_box, ui->fragment_sleep_l));
     form->bind(ui->utlsFingerprint, Rules::OneOf(Configs::tlsFingerprints)).label(ui->utlsFingerprint_l->text());
     form->bind(ui->tls_spoof, Rules::Host(Empty::Allowed)).label(ui->tls_spoof_l->text()).warning();
     form->bind(ui->h2_idle_timeout, Rules::Duration());
@@ -126,14 +102,10 @@ void DialogPresetSettings::accept() {
     Configs::SettingsValues proposed = snapshot_;
     ui->mux_singbox->settings().SaveAsPreset(proposed);
     S_SAVE_BOOL(mux_default_on)
-    ui->mux_xray->settings().SaveAsPreset(proposed);
-    proposed.xray_mux_default_on = ui->xray_default_mux->isChecked();
 
-    S_SAVE_COMBO_STRING(fragment_implementation)
-    proposed.fragment_size = ui->fragment_size->text().trimmed();
-    proposed.fragment_sleep = ui->fragment_sleep->text().trimmed();
+    proposed.fragment_implementation = QStringLiteral("built-in");
     proposed.fragment_default_method = ui->fragment_default_method->currentData().toString();
-    S_SAVE_BOOL(tls_tricks_default_on)
+    proposed.tls_tricks_default_on = false;
     proposed.utlsFingerprint = ui->utlsFingerprint->currentText().trimmed();
     proposed.tls_spoof = ui->tls_spoof->text().trimmed();
     S_SAVE_COMBO_STRING(tls_spoof_method)

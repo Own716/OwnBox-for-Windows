@@ -1,5 +1,22 @@
 # OwnBox for Windows 更新记录
 
+#### 1.0.5
+
+**2027 年 1 月 2 日 · 预览版**
+
+### 彻底切换为纯正官方 sing-box 内核
+
+- **彻底移除 Xray-core**：从 `OwnBoxCore.exe` 中完全移除 `github.com/xtls/xray-core` 依赖、`core/internal/xray`、`core/internal/xraydns`、`core/internal/distro` 及全部 Xray 侧车启动/检测/日志逻辑，成为 100% 纯正官方 **SagerNet/sing-box v1.15.0-beta.8** 内核客户端（核心体积显著减小，`--version` 仅显示 `sing-box` 与 `Go`）。
+- **无损自动迁移旧节点**：升级启动时自动将 `1.0.4` 数据库中已有的 `xrayvless` 节点无损转换为纯正 sing-box `vless`（完整保留服务器、端口、UUID、Flow、TLS/REALITY、uTLS 指纹与 WS/gRPC/HTTPUpgrade 传输参数）；所有 `vless://`、Clash `vless` 及可转换的 VLESS JSON 导入均直接生成官方 `vless`，并将 `xtls-rprx-vision-udp443` 自动规范化为 `xtls-rprx-vision`。
+
+### 全面清理无效 / 多余界面与协议
+
+- **基本设置**：移除「核心 → Xray 核心」整个分组（VLESS 首选项、GeoIP/GeoSite URL 及下载按钮），移除「日志 → Xray 日志级别」，移除「安全 → 在 Xray 中信任系统证书」。
+- **预设设置**：移除 Xray 多路复用分组、fork 独有的「TLS 分片实现 / 大小 / 间隔」及「TLS Tricks」选项，仅保留官方 sing-box 原生支持的内置 TLS Fragment、uTLS 与 TLS Spoof。
+- **关于弹窗**：移除 Xray-core 版本号显示，标注纯正 `Pure sing-box`。
+- **节点编辑与新建菜单**：移除非官方协议选项（`xrayvless`、`mieru`、`sudoku`、`trusttunnel`、`masque`、`dnstt`、`masterdns`、`Custom Xray` 及外部 `extracore`）；移除 `EditAdvanced` 中的 `QUIC opener` 与 `TLS Tricks`，移除 `EditWireguard` 中的 `AmneziaWG` 选项与无效握手代理选择器，移除 `EditSocks` 中的 `Use network gateway`。
+- **网络设置与导出**：WARP 仅保留官方 WireGuard 模式，移除 AmneziaWG / MASQUE 切换与无效提示；导出配置弹窗移除 Xray 标签页；扫描弹窗隐藏已移除 DNS 隧道专用的「用作解析器」按钮。
+
 #### 1.0.4
 
 **2027 年 1 月 2 日 · 预览版**

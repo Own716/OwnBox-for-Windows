@@ -246,8 +246,8 @@ void DialogEditProfile::updateTlsControlsEnabled() {
     const bool utls = !limited && !quic && outbound->GetTLS()->utls->supported;
     const bool masque = ent->type == "masque" || ent->type == "masque-client";
     const bool reality = !limited && !quic && !masque;
-    // Limited-TLS outbounds only get the dialer-level ("custom") fragment, which splits the handshake only.
-    const bool fragment = !limited || Configs::dataManager->settingsRepo->fragment_implementation == "custom";
+    // Official sing-box supports built-in fragment for non-limited TLS outbounds.
+    const bool fragment = !limited;
 
     for (QWidget *w: std::initializer_list<QWidget *>{ui->alpn_l, ui->alpn, ui->insecure, ui->handshake_timeout_l, ui->handshake_timeout}) {
         w->setEnabled(!limited);

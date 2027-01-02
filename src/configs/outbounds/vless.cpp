@@ -9,17 +9,18 @@
 
 namespace Configs {
     namespace {
-        // Share links write none for no flow; the core knows only the empty value and matches names exactly.
+        // Share links write none for no flow; normalize Xray's vision-udp443 alias to pure sing-box's xtls-rprx-vision.
         QString vlessImportFlow(const QString &raw)
         {
             const QString value = raw.trimmed().toLower();
-            return value == "none" ? QString() : value;
+            if (value == "none") return {};
+            if (value == "xtls-rprx-vision-udp443") return QStringLiteral("xtls-rprx-vision");
+            return value;
         }
 
         // No flow is the core's default; an unknown one stops it and a misplaced Vision fails every connection.
         void dropUnusableVlessFlow(vless &v)
         {
-            if (v.flow == "xtls-rprx-vision-udp443") return;
             if (!AcceptOptional("flow", Checks::VlessFlow(v.flow, v.tls->enabled, v.transport->type), v.flow)) v.flow.clear();
         }
     }
@@ -29,7 +30,7 @@ namespace Configs {
         {
             if (flow.isEmpty()) return {};
             if (flow == "xtls-rprx-vision-udp443")
-                return QCoreApplication::translate("Validation", "sing-box does not support xtls-rprx-vision-udp443; use xtls-rprx-vision, or the Xray VLESS type.");
+                return QCoreApplication::translate("Validation", "sing-box does not support xtls-rprx-vision-udp443; use xtls-rprx-vision.");
             if (flow != "xtls-rprx-vision") return Validation::OneOf(flow, vlessFlows);
             if (!tlsEnabled || !(transportType.isEmpty() || transportType == "tcp"))
                 return QCoreApplication::translate("Validation", "XTLS Vision works only with TLS or REALITY directly over TCP: turn on TLS and set the network to tcp, or clear the flow.");

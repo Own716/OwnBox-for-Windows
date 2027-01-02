@@ -476,7 +476,8 @@ void DialogManageRoutes::show_warp_advanced_editor() {
         grid->addWidget(hint, row, 1);
     };
 
-    const bool masque = ui->warp_mode->currentIndex() == 1;
+    // Pure official sing-box supports WireGuard WARP only.
+    const bool masque = false;
     const WarpAdvancedDraft opened = warp_advanced;
 
     auto wireguardBox = new QGroupBox(QStringLiteral("WireGuard"), w);
@@ -716,11 +717,13 @@ DialogManageRoutes::DialogManageRoutes(QWidget *parent) : QDialog(parent), ui(ne
     ui->enable_warp->setChecked(Configs::ExitOf(snapshot_.exit_through) == Configs::ExitThrough::Warp);
     ui->enable_warp_hint->setIndent(style()->pixelMetric(QStyle::PM_IndicatorWidth, nullptr, ui->enable_warp)
                                     + style()->pixelMetric(QStyle::PM_CheckBoxLabelSpacing, nullptr, ui->enable_warp));
-    ui->warp_mode->setCurrentIndex(snapshot_.warp_mode == "masque" ? 1 : snapshot_.warp_mode == "amnezia" ? 2 : 0);
+    ui->warp_mode->setCurrentIndex(0);
+    ui->warp_mode_l->hide();
+    ui->warp_mode->hide();
     S_LOAD_STRING(warp_ep)
     ui->warp_ifc_addrs->setText(snapshot_.warp_ifc_addrs.join(","));
-    S_LOAD_STRING(warp_masque_ep)
-    ui->warp_masque_ifc_addrs->setText(snapshot_.warp_masque_ifc_addrs.join(","));
+    ui->warp_masque_ep->hide();
+    ui->warp_masque_ifc_addrs->hide();
     warp_advanced = {
         snapshot_.warp_private_key,
         snapshot_.warp_public_key,
@@ -731,19 +734,6 @@ DialogManageRoutes::DialogManageRoutes(QWidget *parent) : QDialog(parent), ui(ne
         std::clamp(snapshot_.warp_masque_http_mode, 0, 2),
     };
     warpAmneziaPackets = snapshot_.warp_amnezia_packets;
-    // Each mode's fields share one grid cell and its label, so the label follows the shown field.
-    auto showWarpMode = [this](int index) {
-        const bool masque = index == 1;
-        ui->warp_ep->setHidden(masque);
-        ui->warp_ifc_addrs->setHidden(masque);
-        ui->warp_masque_ep->setHidden(!masque);
-        ui->warp_masque_ifc_addrs->setHidden(!masque);
-        ui->warp_ep_l->setBuddy(masque ? ui->warp_masque_ep : ui->warp_ep);
-        ui->warp_ifc_addrs_l->setBuddy(masque ? ui->warp_masque_ifc_addrs : ui->warp_ifc_addrs);
-        if (index == 2 && warpAmneziaPackets.isEmpty()) generate_amnezia_packets();
-    };
-    showWarpMode(ui->warp_mode->currentIndex());
-    connect(ui->warp_mode, &QComboBox::currentIndexChanged, this, showWarpMode);
     connect(ui->warp_autogen, &QPushButton::clicked, this, &DialogManageRoutes::generate_warp_config);
     connect(ui->warp_advanced_btn, &QPushButton::clicked, this, &DialogManageRoutes::show_warp_advanced_editor);
 
@@ -767,12 +757,10 @@ DialogManageRoutes::DialogManageRoutes(QWidget *parent) : QDialog(parent), ui(ne
     const auto addresses = Validation::Rules::List(Validation::Split::Comma, Validation::Rules::Cidr(Validation::Family::Any, true));
     form->bind(ui->warp_ep, manageRoutesWarpField(Validation::Rules::HostPort(false))).when(warpOn);
     form->bind(ui->warp_ifc_addrs, manageRoutesWarpField(addresses)).when(warpOn);
-    form->bind(ui->warp_masque_ep, manageRoutesWarpField(Validation::Rules::HostPort(false))).when(warpOn);
-    form->bind(ui->warp_masque_ifc_addrs, manageRoutesWarpField(addresses)).when(warpOn);
     // Rechecked here so a bad stored value blocks OK even if WARP Advanced is never opened.
     const auto warpAdvancedRule = [this, warpOn](bool masque, const QString &label, Validation::Rule rule, QString WarpAdvancedDraft::*value) {
         form->addRule({ui->warp_advanced_btn}, [this, warpOn, masque, rule = std::move(rule), value] {
-            if (!warpOn() || (ui->warp_mode->currentIndex() == 1) != masque) return QString();
+            if (!warpOn() || masque) return QString();
             return rule((warp_advanced.*value).trimmed());
         }, nullptr, Validation::Severity::Error, tr("%1 in Advanced").arg(label));
     };
@@ -780,19 +768,11 @@ DialogManageRoutes::DialogManageRoutes(QWidget *parent) : QDialog(parent), ui(ne
     warpAdvancedRule(false, tr("Private Key"), warpKey, &WarpAdvancedDraft::private_key);
     warpAdvancedRule(false, tr("Public Key"), warpKey, &WarpAdvancedDraft::public_key);
     warpAdvancedRule(false, tr("Reserved"), manageRoutesReservedProblem, &WarpAdvancedDraft::reserved);
-    warpAdvancedRule(true, tr("Private Key"), manageRoutesWarpField({}), &WarpAdvancedDraft::masque_private_key);
-    warpAdvancedRule(true, tr("Peer Public Key"), manageRoutesWarpField({}), &WarpAdvancedDraft::masque_peer_public_key);
-    const QList<QWidget *> warpFields = {ui->warp_ep, ui->warp_ifc_addrs, ui->warp_masque_ep, ui->warp_masque_ifc_addrs, ui->warp_advanced_btn};
+    const QList<QWidget *> warpFields = {ui->warp_ep, ui->warp_ifc_addrs, ui->warp_advanced_btn};
     const auto revalidateWarp = [this, warpFields] {
         for (auto *field : warpFields) form->revalidate(field);
     };
     connect(ui->enable_warp, &QAbstractButton::toggled, form, revalidateWarp);
-    connect(ui->warp_mode, &QComboBox::currentIndexChanged, form, revalidateWarp);
-    form->addRule({ui->enable_warp, ui->warp_mode}, [this] {
-        if (!ui->enable_warp->isChecked() || ui->warp_mode->currentIndex() != 2 || !warpAmneziaPackets.isEmpty()) return QString();
-        if (warpAmneziaPending) return tr("Generating the AmneziaWG QUIC signature...");
-        return warpAmneziaError.isEmpty() ? tr("AmneziaWG has no QUIC signature yet: click Generate WARP config.") : warpAmneziaError;
-    }, nullptr, Validation::Severity::Error, ui->warp_mode_l->text());
     form->markAll();
 
     ADD_ASTERISK(this)
@@ -823,8 +803,8 @@ DialogManageRoutes::DialogManageRoutes(QWidget *parent) : QDialog(parent), ui(ne
 void DialogManageRoutes::generate_warp_config() {
     if (!Configs_network::ConfirmWarpTerms(this)) return;
 
-    const bool masque = ui->warp_mode->currentIndex() == 1;
-    const bool amnezia = ui->warp_mode->currentIndex() == 2;
+    const bool masque = false;
+    const bool amnezia = false;
     const auto originalText = ui->warp_autogen->text();
     ui->warp_autogen->setEnabled(false);
     ui->warp_autogen->setText(tr("Generating config..."));
@@ -953,8 +933,7 @@ void DialogManageRoutes::accept() {
     proposed.warp_private_key = warp_advanced.private_key.trimmed();
     proposed.warp_public_key = warp_advanced.public_key.trimmed();
     proposed.warp_reserved = SplitAndTrim(warp_advanced.reserved, ",", false);
-    proposed.warp_mode = ui->warp_mode->currentIndex() == 1 ? "masque"
-        : ui->warp_mode->currentIndex() == 2 ? "amnezia" : "wireguard";
+    proposed.warp_mode = QStringLiteral("wireguard");
     proposed.warp_amnezia_packets = warpAmneziaPackets;
     proposed.warp_masque_ep = ui->warp_masque_ep->text().trimmed();
     proposed.warp_masque_private_key = warp_advanced.masque_private_key.trimmed();
