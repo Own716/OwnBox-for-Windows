@@ -275,7 +275,7 @@ jobs:
           cd build
           curl -fLso srslist.h "https://raw.githubusercontent.com/throneproj/routeprofiles/rule-set/srslist.h"
           cmake -GNinja -DCMAKE_BUILD_TYPE=RelWithDebInfo $LAUNCHER_ARGS ..
-          ninja
+          ninja -k 0
           cd ..
           ./script/deploy_windows.sh
       - name: Tar files

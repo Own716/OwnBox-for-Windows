@@ -8,6 +8,7 @@
 #include "include/ui/utils/ServiceIcons.h"
 #include "include/ui/utils/ItemViewFit.h"
 #include "include/ui/setting/ThemeManager.hpp"
+#include <QAction>
 #include <QApplication>
 #include <QContextMenuEvent>
 #include <QDragMoveEvent>
@@ -15,6 +16,7 @@
 #include <QHeaderView>
 #include <QHelpEvent>
 #include <QKeyEvent>
+#include <QMenu>
 #include <QMimeData>
 #include <QPaintEvent>
 #include <QPainter>
