@@ -84,11 +84,11 @@ namespace {
         dlg->setWindowTitle(QStringLiteral("OwnBox"));
         dlg->setWindowModality(Qt::WindowModal);
         dlg->setMinimumDuration(0);
-        QObject::connect(dlg, &QProgressDialog::canceled, dlg, [cancel, dlg] {
+        QObject::connect(dlg, &QProgressDialog::canceled, dlg, [cancel, dlg]() mutable {
             cancel.request_stop();
             dlg->deleteLater();
         });
-        QObject::connect(dlg, &QObject::destroyed, [cancel] { cancel.request_stop(); });
+        QObject::connect(dlg, &QObject::destroyed, [cancel]() mutable { cancel.request_stop(); });
         dlg->show();
         return dlg;
     }
