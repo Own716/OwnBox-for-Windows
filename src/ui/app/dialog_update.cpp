@@ -79,7 +79,7 @@ namespace {
         return QString::fromUtf8(GuiStartup::TranslationLocale().startsWith("zh") ? zh : en);
     }
 
-    QPointer<QProgressDialog> updateProgress(QWidget *parent, const QString &message, const std::stop_source &cancel) {
+    QPointer<QProgressDialog> updateProgress(QWidget *parent, const QString &message, std::stop_source cancel) {
         auto *dlg = new QProgressDialog(message, updateText("Cancel", "取消"), 0, 0, parent);
         dlg->setWindowTitle(QStringLiteral("OwnBox"));
         dlg->setWindowModality(Qt::WindowModal);
@@ -94,7 +94,7 @@ namespace {
     }
 
     void downloadRelease(QWidget *parent, const OwnBoxRelease::Release &release, const std::function<void()> &quit) {
-        const std::stop_source cancel;
+        std::stop_source cancel;
         const auto progress = updateProgress(parent, updateText("Downloading and verifying the update…", "正在下载并校验更新包…"), cancel);
         const QString dir = QCoreApplication::applicationDirPath();
         runOnNewThread([=] {
@@ -137,7 +137,7 @@ namespace {
 }
 
 void DialogUpdate::check(QWidget *parent, bool previews, const std::function<void()> &quitForUpdate) {
-    const std::stop_source cancel;
+    std::stop_source cancel;
     const auto progress = updateProgress(parent, updateText("Checking for updates…", "正在检查更新…"), cancel);
     runOnNewThread([=] {
         HttpGetOptions options;
